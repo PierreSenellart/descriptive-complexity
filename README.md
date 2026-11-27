@@ -214,15 +214,24 @@ The library does not depend on any axioms apart from standard Lean ones:
 
 ## Related projects
 
-* **[Complexitylib](https://github.com/SamuelSchlesinger/complexitylib)** (Lean 4
-  and Mathlib) is machine-model-first: its classes are defined by resource-bounded
-  multi-tape Turing machines, and hardness is a polynomial-time many-one
-  reduction exhibited as a machine. It reaches results out of scope here,
-  notably the deterministic time hierarchy theorem and circuit lower bounds;
-  its complete problems are SAT and 3SAT for NP and the complement of SAT for
-  coNP. Its descriptive-complexity component, first- and second-order syntax
-  with one-dimensional first-order reductions, stands on its own foundations
-  rather than Mathlib's `ModelTheory`, and no class is defined through it.
+* **[cslib-frontier](https://github.com/cslib-community/cslib-frontier)** (Lean 4
+  and Mathlib, on top of [CSLib](https://github.com/leanprover/cslib); formerly
+  Complexitylib) is machine-model-first: its classes are defined by
+  resource-bounded multi-tape Turing machines, and hardness is a many-one
+  reduction computed by a machine, in polynomial time or in logarithmic space.
+  It reaches results out of scope here, notably the deterministic time
+  hierarchy theorem and circuit lower bounds. At its revision of November 2026
+  it has more than forty NP-complete problems, complete problems for NL, PTIME,
+  PSPACE, every level of the polynomial hierarchy and EXPTIME, #P-completeness
+  under parsimonious and one-call reductions, hardness under Turing reductions,
+  and undecidability results; it has no complete problem for NEXPTIME or
+  EXPSPACE. It also has a descriptive-complexity part over Mathlib's
+  first-order syntax, with Fagin's theorem, the Immerman–Vardi theorem and
+  the capture of NL by transitive closure stated for its machine classes over
+  ordered structures. The two libraries differ in what a hardness theorem
+  says: there, a reduction that a machine computes in polynomial time; here, a
+  first-order reduction, which is the stronger statement, with the classes
+  defined by logics and matched against their machines by separate theorems.
 * **[poly-reductions](https://github.com/rosskopfs/poly-reductions)**
   (Isabelle/HOL, formerly Karp21) formalizes polynomial-time reductions between
   26 problems, all of Karp's 21 among them, with running times accounted for in
