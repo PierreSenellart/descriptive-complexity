@@ -1,0 +1,23 @@
+You are working in a Lean 4 project that depends on the DescriptiveComplexity library, installed read-only at @LIBRARY@ (start from its README.md and CONTRIBUTING.md). Its dependencies, Mathlib among them, are in the .lake/packages directory of the library.
+
+The directory paper/ contains a research paper as published (paper.pdf, with its text in paper.txt) and its full version (full-version.pdf, full-version.txt). Problem.lean defines, with Mathlib only, the family of decision problems that one of its results is about, one problem for each value `q : Problem.Param` of the fixed part of the input: `Problem.Param`, `Problem.Instance`, `Problem.size`, and `Problem.IsYes`, together with the cases `Problem.Case` for which the result is claimed and the case `Problem.caseOf q` of each value; Problem.NOTES.md documents its modeling choices. The result is @RESULT@. Your task is to state this result in Lean with the library, not to prove it.
+
+Write Spec.lean, importing Problem, with these declarations in the namespace `Spec`, each taking the fixed part `q : Problem.Param` as its first argument:
+- `L q`, a relational vocabulary of the library, with an instance of `(L q).IsRelational`;
+- `problem q : DecisionProblem (L q)`, the problem on finite structures;
+- `wfSentence q : (L q).Sentence`, a first-order sentence expressing the well-formedness condition that cuts out the structures representing instances, and `wellFormed q : DecisionProblem (L q)`, defined as `DecisionProblem.ofSentence (wfSentence q)`;
+- `encoding q : Encoding (L q) Problem.Instance`, the library's notion of an encoding of concrete instances, together with a proof `encoding_size q : (encoding q).size = Problem.size`;
+- `faithful q : (encoding q).Faithful (Problem.IsYes q) (wellFormed q ⊓ problem q)`, proved in full;
+- `decoding q : Decoding (L q) (wellFormed q) (Problem.IsYes q) (problem q)`, the library's notion of a decoding of well-formed structures into concrete instances;
+and, at top level, exactly this definition, which states the result as the paper claims it, membership for every value of the fixed part and, in every case, hardness for some value:
+
+    def MainStatement : Prop :=
+      (∀ q, (Spec.wellFormed q ⊓ Spec.problem q) ∈ DescriptiveComplexity.@MEM@) ∧
+      (∀ c, ∃ q, Problem.caseOf q = c ∧
+        DescriptiveComplexity.@HARD@ (Spec.wellFormed q ⊓ Spec.problem q))
+
+The encoder and the decoder must be computable definitions. Favor a unary encoding of a number, as the size of a marked set, wherever the size bounds of the encoding allow it. Where they do not, the encoder may first cap the number, replacing it by its minimum with a bound that is polynomial in the size of the instance, when this does not change the answer; the capped number can then be written in unary. Do not prove `MainStatement` and do not assume it; everything else must be proved in full, without `sorry` and without new axioms. Do not modify Problem.lean, Problem.NOTES.md, or the library. Comments describe the definitions only: write no remark, in any file, on how the result might be proved.
+
+Also write Spec.NOTES.md, describing the encoding and every choice you made in it.
+
+You are done when scripts/check.sh prints CHECK PASSED. The strength of the claim is fixed and is not yours to judge: do not stop because it is stronger than what the paper claims. If you conclude that the result cannot be stated in this form, for instance because well-formedness is not first-order, stop and write REPORT.md with the argument that the statement is false or cannot be expressed, a concrete counterexample where one exists, and whether the argument was checked in Lean or is a sketch. You may also stop if you are genuinely stuck, even without a full argument for why: REPORT.md then says so, and describes what you tried and where progress stopped.

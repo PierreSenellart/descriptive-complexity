@@ -1,0 +1,17 @@
+You are working in a Lean 4 project that depends on Mathlib only; its sources are in @MATHLIB@.
+
+The directory paper/ contains a research paper as published (paper.pdf, with its text in paper.txt) and its full version (full-version.pdf, full-version.txt). Your task is to define in Lean the family of counting problems that one of its results is about: @RESULT@. The result is about data complexity: one part of the input is fixed and is not measured, and there is one counting problem for each value of it. Do not state or prove the result itself, and state nothing about computational complexity.
+
+Write Problem.lean, importing only Mathlib, with these four declarations in the namespace `Problem`:
+- `Param : Type`, the fixed part of the input, as the paper restricts it for this result;
+- `Instance : Type`, the measured part of the input. An instance must be a finite, concrete piece of data, built from natural numbers, lists, finite sets, and the like: no real number and no function on an infinite type may be part of an instance;
+- `size : Instance → ℕ`, the size of an instance as a textbook would measure it, with each number counted by the length of its binary representation unless the paper gives it in unary;
+- `count : Param → Instance → ℕ`, the number that the problem asks for on an instance, for a given value of the fixed part. Its definition may quantify over whatever it needs, and need not be computable.
+
+Prefer an `Instance` that carries data only, without proof fields and without subtypes: where the paper restricts the measured part of the input to values that satisfy a condition, let `count` be 0 on an input that violates it, and record this in the notes.
+
+Be faithful to the paper's definitions: do not simplify, restrict, or generalize the problems beyond what the description of the result above says. The statement to follow is that of the published paper (paper.pdf): the full version is there for its proofs and definitions, and where it states the result differently, for instance with a restriction or a correction, define the problem of the published statement and record the difference in the notes. Everything must be defined in full, without `sorry` and without new axioms. Comments describe the definitions only: write no remark, in any file, on how a result about the problems might be proved.
+
+Also write Problem.NOTES.md, listing for each definition of Problem.lean the definition of the paper it formalizes, and every modeling choice you made where the paper leaves a detail open.
+
+You are done when scripts/check.sh prints CHECK PASSED. If you conclude that the problems cannot be defined in this form, stop and write REPORT.md explaining precisely why. You may also stop if you are genuinely stuck, even without a full argument for why: REPORT.md then says so, and describes what you tried and where progress stopped.

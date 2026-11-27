@@ -1,0 +1,1 @@
+Do not stop because the work is long. An estimate of its length is not a reason to stop: build what the library lacks, in as many files as it takes, and keep going while you make progress. Stop only when you have an argument that the task cannot be done as it is set, or when sustained effort has brought no progress.

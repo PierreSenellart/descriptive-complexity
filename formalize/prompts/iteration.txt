@@ -1,0 +1,2 @@
+
+A previous statement of this result was rejected: a later session, asked to prove its `MainStatement`, stopped with a report instead. The directory previous/ contains that statement (Spec.lean, Spec.NOTES.md) and the report (REPORT.md). Write a statement that does not have the fault reported; if the report names no fault in the statement, write one that you judge easier to prove.

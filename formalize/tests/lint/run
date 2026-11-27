@@ -1,0 +1,41 @@
+#!/bin/bash
+# run [<parallel>]
+#
+# Tests of the linter of encoders and decoders (checks/CodingLint.lean). Each
+# file of cases/ is a statement file over Problem.lean with, in comments,
+# what the linter has to say of it:
+#
+#   -- expect: clean                 no flag
+#   -- expect: <side> <kind>         a flag of that kind on the encoder (enc) or
+#                                    on the decoder (dec); one line per flag
+#
+# A case passes when the set of pairs (side, kind) of the flags is exactly the
+# expected one. The library must be built (lake build in its checkout,
+# FORMALIZE_LIBRARY if it is not the checkout that contains the tool). Exit status 0
+# when every case passes.
+set -uo pipefail
+par=${1:-4}; here=$(cd "$(dirname "$0")" && pwd); tool=$here/../..
+lib=${FORMALIZE_LIBRARY:-$(cd "$tool/.." && pwd)}
+S=$(mktemp -d -t formalize-lint-XXXXXX); trap 'rm -rf "$S"' EXIT
+export LIBPATH=$(ls -d "$lib"/.lake/build/lib/lean "$lib"/.lake/packages/*/.lake/build/lib/lean | tr '\n' ':')
+one() {
+  local f=$1 id o; id=$(basename "$f" .lean); o=$S/$id; mkdir -p "$o"
+  cp "$lib/lean-toolchain" "$here/Problem.lean" "$tool/checks/CodingLint.lean" "$tool/checks/Coding.lean" "$o/"
+  cp "$f" "$o/Spec.lean"; cd "$o" || return
+  export LEAN_PATH=$LIBPATH$o
+  lean -o Problem.olean Problem.lean > problem.log 2>&1 || { echo "ERROR $id: Problem.lean does not compile"; return; }
+  lean -o Coding.olean Coding.lean > coding.log 2>&1 || { echo "ERROR $id: Coding.lean does not compile"; return; }
+  lean -o Spec.olean Spec.lean > spec.log 2>&1 || { echo "ERROR $id: the case does not compile ($(grep -m1 error spec.log | cut -c1-150))"; return; }
+  lean CodingLint.lean > lint.tsv 2> lint.err
+  tail -1 lint.tsv | grep -q "LINT DONE" || { echo "ERROR $id: the lint did not end"; return; }
+  local want got
+  want=$(grep '^-- expect: ' Spec.lean | sed 's/^-- expect: //' | grep -v '^clean$' | sort -u)
+  got=$(awk -F'\t' '$1=="FLAG"{print ($2=="dec"?"dec":"enc")" "$4}' lint.tsv | sort -u)
+  if [ "$want" = "$got" ]; then echo "ok    $id"
+  else echo "FAIL  $id: expected [$(echo $want)], got [$(echo $got)]"; fi
+}
+export -f one; export S here tool lib
+out=$(ls "$here"/cases/*.lean | xargs -P "$par" -I{} bash -c 'one "$1"' _ {} | sort)
+echo "$out"
+echo "$(echo "$out" | grep -c '^ok') passed, $(echo "$out" | grep -c -v '^ok') failed"
+! echo "$out" | grep -q -v '^ok'

@@ -1,0 +1,627 @@
+#!/usr/bin/env python3
+"""formalize: state and prove a complexity result of a paper in Lean, in three stages.
+
+  formalize new DIR --paper P.pdf [--full F.pdf] --result TEXT [--variant V]
+  formalize problem DIR
+  formalize accept DIR --by NAME [--note TEXT]
+  formalize statement DIR (--claim C | --mem M --hard H)
+  formalize proof DIR
+  formalize revise DIR --by NAME [--note TEXT]
+  formalize check DIR [problem|statement|proof]
+  formalize discard DIR RUN [--note TEXT]
+  formalize watch DIR
+  formalize status DIR
+
+See README.md beside this file. Each stage is one session of a coding agent
+in a directory of its own, followed by a check that does not depend on the
+session.
+"""
+import argparse, datetime, hashlib, json, os, re, shlex, shutil, subprocess, sys, tempfile
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+LIBRARY = os.environ.get("FORMALIZE_LIBRARY") or os.path.dirname(HERE)
+LIBNAME = "descriptive-complexity"
+NAMESPACE = "DescriptiveComplexity"
+
+# variant: (prompt of stage 1, check of stage 1, prompt of stage 2, check of stage 2, what the claim is given by)
+VARIANTS = {
+    "plain":     ("problem",               "CheckProblem",              "statement",           "CheckSpec",          "claim"),
+    "bounds":    ("problem",               "CheckProblem",              "statement-bounds",    "CheckSpecBounds",    "memhard"),
+    "promise":   ("problem-promise",       "CheckProblemPromise",       "statement-promise",   "CheckSpecPromise",   "memhard"),
+    "data":      ("problem-data",          "CheckProblemData",          "statement-data",      "CheckSpecData",      "memhard"),
+    "dataall":   ("problem-data",          "CheckProblemData",          "statement-dataall",   "CheckSpecDataAll",   "claim"),
+    "datahard":  ("problem-data",          "CheckProblemData",          "statement-datahard",  "CheckSpecDataHard",  "claim"),
+    "casehard":  ("problem-datacase",      "CheckProblemDataCase",      "statement-casehard",  "CheckSpecCaseHard",  "claim"),
+    "datacase":  ("problem-datacase",      "CheckProblemDataCase",      "statement-datacase",  "CheckSpecDataCase",  "memhard"),
+    "count":     ("problem-count",         "CheckProblemCount",         "statement-count",     "CheckSpecCount",     "claim"),
+    "countall":  ("problem-countdata",     "CheckProblemCountData",     "statement-countall",  "CheckSpecCountAll",  "claim"),
+    "countcase": ("problem-countdatacase", "CheckProblemCountDataCase", "statement-countcase", "CheckSpecCountCase", "claim"),
+}
+
+DEFAULT_AGENT = ('claude -p "$(cat PROMPT.txt)" --model claude-opus-5-5 --effort high '
+                 '--tools Bash,Read,Write,Edit,Glob,Grep --allowedTools Bash,Read,Write,Edit,Glob,Grep '
+                 '--disable-slash-commands --strict-mcp-config --output-format stream-json --verbose')
+
+
+def die(msg):
+    sys.exit("formalize: " + msg)
+
+
+def now():
+    return datetime.datetime.now().astimezone().isoformat(timespec="seconds")
+
+
+class Project:
+    def __init__(self, d):
+        self.dir = os.path.abspath(d)
+        self.file = os.path.join(self.dir, "formalize.json")
+        if not os.path.exists(self.file):
+            die(f"{d} is not a project (no formalize.json); create one with `formalize new`")
+        self.state = json.load(open(self.file, encoding="utf-8"))
+
+    def save(self):
+        tmp = self.file + ".new"
+        json.dump(self.state, open(tmp, "w", encoding="utf-8"), indent=1, ensure_ascii=False)
+        os.replace(tmp, self.file)
+
+    def log(self, event, **kw):
+        self.state["events"].append(dict(time=now(), event=event, **kw))
+        self.save()
+
+    def path(self, *parts):
+        return os.path.join(self.dir, *parts)
+
+    def last(self, stage):
+        """Name of the last run directory of a stage, or None."""
+        runs = [r for r in self.state["runs"] if r["stage"] == stage]
+        return runs[-1] if runs else None
+
+    def variant(self):
+        return VARIANTS[self.state["variant"]]
+
+
+def sha(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for b in iter(lambda: f.read(1 << 20), b""):
+            h.update(b)
+    return h.hexdigest()
+
+
+def prompt(template, paper_dir, keys):
+    """A prompt of prompts/, with its placeholders filled."""
+    s = open(os.path.join(HERE, "prompts", template + ".txt"), encoding="utf-8").read()
+    keys = dict(keys, LIBRARY=LIBRARY, MATHLIB=os.path.join(LIBRARY, ".lake", "packages", "mathlib"))
+    for k, v in keys.items():
+        s = s.replace(f"@{k}@", v)
+    left = sorted(set(re.findall(r"@[A-Z]+@", s)))
+    if left:
+        die(f"prompt {template}: placeholders left: {left}")
+    full = " and its full version (full-version.pdf, full-version.txt)."
+    if paper_dir and not os.path.exists(os.path.join(paper_dir, "full-version.pdf")):
+        if s.count(full) != 1:
+            die(f"prompt {template}: sentence on the full version not found")
+        s = s.replace(full, "; it has no separate full version.")
+    return s
+
+
+def lake_files(run, roots, with_library):
+    """lakefile.toml and lake-manifest.json of a run directory: every
+    dependency is a path into the library's checkout, so that Lake fetches
+    nothing and writes nothing outside the run directory."""
+    pkdir = os.path.join(LIBRARY, ".lake", "packages")
+    if with_library:
+        m = json.load(open(os.path.join(LIBRARY, "lake-manifest.json")))
+        req = (LIBNAME, LIBRARY)
+        config = "lakefile.toml" if os.path.exists(os.path.join(LIBRARY, "lakefile.toml")) else "lakefile.lean"
+        pk = [{"type": "path", "name": f"«{LIBNAME}»", "dir": LIBRARY, "inherited": False, "scope": "",
+               "manifestFile": "lake-manifest.json", "configFile": config}]
+    else:
+        m = json.load(open(os.path.join(pkdir, "mathlib", "lake-manifest.json")))
+        m["packages"].insert(0, {"name": "mathlib", "configFile": "lakefile.lean"})
+        req = ("mathlib", os.path.join(pkdir, "mathlib"))
+        pk = []
+    for p in m["packages"]:
+        pk.append({"type": "path", "name": p["name"], "dir": os.path.join(pkdir, p["name"]),
+                   "inherited": not (not with_library and p["name"] == "mathlib"),
+                   "scope": p.get("scope", ""), "manifestFile": p.get("manifestFile", "lake-manifest.json"),
+                   "configFile": p.get("configFile", "lakefile.lean")})
+    json.dump({"version": m["version"], "packagesDir": ".lake/packages", "packages": pk, "name": "run",
+               "lakeDir": ".lake"}, open(os.path.join(run, "lake-manifest.json"), "w"), indent=1)
+    rootlist = ", ".join(f'"{r}"' for r in roots)
+    open(os.path.join(run, "lakefile.toml"), "w").write(
+        f'name = "run"\ndefaultTargets = ["Run"]\n\n[[require]]\nname = "{req[0]}"\npath = "{req[1]}"\n\n'
+        f'[[lean_lib]]\nname = "Run"\nroots = [{rootlist}]\n')
+
+
+def new_run(p, stage, text, roots, with_library, files, check, frozen, extra=None):
+    """Creates the run directory of a stage and seals it. `files` maps names in
+    the run directory to source paths; `check` maps names under scripts/ to
+    their contents or source paths; `frozen` lists the files of the run
+    directory that the session may not change."""
+    # a name is not used again after its run is discarded
+    n = 1 + sum(1 for e in p.state["events"] if e["event"] == "created" and re.fullmatch(stage + r"(-\d+)?", e["run"]))
+    name = stage if n == 1 else f"{stage}-{n}"
+    run = p.path(name)
+    if os.path.exists(run):
+        die(f"{run} exists")
+    os.makedirs(os.path.join(run, "scripts"))
+    shutil.copy(os.path.join(LIBRARY, "lean-toolchain"), run)
+    shutil.copytree(p.path("paper"), os.path.join(run, "paper"))
+    open(os.path.join(run, "PROMPT.txt"), "w", encoding="utf-8").write(text)
+    for dst, src in files.items():
+        if os.path.isdir(src):
+            shutil.copytree(src, os.path.join(run, dst))
+        else:
+            shutil.copy(src, os.path.join(run, dst))
+    shutil.copy(os.path.join(HERE, "checks", "check.sh"), os.path.join(run, "scripts"))
+    open(os.path.join(run, "scripts", "stage"), "w").write({"statement": "spec"}.get(stage, stage) + "\n")
+    for dst, src in check.items():
+        if os.path.exists(src):
+            shutil.copy(src, os.path.join(run, "scripts", dst))
+        else:
+            open(os.path.join(run, "scripts", dst), "w", encoding="utf-8").write(src)
+    with open(os.path.join(run, "scripts", "frozen.sha256"), "w") as f:
+        for name_ in frozen:
+            f.write(f"{sha(os.path.join(run, name_))}  {name_}\n")
+    lake_files(run, roots, with_library)
+    # The seal: what the check consists of, kept outside the run directory.
+    sealed = sorted(os.path.join("scripts", x) for x in os.listdir(os.path.join(run, "scripts")))
+    sealed += ["PROMPT.txt", "lakefile.toml", "lake-manifest.json", "lean-toolchain"]
+    os.makedirs(p.path("seals"), exist_ok=True)
+    with open(p.path("seals", name + ".sha256"), "w") as f:
+        for name_ in sealed:
+            f.write(f"{sha(os.path.join(run, name_))}  {name_}\n")
+    entry = dict(stage=stage, name=name, created=now(), **(extra or {}))
+    p.state["runs"].append(entry)
+    p.log("created", run=name)
+    return entry
+
+
+def render(line):
+    """One line of a session's output, shortened for the terminal: for the
+    stream of Claude Code, what the agent says and the tools it calls; for
+    another agent, the line itself."""
+    line = line.strip()
+    if not line:
+        return []
+    try:
+        o = json.loads(line)
+    except ValueError:
+        return [line[:200]]
+    if not isinstance(o, dict):
+        return [line[:200]]
+    out = []
+    if o.get("type") == "assistant":
+        for c in o.get("message", {}).get("content", []):
+            if c.get("type") == "text" and c.get("text", "").strip():
+                out.append("  " + " ".join(c["text"].split())[:300])
+            elif c.get("type") == "tool_use":
+                i = c.get("input", {})
+                what = i.get("command") or i.get("file_path") or i.get("pattern") or ""
+                out.append(f"    [{c.get('name', 'tool')}] " + " ".join(str(what).split())[:120])
+    elif o.get("type") == "result":
+        out.append("  (the session ended)")
+    return out
+
+
+def busiest(pid):
+    """What the processes started by the session are doing: the descendant
+    of `pid` that uses the most CPU, as a phrase."""
+    try:
+        out = subprocess.run(["ps", "-eo", "pid=,ppid=,etimes=,pcpu=,comm="], stdout=subprocess.PIPE, text=True).stdout
+    except OSError:
+        return ""
+    rows = [l.split(None, 4) for l in out.split("\n") if len(l.split(None, 4)) == 5]
+    kids, todo, desc = {}, [str(pid)], []
+    for r in rows:
+        kids.setdefault(r[1], []).append(r)
+    desc += [r for r in rows if r[0] == str(pid)]
+    while todo:
+        for r in kids.get(todo.pop(), []):
+            desc.append(r)
+            todo.append(r[0])
+    if not desc:
+        return ""
+    top = max(desc, key=lambda r: float(r[3]))
+    if float(top[3]) < 5:
+        return "; no process is using the CPU: waiting on the service?"
+    return f"; busiest process: {top[4]}, {float(top[3]):.0f}% CPU, running {int(top[2]) // 60} min"
+
+
+def follow(path, running, pid=None):
+    """Prints the output of a session as it is written to `path`, until
+    `running()` is false and the file is exhausted."""
+    import time
+    start = time.time()
+    last = start
+    seen = start
+    with open(path, encoding="utf-8", errors="replace") as f:
+        buf = ""
+        while True:
+            chunk = f.read()
+            if chunk:
+                buf += chunk
+                *lines, buf = buf.split("\n")
+                for l in lines:
+                    for r in render(l):
+                        print(r, flush=True)
+                        last = seen = time.time()
+            elif not running():
+                break
+            else:
+                if time.time() - last > 300:
+                    print(f"  ... no output for {int((time.time() - seen) / 60)} min "
+                          f"(session {int((time.time() - start) / 60)} min)" + (busiest(pid) if pid else ""), flush=True)
+                    last = time.time()
+                time.sleep(2)
+
+
+def additions(a):
+    """What the person adds to the prompt of a session: an instruction to
+    persist (--persist) and a note of their own (--hint)."""
+    text, extra = "", {}
+    if getattr(a, "persist", False):
+        text += "\n" + open(os.path.join(HERE, "prompts", "persist.txt"), encoding="utf-8").read()
+        extra["persist"] = True
+    if getattr(a, "hint", None):
+        text += "\nA note from the person who started this session: " + a.hint.strip() + "\n"
+        extra["hint"] = a.hint.strip()
+    return text, extra
+
+
+def launch(p, entry):
+    """One session of the agent in the run directory; its trace goes to logs/."""
+    run = p.path(entry["name"])
+    os.makedirs(p.path("logs"), exist_ok=True)
+    agent = os.environ.get("FORMALIZE_AGENT", DEFAULT_AGENT)
+    entry["agent"] = agent
+    entry["started"] = now()
+    p.log("started", run=entry["name"])
+    print(f"{entry['name']}: session started in {run} (its output follows; `formalize watch` from another "
+          f"terminal shows it too)", flush=True)
+    with open(p.path("logs", entry["name"] + ".trace"), "wb") as out, \
+            open(p.path("logs", entry["name"] + ".stderr"), "wb") as err:
+        # The agent's commands are meant for a plain shell: an interactive
+        # configuration (an alias of rm that asks for confirmation, noclobber)
+        # stalls them. FORMALIZE_SHELL replaces the shell announced to the agent.
+        env = dict(os.environ, SHELL=os.environ.get("FORMALIZE_SHELL", "/bin/bash"))
+        proc = subprocess.Popen(["/bin/bash", "-c", agent], cwd=run, stdin=subprocess.DEVNULL, stdout=out,
+                                stderr=err, env=env)
+        try:
+            if os.environ.get("FORMALIZE_QUIET"):
+                proc.wait()
+            else:
+                follow(p.path("logs", entry["name"] + ".trace"), lambda: proc.poll() is None, proc.pid)
+        except KeyboardInterrupt:
+            proc.terminate()
+            print("interrupted: the session was stopped")
+        rc = proc.wait()
+    entry["finished"] = now()
+    entry["exit"] = rc
+    p.log("finished", run=entry["name"], exit=rc)
+
+
+def recheck(p, entry, quiet=False):
+    """The check of a run, independent of its session: the scripts and the
+    prompt are compared with their seal, and the check is run in a fresh copy
+    of the run directory, built from scratch."""
+    run = p.path(entry["name"])
+    for line in open(p.path("seals", entry["name"] + ".sha256")):
+        h, name = line.rstrip("\n").split("  ", 1)
+        f = os.path.join(run, name)
+        if not os.path.exists(f) or sha(f) != h:
+            entry["outcome"] = "invalid"
+            p.log("checked", run=entry["name"], outcome="invalid", detail=f"{name} is not as sealed")
+            print(f"{entry['name']}: INVALID, {name} is not as sealed")
+            return "invalid"
+    with tempfile.TemporaryDirectory(prefix="formalize-") as tmp:
+        copy = os.path.join(tmp, entry["name"])
+        shutil.copytree(run, copy, ignore=shutil.ignore_patterns(".lake"))
+        r = subprocess.run(["/bin/bash", "scripts/check.sh"], cwd=copy, stdin=subprocess.DEVNULL,
+                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    os.makedirs(p.path("logs"), exist_ok=True)
+    open(p.path("logs", entry["name"] + ".check"), "w", encoding="utf-8").write(r.stdout)
+    passed = r.stdout.rstrip().endswith("CHECK PASSED")
+    report = os.path.exists(os.path.join(run, "REPORT.md"))
+    outcome = "passed" if passed else ("report" if report else "failed")
+    entry["outcome"] = outcome
+    p.log("checked", run=entry["name"], outcome=outcome)
+    if not quiet:
+        tail = "\n".join(r.stdout.rstrip().split("\n")[-6:])
+        print(f"{entry['name']}: {outcome.upper()}" + ("" if passed else f"\n{tail}"))
+        if outcome == "report":
+            print(f"the session left a report: {os.path.join(run, 'REPORT.md')}")
+    return outcome
+
+
+def cmd_new(a):
+    if os.path.exists(a.dir) and os.listdir(a.dir):
+        die(f"{a.dir} exists and is not empty")
+    if a.variant not in VARIANTS:
+        die("variant must be one of " + ", ".join(VARIANTS))
+    paper = os.path.join(a.dir, "paper")
+    os.makedirs(paper)
+    for src, name in ((a.paper, "paper"), (a.full, "full-version")):
+        if not src:
+            continue
+        shutil.copy(src, os.path.join(paper, name + ".pdf"))
+        txt = os.path.splitext(src)[0] + ".txt"
+        if os.path.exists(txt):
+            shutil.copy(txt, os.path.join(paper, name + ".txt"))
+        elif shutil.which("pdftotext"):
+            subprocess.check_call(["pdftotext", "-layout", src, os.path.join(paper, name + ".txt")])
+        else:
+            die(f"no text for {src}: install pdftotext, or put {txt} beside the PDF")
+    state = dict(result=a.result, variant=a.variant, library=LIBRARY, created=now(), runs=[], events=[])
+    json.dump(state, open(os.path.join(a.dir, "formalize.json"), "w", encoding="utf-8"), indent=1, ensure_ascii=False)
+    print(f"created {a.dir}; next: formalize problem {a.dir}")
+
+
+def cmd_problem(a):
+    p = Project(a.dir)
+    if p.last("problem") and p.last("problem").get("outcome") == "passed" and not a.again:
+        die("the problem file exists and passes its check (--again for another session)")
+    tpl, chk = p.variant()[0], p.variant()[1]
+    more, extra = additions(a)
+    e = new_run(p, "problem", prompt(tpl, p.path("paper"), {"RESULT": p.state["result"]}) + more, ["Problem"],
+                False, {}, {"CheckProblem.lean": os.path.join(HERE, "checks", chk + ".lean")}, [], extra=extra)
+    p.state.pop("accepted", None)
+    launch(p, e)
+    if recheck(p, e) == "passed":
+        print(f"next: read {p.path(e['name'], 'Problem.lean')} and its notes against the paper, "
+              f"then `formalize accept {a.dir} --by <name>`")
+
+
+def cmd_accept(a):
+    p = Project(a.dir)
+    e = p.last("problem")
+    if not e or e.get("outcome") != "passed":
+        die("no problem file that passes its check")
+    run = p.path(e["name"])
+    p.state["accepted"] = dict(run=e["name"], by=a.by, time=now(), note=a.note or "",
+                               sha256={f: sha(os.path.join(run, f)) for f in ("Problem.lean", "Problem.NOTES.md")})
+    p.log("accepted", run=e["name"], by=a.by)
+    print(f"{e['name']}: problem file accepted by {a.by}; next: formalize statement {a.dir} --claim ...")
+
+
+def accepted_problem(p):
+    acc = p.state.get("accepted")
+    if not acc:
+        die("the problem file has not been accepted by a person (formalize accept)")
+    run = p.path(acc["run"])
+    for f, h in acc["sha256"].items():
+        if sha(os.path.join(run, f)) != h:
+            die(f"{f} changed since it was accepted")
+    return run
+
+
+def lint_sides(claim, mem, hard):
+    """The sides that the statement needs: the decoder transfers hardness to
+    the instances, the encoder membership."""
+    if (claim and "Complete" in claim) or (mem and hard):
+        return "enc dec"
+    if (claim and "Hard" in claim) or hard:
+        return "dec"
+    return "enc"
+
+
+def claim_ok(p, source):
+    """Before any session: the claim, as given, names declarations of the
+    library. A claim with a misspelled name would otherwise reach the session,
+    which could give the name a meaning by declaring it."""
+    with tempfile.TemporaryDirectory(prefix="formalize-") as tmp:
+        shutil.copy(os.path.join(LIBRARY, "lean-toolchain"), tmp)
+        lake_files(tmp, [], True)
+        open(os.path.join(tmp, "CheckClaim.lean"), "w", encoding="utf-8").write(source)
+        r = subprocess.run(["lake", "env", "lean", "CheckClaim.lean"], cwd=tmp, stdin=subprocess.DEVNULL,
+                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    if "CLAIM OK" not in r.stdout or "error" in r.stdout:
+        msg = [l for l in r.stdout.split("\n") if "error" in l]
+        die("the claim does not name declarations of the library:\n  "
+            + (msg[0].split("error: ", 1)[-1] if msg else r.stdout.strip()[-400:]))
+
+
+def statement_run(p, claim, mem, hard, previous=None, iteration=None, more="", extra=None):
+    problem = accepted_problem(p)
+    tpl, chk, kind = p.variant()[2], p.variant()[3], p.variant()[4]
+    if kind == "claim":
+        if not claim or mem or hard:
+            die(f"variant {p.state['variant']} takes --claim")
+        keys = {"CLAIM": claim}
+    else:
+        if not (mem and hard) or claim:
+            die(f"variant {p.state['variant']} takes --mem and --hard")
+        keys = {"MEM": mem, "HARD": hard}
+    text = prompt(tpl, p.path("paper"), dict(keys, RESULT=p.state["result"]))
+    text += "\n" + prompt("lint", None, {})
+    files = {"Problem.lean": os.path.join(problem, "Problem.lean"),
+             "Problem.NOTES.md": os.path.join(problem, "Problem.NOTES.md"),
+             "Coding.lean": os.path.join(HERE, "checks", "Coding.lean")}
+    if previous:
+        files["previous"] = previous
+        text += "\n" + open(os.path.join(HERE, "prompts", iteration + ".txt"), encoding="utf-8").read()
+    text += more
+    check = open(os.path.join(HERE, "checks", chk + ".lean"), encoding="utf-8").read()
+    for k, v in keys.items():
+        check = check.replace(f"@{k}@", v)
+    if re.search(r"@[A-Z]+@", check):
+        die("the check of the statement still has a placeholder")
+    terms = ", ".join(f'"{NAMESPACE}.{t}"' for t in (claim, mem, hard) if t)
+    origin = open(os.path.join(HERE, "checks", "CheckClaim.lean"), encoding="utf-8").read().replace("@TERMS@", terms)
+    claim_ok(p, origin.replace("@IMPORT@", NAMESPACE))
+    return new_run(p, "statement", text, ["Problem", "Coding", "Spec"], True, files,
+                   {"CheckSpec.lean": check, "CodingLint.lean": os.path.join(HERE, "checks", "CodingLint.lean"),
+                    "CheckClaim.lean": origin.replace("@IMPORT@", "Spec"),
+                    "lint-sides": lint_sides(claim, mem, hard) + "\n"},
+                   ["Problem.lean", "Problem.NOTES.md", "Coding.lean"],
+                   extra=dict(extra or {}, claim=claim, mem=mem, hard=hard))
+
+
+def cmd_statement(a):
+    p = Project(a.dir)
+    if p.last("statement") and not a.again:
+        die("a statement run exists; `formalize revise` starts the round after a report, --again another session")
+    more, extra = additions(a)
+    e = statement_run(p, a.claim, a.mem, a.hard, more=more, extra=extra)
+    launch(p, e)
+    if recheck(p, e) == "passed":
+        print(f"next: formalize proof {a.dir}")
+
+
+def cmd_proof(a):
+    p = Project(a.dir)
+    s = p.last("statement")
+    if not s or s.get("outcome") != "passed":
+        die("no statement that passes its check")
+    if p.last("proof") and p.last("proof").get("statement") == s["name"] and not a.again:
+        die("a proof run exists for this statement (--again for another session)")
+    problem, spec = accepted_problem(p), p.path(s["name"])
+    files = {f: os.path.join(problem, f) for f in ("Problem.lean", "Problem.NOTES.md")}
+    files.update({f: os.path.join(spec, f) for f in ("Spec.lean", "Spec.NOTES.md", "Coding.lean")})
+    more, extra = additions(a)
+    e = new_run(p, "proof", prompt("proof", p.path("paper"), {"RESULT": p.state["result"]}) + more,
+                ["Problem", "Coding", "Spec", "Proof"], True, files,
+                {"CheckProof.lean": os.path.join(HERE, "checks", "CheckProof.lean")}, list(files),
+                extra=dict(extra, statement=s["name"]))
+    open(p.path(e["name"], "Proof.lean"), "w").write("import Spec\n\ntheorem main : MainStatement := by\n  sorry\n")
+    launch(p, e)
+    out = recheck(p, e)
+    if out == "passed":
+        print(f"proved: {p.path(e['name'], 'Proof.lean')}")
+    elif out == "report":
+        print(f"next: read the report; if it names a fault in the statement, `formalize revise {a.dir} --by <name>`")
+
+
+def cmd_revise(a):
+    p = Project(a.dir)
+    e, s = p.last("proof"), p.last("statement")
+    if not e or e.get("outcome") != "report":
+        die("the last proof run did not end with a report")
+    prev = p.path("logs", "previous-" + s["name"])
+    os.makedirs(prev, exist_ok=True)
+    for f in ("Spec.lean", "Spec.NOTES.md"):
+        shutil.copy(p.path(s["name"], f), prev)
+    shutil.copy(p.path(e["name"], "REPORT.md"), prev)
+    p.log("report accepted", run=e["name"], by=a.by, note=a.note or "")
+    more, extra = additions(a)
+    n = statement_run(p, s.get("claim"), s.get("mem"), s.get("hard"), previous=prev, iteration="iteration",
+                      more=more, extra=extra)
+    n["revises"] = s["name"]
+    p.save()
+    launch(p, n)
+    if recheck(p, n) == "passed":
+        print(f"next: formalize proof {a.dir}")
+
+
+def cmd_check(a):
+    p = Project(a.dir)
+    stages = [a.stage] if a.stage else ["problem", "statement", "proof"]
+    ok = True
+    for st in stages:
+        e = p.last(st)
+        if e:
+            ok = (recheck(p, e) == "passed") and ok
+    sys.exit(0 if ok else 1)
+
+
+def cmd_watch(a):
+    p = Project(a.dir)
+    if not p.state["runs"]:
+        die("no run")
+    e = p.state["runs"][-1]
+    print(f"{e['name']}: started {e.get('started', '?')}" + (f", finished {e['finished']}" if e.get("finished") else ""))
+    reload = lambda: "finished" not in next(r for r in Project(a.dir).state["runs"] if r["name"] == e["name"])
+    try:
+        follow(p.path("logs", e["name"] + ".trace"), reload)
+    except KeyboardInterrupt:
+        pass
+
+
+def cmd_discard(a):
+    p = Project(a.dir)
+    e = next((r for r in p.state["runs"] if r["name"] == a.run), None)
+    if not e:
+        die(f"no run {a.run}; the runs are: " + ", ".join(r["name"] for r in p.state["runs"]))
+    used = [r["name"] for r in p.state["runs"] if r.get("statement") == a.run or r.get("revises") == a.run]
+    if e["stage"] == "problem" and p.state.get("accepted", {}).get("run") == a.run:
+        used += [r["name"] for r in p.state["runs"] if r["stage"] != "problem"]
+    if used:
+        die(f"{a.run} is what these runs were made from: {', '.join(used)}; discard them first")
+    shutil.rmtree(p.path(a.run), ignore_errors=True)
+    for f in [p.path("seals", a.run + ".sha256")] + [p.path("logs", a.run + x) for x in (".trace", ".stderr", ".check")]:
+        if os.path.exists(f):
+            os.remove(f)
+    p.state["runs"].remove(e)
+    if p.state.get("accepted", {}).get("run") == a.run:
+        p.state.pop("accepted")
+    p.log("discarded", run=a.run, outcome=e.get("outcome", ""), note=a.note or "")
+    print(f"{a.run}: discarded (the record keeps that it existed)")
+
+
+def cmd_status(a):
+    p = Project(a.dir)
+    print(f"result:  {p.state['result']}\nvariant: {p.state['variant']}")
+    for r in p.state["runs"]:
+        claim = r.get("claim") or (f"in {r['mem']}, {r['hard']}" if r.get("mem") else "")
+        claim += (" [persist]" if r.get("persist") else "") + (" [hint]" if r.get("hint") else "")
+        mins = ""
+        if r.get("started") and r.get("finished"):
+            d = datetime.datetime.fromisoformat(r["finished"]) - datetime.datetime.fromisoformat(r["started"])
+            mins = f"{d.total_seconds() / 60:.0f} min"
+        print(f"{r['name']:14} {r.get('outcome', 'not checked'):9} {r.get('started', ''):26} {mins:>8}"
+              + (f"  {claim}" if claim else ""))
+    acc = p.state.get("accepted")
+    print("problem file: " + (f"accepted by {acc['by']} ({acc['time']})" if acc else "not accepted by a person"))
+
+
+def main():
+    ap = argparse.ArgumentParser(prog="formalize", description=__doc__.split("\n\n")[0],
+                                 epilog="Environment: FORMALIZE_AGENT (the command of a session, run in the run "
+                                        "directory), FORMALIZE_LIBRARY (the library's checkout).")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    s = sub.add_parser("new", help="create a project for one result of a paper")
+    s.add_argument("dir"); s.add_argument("--paper", required=True); s.add_argument("--full")
+    s.add_argument("--result", required=True, help="the result, as it is named and stated in the paper")
+    s.add_argument("--variant", default="plain", help=", ".join(VARIANTS))
+    s.set_defaults(f=cmd_new)
+    s = sub.add_parser("problem", help="stage 1: a session defines the problem with Mathlib only")
+    s.add_argument("dir"); s.add_argument("--again", action="store_true"); s.set_defaults(f=cmd_problem)
+    s = sub.add_parser("accept", help="record that a person read the problem file against the paper")
+    s.add_argument("dir"); s.add_argument("--by", required=True); s.add_argument("--note"); s.set_defaults(f=cmd_accept)
+    s = sub.add_parser("statement", help="stage 2: a session states the result with the library")
+    s.add_argument("dir"); s.add_argument("--claim"); s.add_argument("--mem"); s.add_argument("--hard")
+    s.add_argument("--again", action="store_true"); s.set_defaults(f=cmd_statement)
+    s = sub.add_parser("proof", help="stage 3: a session proves the statement, or reports why not")
+    s.add_argument("dir"); s.add_argument("--again", action="store_true"); s.set_defaults(f=cmd_proof)
+    s = sub.add_parser("revise", help="after a report: another statement, written with the report at hand")
+    s.add_argument("dir"); s.add_argument("--by", required=True); s.add_argument("--note")
+    s.set_defaults(f=cmd_revise)
+    s = sub.add_parser("check", help="run the checks again, each in a fresh copy")
+    s.add_argument("dir"); s.add_argument("stage", nargs="?", choices=["problem", "statement", "proof"])
+    s.set_defaults(f=cmd_check)
+    s = sub.add_parser("watch", help="follow the session of the last run, from another terminal")
+    s.add_argument("dir"); s.set_defaults(f=cmd_watch)
+    s = sub.add_parser("discard", help="remove a run: its directory, its seal, and its logs")
+    s.add_argument("dir"); s.add_argument("run"); s.add_argument("--note"); s.set_defaults(f=cmd_discard)
+    s = sub.add_parser("status", help="what was run and how it ended")
+    s.add_argument("dir"); s.set_defaults(f=cmd_status)
+    for name in ("problem", "statement", "proof", "revise"):
+        sp = sub.choices[name]
+        sp.add_argument("--hint", help="a note of yours, added to the prompt of the session")
+        sp.add_argument("--persist", action="store_true",
+                        help="add to the prompt an instruction not to stop because the work is long")
+    a = ap.parse_args()
+    if not (os.path.isdir(os.path.join(HERE, "prompts")) and os.path.isdir(os.path.join(HERE, "checks"))):
+        die(f"{HERE} has no prompts/ and checks/: this is the source of the tool; assemble it with "
+            f"`{os.path.join(HERE, 'build')} <directory>` and run <directory>/formalize")
+    if not (os.path.exists(os.path.join(LIBRARY, "lean-toolchain"))
+            and os.path.isdir(os.path.join(LIBRARY, ".lake", "packages", "mathlib"))
+            and os.path.isdir(os.path.join(LIBRARY, ".lake", "build"))):
+        die(f"{LIBRARY} is not a built checkout of the library (lean-toolchain, .lake/packages/mathlib, "
+            f".lake/build); set FORMALIZE_LIBRARY, or put the tool in the library's checkout")
+    a.f(a)
+
+
+if __name__ == "__main__":
+    main()

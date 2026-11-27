@@ -315,6 +315,32 @@ which Lake permits within one package only. A module re-exports (with
 problem module brings what that module's theorems are about and not the rest of
 the library.
 
+## From a paper to a checked theorem
+
+`formalize/` is a tool that takes a complexity result of a paper, such as
+“this problem is NP-complete”, to a theorem checked against this library, in
+three stages, each one session of a coding agent followed by a check that
+does not depend on the session:
+
+1. the problem is defined with Mathlib only, and a person reads that
+   definition against the paper;
+2. the result is stated with the library – a vocabulary, the problem on
+   structures, an encoder and a decoder – for a claim that the person
+   dictates, and a linter checks that the encoder and the decoder are
+   computable in polynomial time;
+3. the statement is proved, or the session reports why it could not be.
+
+```
+formalize/formalize new vc --paper paper.pdf --result "Theorem 3: … is NP-complete"
+formalize/formalize problem vc
+formalize/formalize accept vc --by "A. Reader"
+formalize/formalize statement vc --claim NP.Complete
+formalize/formalize proof vc
+```
+
+`formalize/README.md` describes the stages, the forms of claim, the checks,
+and what is trusted at the end.
+
 ## Documentation
 
 * **Paper**: P. Senellart and A. Gnatenko, *Descriptive Complexity in Lean:
