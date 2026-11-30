@@ -155,6 +155,7 @@ def new_run(p, stage, text, roots, with_library, files, check, frozen, extra=Non
         else:
             shutil.copy(src, os.path.join(run, dst))
     shutil.copy(os.path.join(HERE, "checks", "check.sh"), os.path.join(run, "scripts"))
+    os.chmod(os.path.join(run, "scripts", "check.sh"), 0o755)   # the tool may come from an archive without modes
     open(os.path.join(run, "scripts", "stage"), "w").write({"statement": "spec"}.get(stage, stage) + "\n")
     for dst, src in check.items():
         if os.path.exists(src):

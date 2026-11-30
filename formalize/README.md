@@ -241,4 +241,6 @@ that add to its prompt, both recorded with the run:
 - `--persist`: an instruction not to stop because the work is long. Every
   prompt allows a session to stop when it is stuck, and a session may use
   this after a few minutes, on an estimate of the length of the proof. With
-  `--persist` it is told that such an estimate is not a reason to stop.
+  `--persist` it is told that such an estimate is not a reason to stop. The
+  cost: on a result that is out of reach, a session may take hours to give
+  up, where it would have taken minutes.
