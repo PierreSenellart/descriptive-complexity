@@ -45,9 +45,11 @@ public import DescriptiveComplexity.SecondOrderNewPoint
 public import DescriptiveComplexity.SecondOrderNewExpPull
 public import DescriptiveComplexity.SecondOrderNewExpBuild
 public import DescriptiveComplexity.SecondOrderNewExpConv
+public import DescriptiveComplexity.SecondOrderNewExpInvent
 public import DescriptiveComplexity.SecondOrderNewPull
 public import DescriptiveComplexity.SecondOrderNewOrdered
 public import DescriptiveComplexity.RecursivelyEnumerable
+public import DescriptiveComplexity.Decidable
 public import DescriptiveComplexity.LogSpace
 public import DescriptiveComplexity.TwoCnf
 public import DescriptiveComplexity.TransitiveClosure
@@ -2060,6 +2062,14 @@ The bottom of the ordered world, and the only vocabulary here that is a
   constants are the expansion's – how many variables its block has once one
   nullary variable per tag is added, and how wide they are – so no single pair
   serves every problem and they are quantified.
+* `DescriptiveComplexity.SecondOrderNewExpInvent` – **value invention absorbs
+  an exponential expansion** (`DescriptiveComplexity.RE_exp_subset_RE`): a
+  problem recursively enumerable over an expansion is recursively enumerable.
+  The invented values are of two kinds, told apart by a guessed unary relation:
+  the names of the points, constrained by the guards of the bounded translation
+  read among the original elements and the names, and the values the source
+  definition invents over the expansion. A class contained in RE therefore
+  stays in RE one exponential up.
 * `DescriptiveComplexity.Relativize` – relativization of a formula to a unary
   predicate (`DescriptiveComplexity.relativizeTo`), with its correctness against
   the substructure the predicate defines. Its instance here is
@@ -2095,6 +2105,20 @@ The bottom of the ordered world, and the only vocabulary here that is a
   (`DescriptiveComplexity.Problems.FinSat`), as are Post's correspondence
   problem (`DescriptiveComplexity.pcp_RE_complete`) and Hilbert's tenth problem
   (`DescriptiveComplexity.hilbert10_RE_complete`).
+* `DescriptiveComplexity.Decidable` – **the decidable problems**
+  (`DescriptiveComplexity.R`), the intersection of RE and co-RE: a problem and
+  its complement both definable in `∃SO[new]`. It is closed under complement
+  (`DescriptiveComplexity.R_eq_coR`), and **it contains the classes of the
+  hierarchy**: polynomial space is nondeterministic logarithmic space over an
+  expansion and exponential space is polynomial space over one, so
+  `DescriptiveComplexity.RE_exp_subset_RE` gives
+  `DescriptiveComplexity.EXPSPACE_subset_RE`, closure of EXPSPACE under
+  complement gives `DescriptiveComplexity.EXPSPACE_subset_R`, and the
+  inclusions already proved give the rest, from
+  `DescriptiveComplexity.NEXPTIME_subset_R` and
+  `DescriptiveComplexity.PSPACE_subset_R` down to
+  `DescriptiveComplexity.LOGSPACE_subset_R`. That R is decidability in
+  Mathlib's sense is `DescriptiveComplexity.mem_R_iff_computablePred`.
 
 ## Counting problems, and the class `#P`
 
@@ -2794,6 +2818,16 @@ once for the catalog rather than once per problem.
   a machine target would need. Whence
   `DescriptiveComplexity.codehalt_RE_complete` and, by Post's theorem applied
   to the undecidability above, `DescriptiveComplexity.RE_ne_coRE`.
+* `DescriptiveComplexity.mem_R_iff_computablePred` – **R is decidability**. The
+  class `DescriptiveComplexity.R` of `DescriptiveComplexity.Decidable` is the
+  intersection of RE and co-RE; by the equivalence above on each side and
+  Post's theorem, a problem is in it exactly when its concrete instances are
+  decidable (`DescriptiveComplexity.Computability.Decidable`). The class
+  differs from both RE and co-RE (`DescriptiveComplexity.R_ne_RE`,
+  `DescriptiveComplexity.R_ne_coRE`), and a problem hard for either is outside
+  it (`DescriptiveComplexity.not_mem_R_of_RE_hard`,
+  `DescriptiveComplexity.not_mem_R_of_coRE_hard`), so undecidability is
+  stated inside the library: `DescriptiveComplexity.hilbert10_not_mem_R`.
 
 ## The bridge to machine classes on bit strings
 

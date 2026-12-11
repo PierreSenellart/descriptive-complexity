@@ -16,6 +16,7 @@ public import DescriptiveComplexity.Computability.CodeHalt
 public import DescriptiveComplexity.Computability.CodeHaltComplete
 public import DescriptiveComplexity.Computability.PcpComplete
 public import DescriptiveComplexity.Computability.Hilbert10Hard
+public import DescriptiveComplexity.Computability.Decidable
 
 /-!
 # The bridge to Mathlib's computability layer
@@ -107,6 +108,15 @@ list of the symbols of its vocabulary.
    (`DescriptiveComplexity.wfCodehalt_fo_reduction_hilbert10`), which is
    therefore RE-complete (`DescriptiveComplexity.hilbert10_RE_complete`) and
    undecidable (`DescriptiveComplexity.hilbert10_not_computable`).
+
+10. `DescriptiveComplexity.Computability.Decidable` – **R is decidability**.
+    The class `DescriptiveComplexity.R`, the intersection of RE and co-RE
+    (`DescriptiveComplexity.Decidable`), holds a problem over a presented
+    vocabulary exactly when its concrete instances are decidable
+    (`DescriptiveComplexity.mem_R_iff_computablePred`, Post's theorem), and a
+    problem hard for RE or for co-RE is outside it
+    (`DescriptiveComplexity.not_mem_R_of_RE_hard`,
+    `DescriptiveComplexity.not_mem_R_of_coRE_hard`).
 -/
 
 @[expose] public section

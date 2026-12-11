@@ -139,8 +139,9 @@ linear order of the universe, and a *wide* machine carries its control in the
 instance while its tape is addressed by an exponential expansion of it. Each
 entry of the machine column is an equivalence proved here between the logical
 definition and acceptance by that model. The classes are also matched against
-Mathlib's computability layer: RE is recursive enumerability, every RE-hard
-problem is undecidable, and RE ≠ co-RE.
+Mathlib's computability layer: RE is recursive enumerability, R = RE ∩ co-RE
+is decidability and contains every class of the table from EXPSPACE down, every
+RE-hard problem is undecidable, and RE ≠ co-RE.
 
 The last row states completeness against a problem instead of a logic, which is
 what “GI-complete” means. It agrees with the logical definitions where both
