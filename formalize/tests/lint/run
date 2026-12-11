@@ -13,6 +13,9 @@
 # expected one. The library must be built (lake build in its checkout,
 # FORMALIZE_LIBRARY if it is not the checkout that contains the tool). Exit status 0
 # when every case passes.
+#
+# The cases of the stricter mode for logarithmic space are in space/:
+#   CASES=space CODING_LINT_SPACE=1 run [<parallel>]
 set -uo pipefail
 par=${1:-4}; here=$(cd "$(dirname "$0")" && pwd); tool=$here/../..
 lib=${FORMALIZE_LIBRARY:-$(cd "$tool/.." && pwd)}
@@ -35,7 +38,7 @@ one() {
   else echo "FAIL  $id: expected [$(echo $want)], got [$(echo $got)]"; fi
 }
 export -f one; export S here tool lib
-out=$(ls "$here"/cases/*.lean | xargs -P "$par" -I{} bash -c 'one "$1"' _ {} | sort)
+out=$(ls "$here"/${CASES:-cases}/*.lean | xargs -P "$par" -I{} bash -c 'one "$1"' _ {} | sort)
 echo "$out"
 echo "$(echo "$out" | grep -c '^ok') passed, $(echo "$out" | grep -c -v '^ok') failed"
 ! echo "$out" | grep -q -v '^ok'

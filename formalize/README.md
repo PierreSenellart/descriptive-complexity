@@ -143,11 +143,19 @@ proofs: recursion on a budget (`checks/Coding.lean`), where every call
 spends one unit of a counter, and theorems of the namespace `Spec.Bound`
 that bound a number by a polynomial in the size.
 
+For a claim about a class within polynomial time (hardness for `LOGSPACE`,
+`NL`, or `PTIME`, membership in `LOGSPACE` or `NL`), polynomial time is too
+coarse: the side concerned has to run in logarithmic space. The tool then
+runs the linter in a stricter mode, described at the end of the same text,
+in which a recursion or a fold keeps only values of bounded size, counters,
+and positions in its arguments, and recursion on a budget is flagged.
+
 A pass is not a proof of a running time. It places the two definitions in a
 fragment for which polynomial time follows from an argument made once, and
 it rests on the list of known functions. `tests/lint/run` runs the linter on
 small encoders and decoders that it must accept or flag; run it after any
-change to the linter or to its list.
+change to the linter or to its list, and
+`CASES=space CODING_LINT_SPACE=1 tests/lint/run` for the stricter mode.
 
 ## After a report
 

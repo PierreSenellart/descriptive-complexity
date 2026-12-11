@@ -155,6 +155,7 @@ def new_run(p, stage, text, roots, with_library, files, check, frozen, extra=Non
         else:
             shutil.copy(src, os.path.join(run, dst))
     shutil.copy(os.path.join(HERE, "checks", "check.sh"), os.path.join(run, "scripts"))
+    shutil.copy(os.path.join(HERE, "checks", "CompiledAsDefined.lean"), os.path.join(run, "scripts"))
     os.chmod(os.path.join(run, "scripts", "check.sh"), 0o755)   # the tool may come from an archive without modes
     open(os.path.join(run, "scripts", "stage"), "w").write({"statement": "spec"}.get(stage, stage) + "\n")
     for dst, src in check.items():
@@ -400,11 +401,20 @@ def accepted_problem(p):
 def lint_sides(claim, mem, hard):
     """The sides that the statement needs: the decoder transfers hardness to
     the instances, the encoder membership."""
+    # For a class within polynomial time, the side also has to run in
+    # logarithmic space (the stricter mode of the linter): the decoder for
+    # hardness for LOGSPACE, NL, or PTIME, the encoder for membership in
+    # LOGSPACE or NL.
+    sp = ""
+    if re.search(r"(^| )(co)?(LOGSPACE|NL|PTIME)\.(Hard|Complete)", f"{claim or ''} {hard or ''}"):
+        sp += " space-dec"
+    if re.match(r"(co)?(LOGSPACE|NL)\.Complete", claim or "") or re.match(r"(co)?(LOGSPACE|NL)( |$)", mem or ""):
+        sp += " space-enc"
     if (claim and "Complete" in claim) or (mem and hard):
-        return "enc dec"
+        return "enc dec" + sp
     if (claim and "Hard" in claim) or hard:
-        return "dec"
-    return "enc"
+        return "dec" + sp
+    return "enc" + sp
 
 
 def claim_ok(p, source):
