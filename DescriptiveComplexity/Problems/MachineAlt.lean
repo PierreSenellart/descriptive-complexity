@@ -115,11 +115,11 @@ theorem atmAccept_one_complete : NP.Complete (ATMAccept 1 true) :=
 
 /-- **Alternating acceptance with an existential first block is in `Σₖ₊₁ᵖ`**,
 the membership half of the bridge. -/
-private theorem atmAccept_mem_sigmaP' (k : ℕ) : ATMAccept (k + 1) true ∈ SigmaP (k + 1) :=
+theorem atmAccept_mem_sigmaP' (k : ℕ) : ATMAccept (k + 1) true ∈ SigmaP (k + 1) :=
   atmAccept_mem_sigmaP k
 
 /-- **Alternating acceptance with a universal first block is in `Πₖ₊₁ᵖ`.** -/
-private theorem atmAccept_mem_piP' (k : ℕ) : ATMAccept (k + 1) false ∈ PiP (k + 1) :=
+theorem atmAccept_mem_piP' (k : ℕ) : ATMAccept (k + 1) false ∈ PiP (k + 1) :=
   atmAccept_mem_piP k
 
 /-! ### The hardness half -/

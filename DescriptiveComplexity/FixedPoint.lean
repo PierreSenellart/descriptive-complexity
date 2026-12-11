@@ -715,4 +715,41 @@ theorem LFPDefinable.of_orderedReduction (f : P ≤ᶠᵒ[≤] Q) (h : LFPDefina
 
 end Closure
 
+/-! ### Rules read in a larger vocabulary -/
+
+section OnLang
+
+variable {L L' : Language.{0, 0}} {B : SOBlock} {k : ℕ}
+
+/-- A rule, its guard read in a larger vocabulary. -/
+def HornClause.onLang (Φ : L →ᴸ L') (c : HornClause L B k) : HornClause L' B k :=
+  ⟨Φ.onFormula c.guard, c.body, c.head⟩
+
+variable {A : Type} [L.Structure A] [L'.Structure A]
+
+/-- Rules read in a larger vocabulary derive the same tuples, over an
+expansion of the structure. -/
+theorem derives_onLang (Φ : L →ᴸ L') [Φ.IsExpansionOn A] (rules : List (HornClause L B k))
+    (q : Σ i : B.ι, Fin (B.arity i) → A) :
+    Derives (rules.map (HornClause.onLang Φ)) q ↔ Derives rules q := by
+  constructor
+  · intro h
+    induction h with
+    | @rule c hc a ha v hg _ ih =>
+      obtain ⟨c₀, hc₀, rfl⟩ := List.mem_map.mp hc
+      exact .rule hc₀ ha ((LHom.realize_onFormula Φ _).mp hg) ih
+  · intro h
+    induction h with
+    | @rule c hc a ha v hg _ ih =>
+      exact .rule (c := c.onLang Φ) (List.mem_map_of_mem hc) ha
+        ((LHom.realize_onFormula Φ _).mpr hg) ih
+
+/-- The least fixed point of rules read in a larger vocabulary. -/
+theorem lfpAssign_onLang
+    (Φ : L →ᴸ L') [Φ.IsExpansionOn A] (rules : List (HornClause L B k)) :
+    lfpAssign (A := A) (rules.map (HornClause.onLang Φ)) = lfpAssign rules :=
+  funext fun i => funext fun x => propext (derives_onLang Φ rules ⟨i, x⟩)
+
+end OnLang
+
 end DescriptiveComplexity

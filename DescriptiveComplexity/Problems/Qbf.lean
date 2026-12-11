@@ -72,22 +72,22 @@ namespace DescriptiveComplexity
 /-- **QBF with `k + 1` blocks is in `Σₖ₊₁ᵖ`**: the `k + 1` truth assignments
 are guessed as monadic second-order relations, and the matrix is evaluated by
 a first-order kernel. -/
-private theorem qbf_mem_sigmaP (k : ℕ) : QBF (k + 1) ∈ SigmaP (k + 1) :=
+theorem qbf_mem_sigmaP (k : ℕ) : QBF (k + 1) ∈ SigmaP (k + 1) :=
   qbfProblem_sigmaSODefinable (k + 1) _
 
 /-- **QBF with a universal outermost block and `k + 1` blocks is in
 `Πₖ₊₁ᵖ`.** -/
-private theorem qbfPi_mem_piP (k : ℕ) : QBFPi (k + 1) ∈ PiP (k + 1) :=
+theorem qbfPi_mem_piP (k : ℕ) : QBFPi (k + 1) ∈ PiP (k + 1) :=
   qbfProblem_piSODefinable (k + 1) _
 
 /-- Both matrix shapes stay inside the level: the shape only matters for
 hardness. -/
-private theorem qbfProblem_mem_sigmaP (k : ℕ) (cnf : Bool) :
+theorem qbfProblem_mem_sigmaP (k : ℕ) (cnf : Bool) :
     QbfProblem (k + 1) true cnf ∈ SigmaP (k + 1) :=
   qbfProblem_sigmaSODefinable (k + 1) cnf
 
 /-- Dually for a universal outermost block. -/
-private theorem qbfProblem_mem_piP (k : ℕ) (cnf : Bool) :
+theorem qbfProblem_mem_piP (k : ℕ) (cnf : Bool) :
     QbfProblem (k + 1) false cnf ∈ PiP (k + 1) :=
   qbfProblem_piSODefinable (k + 1) cnf
 

@@ -115,6 +115,11 @@ public import DescriptiveComplexity.Counting.Digits.ProdSweep
 public import DescriptiveComplexity.Counting.Digits.Bounds
 public import DescriptiveComplexity.Counting.Digits.Term
 public import DescriptiveComplexity.Counting.Digits.NormalForm
+public import DescriptiveComplexity.Counting.Digits.Sub
+public import DescriptiveComplexity.Counting.Digits.Div
+public import DescriptiveComplexity.Counting.Digits.Arith
+public import DescriptiveComplexity.Counting.Digits.ArithFP
+public import DescriptiveComplexity.Counting.Digits.Stack
 public import DescriptiveComplexity.Counting.Independence
 public import DescriptiveComplexity.Counting.WeightedFacts
 public import DescriptiveComplexity.Counting.QuantitativeBinders
@@ -132,6 +137,12 @@ public import DescriptiveComplexity.Counting.QSOQuantifiers
 public import DescriptiveComplexity.Counting.QSOSharpP
 public import DescriptiveComplexity.Counting.RelClosure
 public import DescriptiveComplexity.Counting.Subtractive
+public import DescriptiveComplexity.Counting.Turing
+public import DescriptiveComplexity.Counting.PostArith
+public import DescriptiveComplexity.Counting.TuringOneCall
+public import DescriptiveComplexity.Counting.TuringCatalog
+public import DescriptiveComplexity.Counting.TuringParam
+public import DescriptiveComplexity.Counting.TuringFP
 public import DescriptiveComplexity.Counting.KernelPair
 public import DescriptiveComplexity.Counting.DecisionClasses
 public import DescriptiveComplexity.Counting.UpperBounds
@@ -2552,12 +2563,66 @@ pulled relations hold only of points of the domain
   `DescriptiveComplexity.CountingClass.OneCallComplete` conjoins the two;
   parsimonious hardness implies one-call hardness
   (`DescriptiveComplexity.oneCallHard_sharpP_of_parsimoniousHard`). The one-call
-  closure of `#P` is a logical counterpart of `FP^#P`, not given that name
-  since the equivalence is not proved. A one-call reduction is a restricted
+  closure of `#P` is included in `FP^#P`, defined below by Turing reductions
+  (`DescriptiveComplexity.CountingClass.fpSharpP_mem_of_oneCallMem`); the
+  converse is not proved. A one-call reduction is a restricted
   polynomial-time 1-Turing reduction, so one-call hardness is at least the
   `#P`-hardness of the literature; a problem `#P`-hard under 1-Turing
   reductions is hard for the higher counting classes too
   ([Toda and Watanabe 1992][toda1992polynomial]).
+* **Turing reductions and `FP^#P`**, `C ≤ᵀ D`
+  (`DescriptiveComplexity.TuringReducible`, in
+  `DescriptiveComplexity.Counting.Turing`): reductions that call their target
+  several times, without a machine. A **round of queries**
+  (`DescriptiveComplexity.TuringStep`) is a finite family of relativized
+  ordered interpretations with first-order *parameters*, hence polynomially
+  many instances of the target, all drawn from the instance; the answers are
+  added to the vocabulary as relations holding their binary digits
+  (`DescriptiveComplexity.ansStructure`), and the count of the source is the
+  value, over that expansion, of a definition in QFO(LFP)
+  (`DescriptiveComplexity.QLFPDef`), the logic of FP. A round is not adaptive;
+  a Turing reduction is a chain of rounds and of (relativized) parsimonious
+  reductions, each round reading the instances the previous ones drew.
+  `DescriptiveComplexity.CountingClass.TuringMem` is the closure of a class,
+  `TuringHard` and `TuringComplete` hardness and completeness for it, and
+  `DescriptiveComplexity.CountingClass.FPSharpP` is the closure of `#P`: it
+  contains `#P` (`DescriptiveComplexity.CountingClass.sharpP_subset_fpSharpP`),
+  is closed under Turing reductions
+  (`DescriptiveComplexity.CountingClass.fpSharpP_mem_of_turing`), and a problem
+  is hard for it as soon as `#P` reduces to it
+  (`DescriptiveComplexity.CountingClass.turingHard_fpSharpP_iff`). The
+  post-processing is a definition and not a problem of FP because the digits
+  of an answer are addressed through the order, which an isomorphism-invariant
+  function of the expansion could not use. What makes a post-processing
+  writable without a fixed point is the **arithmetic terms**
+  (`DescriptiveComplexity.ATerm`, in
+  `DescriptiveComplexity.Counting.Digits.Arith`): sums and products over
+  tuples with truncated difference, quotient and remainder, every closed one
+  being the value of a QFO(LFP) definition
+  (`DescriptiveComplexity.ATerm.exists_qlfpDef`); difference, comparison and
+  long division are computed on the digits
+  (`DescriptiveComplexity.Digits.Dig.tsub`, `DescriptiveComplexity.Digits.Dig.div`,
+  `DescriptiveComplexity.Digits.Dig.mod`). A one-call reduction is a round with
+  one query when the answers have polynomially many digits
+  (`DescriptiveComplexity.OneCallReduction.turingReducible`), which holds of
+  `#P` (`DescriptiveComplexity.SharpPDefinable.polyDigits`) and is kept by
+  post-processing (`DescriptiveComplexity.OneCallReduction.polyDigits`). Hence
+  **a problem one-call complete for `#P` is complete for `FP^#P`**
+  (`DescriptiveComplexity.CountingClass.OneCallComplete.turingComplete_fpSharpP`),
+  and `DescriptiveComplexity.Counting.TuringCatalog` states it of each problem
+  below. **FP is closed under Turing reductions**
+  (`DescriptiveComplexity.mem_FP_of_turing`, in
+  `DescriptiveComplexity.Counting.TuringFP`), which is what makes them
+  polynomial-time reductions: each query to a problem of FP has its digits in
+  a least fixed point (`DescriptiveComplexity.exists_digitDef_of_mem_FP`),
+  the parameters of the query become arguments of its relations
+  (`DescriptiveComplexity.lfpAssign_param`), the digits are moved to the
+  positions the round reads them at by a division
+  (`DescriptiveComplexity.addable_ansBit`), and the least fixed point of the
+  post-processing is one more stratum above them
+  (`DescriptiveComplexity.Digits.exists_ext_of_rules`,
+  `DescriptiveComplexity.exists_qlfpDef_of_ans`). That the class is the
+  `FP^#P` of machines is not proved.
 * **Subtractive reductions**, `C ≤ˢ D` (`DescriptiveComplexity.SubtractiveReducible`,
   in `DescriptiveComplexity.Counting.Subtractive`), are the notion of
   [Durand, Hermann, Kolaitis 2005][durand2005subtractive] under which `#P` *is*

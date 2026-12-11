@@ -426,7 +426,7 @@ theorem sat_NP_hard : NP.Hard SAT :=
 
 /-- The complement of SAT (essentially, propositional entailment of `⊥`) is
 in coNP. -/
-private theorem sat_compl_mem_coNP : SATᶜ ∈ coNP :=
+theorem sat_compl_mem_coNP : SATᶜ ∈ coNP :=
   (compl_mem_coNP_iff SAT).mpr sat_mem_NP
 
 end DescriptiveComplexity

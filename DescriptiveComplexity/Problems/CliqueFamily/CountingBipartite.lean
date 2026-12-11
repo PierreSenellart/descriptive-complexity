@@ -163,7 +163,7 @@ private theorem sharpBIS_apply (A : Type) [Language.bipGraph.Structure A] :
   rfl
 
 /-- **#BIS is in `#P`.** -/
-private theorem sharpBIS_mem_sharpP : SharpBIS ∈ SharpP :=
+theorem sharpBIS_mem_sharpP : SharpBIS ∈ SharpP :=
   sharpPDefinable_congr (fun A _ _ => (card_bipIndep_eq_witnessCount A).symm)
     (sharpPDefinable_ofKernel satAssignBlock bisKernel)
 
@@ -354,7 +354,7 @@ private theorem sharpPP2DNF_apply (A : Type) [Language.bipGraph.Structure A] :
   rfl
 
 /-- **#PP2DNF is in `#P`.** -/
-private theorem sharpPP2DNF_mem_sharpP : SharpPP2DNF ∈ SharpP :=
+theorem sharpPP2DNF_mem_sharpP : SharpPP2DNF ∈ SharpP :=
   sharpPDefinable_congr (fun A _ _ => (card_pp2dnfModel_eq_witnessCount A).symm)
     (sharpPDefinable_ofKernel satAssignBlock (∼bisKernel))
 

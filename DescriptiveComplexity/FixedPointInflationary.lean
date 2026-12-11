@@ -391,30 +391,53 @@ noncomputable def LFPDef.toStepDef (d : LFPDef L) : StepDef (L.sum Language.orde
   step := fun i => hornStepF d.rules i
   out := d.out
 
+/-- The simultaneous induction of a list of rules, over any vocabulary: the
+rules read as one simultaneous step. Its output sentence is never read. -/
+noncomputable def hornStepDef {M : Language.{0, 0}} {B : SOBlock} {k : ℕ}
+    (rules : List (HornClause M B k)) : StepDef M where
+  B := B
+  step := fun i => hornStepF rules i
+  out := ⊤
+
+/-- The inflationary stages of the induction of a list of rules are the
+derivation stages of the rules. -/
+theorem inflStage_hornStepDef {M : Language.{0, 0}} {B : SOBlock} {k : ℕ}
+    (rules : List (HornClause M B k)) (A : Type) [M.Structure A] (n : ℕ) :
+    (hornStepDef rules).inflStage A n =
+      fun i x => derivesIn rules n (⟨i, x⟩ : BAtom B A) := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+    funext i x
+    rw [(hornStepDef rules).inflStage_succ]
+    refine propext (or_congr (iff_of_eq (congrFun (congrFun ih i) x)) ?_)
+    rw [ih]
+    exact realize_hornStepF (fun i x => derivesIn rules n ⟨i, x⟩) rules i x
+
+/-- **The value of the induction of a list of rules is their least fixed
+point.** -/
+theorem inflLimit_hornStepDef {M : Language.{0, 0}} {B : SOBlock} {k : ℕ}
+    (rules : List (HornClause M B k)) (A : Type) [M.Structure A] :
+    (hornStepDef rules).inflLimit A = lfpAssign rules := by
+  funext i x
+  refine propext ?_
+  change (∃ n, (hornStepDef rules).inflStage A n i x) ↔ Derives rules ⟨i, x⟩
+  rw [derives_iff_derivesIn]
+  exact exists_congr fun n => iff_of_eq (congrFun (congrFun (inflStage_hornStepDef rules A n) i) x)
+
 /-- The inflationary stages of the induced induction are the derivation
 stages of the rules. -/
 theorem inflStage_toStepDef (d : LFPDef L) (A : Type) [L.Structure A] [LinearOrder A]
     (n : ℕ) :
     d.toStepDef.inflStage A n =
-      fun i x => derivesIn d.rules n (⟨i, x⟩ : BAtom d.B A) := by
-  induction n with
-  | zero => rfl
-  | succ n ih =>
-    funext i x
-    rw [d.toStepDef.inflStage_succ]
-    refine propext (or_congr (iff_of_eq (congrFun (congrFun ih i) x)) ?_)
-    rw [ih]
-    exact realize_hornStepF (fun i x => derivesIn d.rules n ⟨i, x⟩) d.rules i x
+      fun i x => derivesIn d.rules n (⟨i, x⟩ : BAtom d.B A) :=
+  inflStage_hornStepDef d.rules A n
 
 /-- The value of the induced inflationary iteration is the least fixed point
 of the rules. -/
 theorem inflLimit_toStepDef (d : LFPDef L) (A : Type) [L.Structure A] [LinearOrder A] :
-    d.toStepDef.inflLimit A = lfpAssign d.rules := by
-  funext i x
-  refine propext ?_
-  change (∃ n, d.toStepDef.inflStage A n i x) ↔ Derives d.rules ⟨i, x⟩
-  rw [derives_iff_derivesIn]
-  exact exists_congr fun n => iff_of_eq (congrFun (congrFun (inflStage_toStepDef d A n) i) x)
+    d.toStepDef.inflLimit A = lfpAssign d.rules :=
+  inflLimit_hornStepDef d.rules A
 
 /-- **Every FO(LFP) definition is an FO(≤, IFP) definition**: read the rules
 as one simultaneous step; inflation iterates them to their least fixed point,

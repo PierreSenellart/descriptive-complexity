@@ -151,7 +151,7 @@ private theorem realize_packSelKernel {A : Type} [Language.setSystem.Structure A
       fun h i hi => h (i 0) (i 1) hi.1.1.1 hi.1.1.2 hi.1.2 (i 2) hi.2⟩
 
 /-- **#Set Packing is in `#P`.** -/
-private theorem sharpSetPacking_mem_sharpP : SharpSetPacking ∈ SharpP :=
+theorem sharpSetPacking_mem_sharpP : SharpSetPacking ∈ SharpP :=
   sharpPDefinable_of_sized_set SharpSetPacking packSelBlock ssMarked .sel rfl packSelKernel
     (fun A _ G => (∀ s : A, G s → SSFam s) ∧
       ∀ s s' : A, G s → G s' → s ≠ s' → ∀ x : A, SSElem x → ¬(SSMem x s ∧ SSMem x s'))

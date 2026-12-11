@@ -307,7 +307,7 @@ end Kernel
 
 /-- **#Feedback Vertex Set is in `#P`**: the size is certified by the monotone
 bijection with the marked set, and acyclicity by the transitive closure. -/
-private theorem sharpFeedbackVertexSet_mem_sharpP : SharpFeedbackVertexSet ∈ SharpP :=
+theorem sharpFeedbackVertexSet_mem_sharpP : SharpFeedbackVertexSet ∈ SharpP :=
   sharpPDefinable_of_sized SharpFeedbackVertexSet fvsCountBlock mgMarked .sel rfl
     fvsCountKernel fun A _ _ => (Nat.card_congr (fvsEquiv A)).symm
 

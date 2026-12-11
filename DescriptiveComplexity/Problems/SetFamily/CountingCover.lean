@@ -262,7 +262,7 @@ private theorem realize_coverSelKernel {A : Type} [Language.setSystem.Structure 
     exact ⟨fun _ => s, hs⟩
 
 /-- **#Set Cover is in `#P`.** -/
-private theorem sharpSetCover_mem_sharpP : SharpSetCover ∈ SharpP :=
+theorem sharpSetCover_mem_sharpP : SharpSetCover ∈ SharpP :=
   sharpPDefinable_of_sized_set SharpSetCover coverSelBlock ssMarked .sel rfl coverSelKernel
     (fun A _ G => (∀ s : A, G s → SSFam s) ∧ ∀ x : A, SSElem x → ∃ s : A, G s ∧ SSMem x s)
     (fun _ _ ρ => realize_coverSelKernel ρ)
@@ -385,7 +385,7 @@ theorem sharpSetCover_sharpP_complete : SharpP.Complete SharpSetCover :=
   complete_sharpP_of_parsimoniousComplete sharpSetCover_sharpP_parsimoniousComplete
 
 /-- **#Hitting Set is in `#P`.** -/
-private theorem sharpHittingSet_mem_sharpP : SharpHittingSet ∈ SharpP :=
+theorem sharpHittingSet_mem_sharpP : SharpHittingSet ∈ SharpP :=
   SharpP.mem_of_parsimonious sharpHittingSet_parsimonious_sharpSetCover
     sharpSetCover_mem_sharpP
 

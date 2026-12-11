@@ -305,7 +305,7 @@ noncomputable def sharpIndependentSet_parsimonious_sharpVertexCover :
   correct A _ _ _ := (sharpVertexCover_complMark_map A).symm
 
 /-- **#Independent Set is in `#P`.** -/
-private theorem sharpIndependentSet_mem_sharpP : SharpIndependentSet ∈ SharpP :=
+theorem sharpIndependentSet_mem_sharpP : SharpIndependentSet ∈ SharpP :=
   SharpP.mem_of_parsimonious sharpIndependentSet_parsimonious_sharpClique
     sharpClique_mem_sharpP
 
@@ -329,7 +329,7 @@ theorem sharpIndependentSet_sharpP_complete : SharpP.Complete SharpIndependentSe
   complete_sharpP_of_parsimoniousComplete sharpIndependentSet_sharpP_parsimoniousComplete
 
 /-- **#Vertex Cover is in `#P`.** -/
-private theorem sharpVertexCover_mem_sharpP : SharpVertexCover ∈ SharpP :=
+theorem sharpVertexCover_mem_sharpP : SharpVertexCover ∈ SharpP :=
   SharpP.mem_of_parsimonious sharpVertexCover_parsimonious_sharpIndependentSet
     sharpIndependentSet_mem_sharpP
 

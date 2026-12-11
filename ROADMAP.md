@@ -106,8 +106,9 @@ machine bridges.
   problem (Mayr–Meyer) are counter machines, and unbounded counters fail the
   “numbers must be bitwise definable” rule; generalized chess, checkers and Go
   (EXPTIME) are tiling-scale simulations with a board layer on top.
-- Δₖᵖ and oracle classes are blocked on machine models, presumably forever out
-  of scope (§6 refines both judgments).
+- Δₖᵖ and oracle classes need no machine: an oracle is a relation of answers
+  added to the vocabulary, or a quantifier for the oracle problem (§10,
+  “Oracle classes”).
 
 ## 3. Logics and framework extensions
 
@@ -547,10 +548,10 @@ The concrete items:
   never compile the logic; pick a target whose programs already exist – a fixed
   algorithm named by the source problem, or a code model like
   `Nat.Partrec.Code` where Mathlib's `exists_code` hands over the program.
-- **Limits that survive every variant**: the string-encoding layer (above);
-  oracle and `Δₖᵖ` classes – the bridge would make them definable, but by a machine,
-  against the library's classes-are-logic principle (a decision, not a
-  drift).
+- **Limit that survives every variant**: the string-encoding layer (above).
+  Oracle and `Δₖᵖ` classes are not one: they are definable by logic alone
+  (§10, “Oracle classes”), so a bridge would have something to be compared
+  with.
 
 ## 7. Teaching material
 
@@ -871,6 +872,50 @@ since they reuse the most: witness counts, the pair and product kernels and
 `countClass_subset_of_poly` (`Counting/KernelPair.lean`,
 `Counting/DecisionClasses.lean`), the quantitative logics, and the unique
 certificate of a least fixed point (`StageComparison.lean`).
+
+**Oracle classes**
+
+An oracle call is a question asked at an instance the input defines first-order,
+so a class relative to an oracle needs no machine.
+
+- **`FP^#P`, what remains** [M each, the last one L]: the class, its Turing
+  reductions (`C ≤ᵀ D`, rounds of first-order queries whose answers are added
+  to the vocabulary as digit relations, post-processed in QFO(LFP)) and the
+  arithmetic terms that write a post-processing without a fixed point are in
+  `Counting/Turing.lean`, `Counting/TuringOneCall.lean` and
+  `Counting/Digits/Arith*.lean`, and the problems complete for `#P` with one
+  call are complete for it (`Counting/TuringCatalog.lean`); FP is closed
+  under `≤ᵀ` (`Counting/TuringFP.lean`). It is the most
+  useful oracle class, being
+  closed under the reductions that call their target several times, and where
+  a function outside `#P` (a Shapley value, a probability) is complete.
+  * *Indexed terms with an oracle atom*: an `ATerm` over the vocabulary of the
+    answers already is one, the atom being a formula; what is missing is the
+    reading of an answer *with parameters* as a term (`oracleT` has none), so
+    that a proof whose post-processing has a closed form – a Lagrange
+    interpolant read at a power of two, an inverse matrix given by binomials –
+    writes a term and no fixed point.
+  * *Solving a linear system* (exact elimination with entries of polynomially
+    many digits, in QFO(LFP)) comes last, on demand: it is what makes “the
+    matrix is invertible, so solve” a legal step of a hardness proof.
+  * To settle at the source before the docstrings say it: that `FP^#P` is
+    already reached with one query, which is what makes the absence of queries
+    under the fixed point harmless for the class; and the convention for a
+    rational value, a `CountingProblem` being a natural number (a scaled
+    integer, or a numerator and a denominator).
+- **The same expansion for decision problems** [M]: `P` is in `𝒞` relative to
+  `Q` when `P A ↔ P' (A + answers)` for first-order query families and a `P'`
+  of `𝒞`, for any `ComplexityClass`. It gives P with parallel NP queries
+  (`Θ₂ᵖ`), the Boolean hierarchy with DP as its second level, truth-table
+  reducibility, and the statements that test the definition: independence of
+  the complete problem chosen, and lowness (`P^P = P`, `NL^NL = NL` from
+  Immerman–Szelepcsényi). `CountDefinable` is one `#P` query followed by a test
+  on the number, and should be restated as such.
+- **The oracle under a binder** [L each]: queries that mention the relation a
+  fixed point is building (`Δ₂ᵖ = P^NP`, and Turing reductions with
+  polynomially many adaptive rounds) or the relations a second-order
+  quantifier guesses (`NP^NP`, with the theorem that it is `Σ₂ᵖ`). This is new
+  syntax in each logic, the expensive part, and nothing above waits for it.
 
 **Counting classes**
 

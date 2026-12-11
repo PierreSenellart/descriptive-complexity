@@ -118,7 +118,7 @@ theorem sharpAllIndependentSets_apply (A : Type) [Language.graph.Structure A] :
   rfl
 
 /-- **Counting all the independent sets is in `#P`.** -/
-private theorem sharpAllIndependentSets_mem_sharpP : SharpAllIndependentSets ∈ SharpP :=
+theorem sharpAllIndependentSets_mem_sharpP : SharpAllIndependentSets ∈ SharpP :=
   sharpPDefinable_congr (fun A _ _ => (card_indepSet_eq_witnessCount A).symm)
     (sharpPDefinable_ofKernel satAssignBlock indepKernel)
 

@@ -125,11 +125,11 @@ private theorem atmAccept_piSODefinable : PiSODefinable (k + 1) (ATMAccept (k + 
     fun A instA _ _ => atm_definable_aux k false A instA⟩
 
 /-- **Alternating acceptance is in `Σₖ₊₁ᵖ`.** -/
-private theorem atmAccept_mem_sigmaP : ATMAccept (k + 1) true ∈ SigmaP (k + 1) :=
+theorem atmAccept_mem_sigmaP : ATMAccept (k + 1) true ∈ SigmaP (k + 1) :=
   atmAccept_sigmaSODefinable k
 
 /-- **Alternating acceptance at the other polarity is in `Πₖ₊₁ᵖ`.** -/
-private theorem atmAccept_mem_piP : ATMAccept (k + 1) false ∈ PiP (k + 1) :=
+theorem atmAccept_mem_piP : ATMAccept (k + 1) false ∈ PiP (k + 1) :=
   atmAccept_piSODefinable k
 
 end Definability

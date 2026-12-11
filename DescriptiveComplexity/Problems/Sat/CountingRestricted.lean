@@ -142,13 +142,16 @@ literals per clause, all positive, `0` on the other formulas. -/
 noncomputable def SharpMonotoneTwoSAT : CountingProblem Language.sat :=
   SharpSAT.restrict (widthTwoS ⊓ monotoneS)
 
-private theorem sharpTwoSat_mem_sharpP : SharpTwoSAT ∈ SharpP :=
+/-- **#2-SAT is in `#P`.** -/
+theorem sharpTwoSat_mem_sharpP : SharpTwoSAT ∈ SharpP :=
   SharpPDefinable.restrict sharpSat_mem_sharpP widthTwoS
 
-private theorem sharpHornSat_mem_sharpP : SharpHornSAT ∈ SharpP :=
+/-- **#HORN-SAT is in `#P`.** -/
+theorem sharpHornSat_mem_sharpP : SharpHornSAT ∈ SharpP :=
   SharpPDefinable.restrict sharpSat_mem_sharpP hornS
 
-private theorem sharpMonotoneTwoSat_mem_sharpP : SharpMonotoneTwoSAT ∈ SharpP :=
+/-- **#Monotone-2-SAT is in `#P`.** -/
+theorem sharpMonotoneTwoSat_mem_sharpP : SharpMonotoneTwoSAT ∈ SharpP :=
   SharpPDefinable.restrict sharpSat_mem_sharpP _
 
 /-! ### Graphs: independent sets and vertex covers -/
@@ -216,7 +219,8 @@ theorem sharpAllVertexCovers_eq (A : Type) [Language.graph.Structure A] :
     SharpAllVertexCovers A = SharpAllIndependentSets A :=
   card_vertexCover_eq A
 
-private theorem sharpAllVertexCovers_mem_sharpP : SharpAllVertexCovers ∈ SharpP :=
+/-- **Counting all the vertex covers is in `#P`.** -/
+theorem sharpAllVertexCovers_mem_sharpP : SharpAllVertexCovers ∈ SharpP :=
   sharpPDefinable_congr (fun A _ _ => (sharpAllVertexCovers_eq A).symm)
     sharpAllIndependentSets_mem_sharpP
 

@@ -499,7 +499,7 @@ theorem hornSat_compl_mem_NP : HORNSATᶜ ∈ NP :=
 
 /-- **HORN-SAT is in coNP**: Horn unsatisfiability has a first-order checkable
 certificate. -/
-private theorem hornSat_mem_coNP : HORNSAT ∈ coNP :=
+theorem hornSat_mem_coNP : HORNSAT ∈ coNP :=
   (mem_piP_iff 1 HORNSAT).mpr hornSat_compl_mem_NP
 
 end SigmaOne

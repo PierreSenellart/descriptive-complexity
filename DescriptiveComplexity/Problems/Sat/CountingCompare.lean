@@ -161,7 +161,7 @@ private theorem sharpSelSat_apply (b : Bool) (A : Type) [Language.satSel.Structu
   rfl
 
 /-- Both counts are in `#P`. -/
-private theorem sharpSelSat_mem_sharpP (b : Bool) : SharpSelSAT b ∈ SharpP :=
+theorem sharpSelSat_mem_sharpP (b : Bool) : SharpSelSAT b ∈ SharpP :=
   sharpPDefinable_congr (fun A _ _ => (card_selModel_eq_witnessCount (A := A) b).symm)
     (sharpPDefinable_ofKernel satAssignBlock (selKernel b))
 

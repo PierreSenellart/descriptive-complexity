@@ -101,7 +101,7 @@ private theorem sharpNaeSat_apply (A : Type) [Language.sat.Structure A] :
   rfl
 
 /-- **#NAE-SAT is in `#P`.** -/
-private theorem sharpNaeSat_mem_sharpP : SharpNAESAT ∈ SharpP :=
+theorem sharpNaeSat_mem_sharpP : SharpNAESAT ∈ SharpP :=
   sharpPDefinable_congr (fun A _ _ => (card_naeModel_eq_witnessCount A).symm)
     (sharpPDefinable_ofKernel satAssignBlock sharpNaeKernel)
 
@@ -412,7 +412,7 @@ private theorem sharpSetSplitting_apply (A : Type) [Language.setSystem.Structure
   rfl
 
 /-- **#Set Splitting is in `#P`.** -/
-private theorem sharpSetSplitting_mem_sharpP : SharpSetSplitting ∈ SharpP :=
+theorem sharpSetSplitting_mem_sharpP : SharpSetSplitting ∈ SharpP :=
   sharpPDefinable_congr (fun A _ _ => Nat.card_congr (splitColoringEquiv A))
     (sharpPDefinable_ofKernel familyGuessBlock sharpSetSplittingKernel)
 

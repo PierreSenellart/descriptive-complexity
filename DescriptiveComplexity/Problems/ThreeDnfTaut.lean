@@ -293,12 +293,12 @@ private noncomputable def threeDnfTaut_compl_fo_reduction_sat : ThreeDnfTAUTᶜ 
 
 /-- **3-DNF-TAUT is in coNP**: its complement FO-reduces to SAT, hence is in
 NP. -/
-private theorem threeDnfTaut_mem_coNP : ThreeDnfTAUT ∈ coNP :=
+theorem threeDnfTaut_mem_coNP : ThreeDnfTAUT ∈ coNP :=
   (mem_piP_iff 1 ThreeDnfTAUT).mpr
     (NP.mem_of_foReduction threeDnfTaut_compl_fo_reduction_sat sat_mem_NP)
 
 /-- **3-UNSAT is in coNP**: it FO-reduces to 3-DNF-TAUT, which is in coNP. -/
-private theorem threeUnsat_mem_coNP : ThreeUNSAT ∈ coNP :=
+theorem threeUnsat_mem_coNP : ThreeUNSAT ∈ coNP :=
   coNP.mem_of_foReduction threeUnsat_fo_reduction_threeDnfTaut threeDnfTaut_mem_coNP
 
 /-- **coNP-hardness of 3-UNSAT**, by complementing the Cook–Levin discharge
