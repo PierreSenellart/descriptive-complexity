@@ -68,6 +68,18 @@ public import DescriptiveComplexity.TransitiveClosureUnamb
 public import DescriptiveComplexity.UnambLogSpace
 public import DescriptiveComplexity.Isolation
 public import DescriptiveComplexity.IsolationCode
+public import DescriptiveComplexity.MinUnique
+public import DescriptiveComplexity.IsolationGraph
+public import DescriptiveComplexity.IsolationCounter
+public import DescriptiveComplexity.IsolationGadget
+public import DescriptiveComplexity.IsolationSeed
+public import DescriptiveComplexity.HeadRelation
+public import DescriptiveComplexity.IsolationDefinable
+public import DescriptiveComplexity.IsolationFormulas
+public import DescriptiveComplexity.IsolationReduction
+public import DescriptiveComplexity.UnambLogSpaceCollapse
+public import DescriptiveComplexity.TransitiveClosureFlattenUnamb
+public import DescriptiveComplexity.TransitiveClosureUnambClosure
 public import DescriptiveComplexity.HeadAutomaton
 public import DescriptiveComplexity.HeadProgram
 public import DescriptiveComplexity.HeadEval
@@ -1062,6 +1074,17 @@ development has no counterpart for.
   interpretation because the pulled walk has the same nodes
   (`DescriptiveComplexity.ULDefinable.of_orderedReduction`).
   `DescriptiveComplexity.UL_subset_NL` forgets the promise.
+* `DescriptiveComplexity.TransitiveClosureFlattenUnamb` and
+  `DescriptiveComplexity.TransitiveClosureUnambClosure` – **UL is closed under
+  logarithmic-space reductions** (`DescriptiveComplexity.mem_UL_of_dtcReduction`,
+  `DescriptiveComplexity.ULDefinable.of_dtcReduction`). The walk pulled back
+  through the reduction gets one starting mode and one final mode, so that its
+  source and target formulas are steps like the others
+  (`DescriptiveComplexity.ParamTCSpec.withEnds`), and is flattened with the
+  successor guessed: a functional decider turns a wrong guess into a stuck
+  run and a right one into a single run, so the flat walk has the accepting
+  runs of the pulled one
+  (`DescriptiveComplexity.ParamTCSpec.flat_unambiguous`).
 * `DescriptiveComplexity.Isolation` – **the isolation theorem for layered
   digraphs** (`DescriptiveComplexity.Isolation.exists_minIsolating`,
   [Hoza 2026][hoza2026nl]): vertex weights read off a seed and a code, the
@@ -1079,6 +1102,95 @@ development has no counterpart for.
   Gilbert–Varshamov bound), so no explicit code is constructed;
   `DescriptiveComplexity.Isolation.exists_code_minIsolating` is the two
   existence statements together.
+* `DescriptiveComplexity.MinUnique` – **unambiguous inductive counting**
+  ([Reinhardt and Allender 2000][reinhardt2000making]). A graph is *min-unique*
+  from a vertex when every vertex reachable from it has exactly one shortest
+  path from it (`DescriptiveComplexity.MinUnique.MinUniqueFrom`, stated on
+  the last edge of a shortest path;
+  `DescriptiveComplexity.MinUnique.minUniqueFrom_iff_walk` is the statement on
+  whole paths). The machine
+  `DescriptiveComplexity.MinUnique.MStep` looks for a marked source that
+  reaches a marked target and from which the graph is min-unique: stage by
+  stage it knows the size of the ball around the source and the sum of the
+  distances in it, and these two numbers leave a scan of the ball a single
+  way to succeed. It accepts exactly the graphs that have such a source
+  (`DescriptiveComplexity.MinUnique.sound`,
+  `DescriptiveComplexity.MinUnique.complete`) and has at most one accepting
+  run on every graph, min-unique or not
+  (`DescriptiveComplexity.MinUnique.unambiguous`).
+  `DescriptiveComplexity.MinUnique.muSpec` runs it inside one transitive
+  closure, on the graph of an arbitrary single-`TC` specification, with the
+  register encoding of the Immerman–Szelepcsényi construction; the tuple of a
+  register that holds nothing is pinned, which is what keeps the closure
+  unambiguous (`DescriptiveComplexity.MinUnique.muSpec_unambiguous`).
+* `DescriptiveComplexity.HeadRelation` – **a head program as a relation a
+  reduction may read**: the deterministic compilation of a head program is a
+  walk of a `DescriptiveComplexity.TCFamily`, and “started with its heads on
+  these elements, the program exits `true`” is a formula with those elements
+  free (`DescriptiveComplexity.HeadProgram.exitF`), which holds exactly where
+  a deciding program's property does
+  (`DescriptiveComplexity.HeadProgram.realize_exitF_of_decides`). At the bit
+  program it is `BIT` (`DescriptiveComplexity.HeadProgram.bitF`), which no
+  first-order reduction can define.
+* `DescriptiveComplexity.IsolationGraph` – **from isolating weights to a
+  min-unique graph**: a vertex of weight `w` becomes a chain of `w` edges
+  (`DescriptiveComplexity.Isolation.ChainE`), up to a number of extra edges
+  that depends on the layer alone, and min-isolating weights make the chain
+  graph min-unique from the start of every chain of the first layer
+  (`DescriptiveComplexity.Isolation.minUniqueFrom_chain`). A graph on
+  arbitrary vertices *draws* the chains
+  (`DescriptiveComplexity.Isolation.Draws`) when each one runs from an entry
+  to an exit by steps without a choice, and is then min-unique as well
+  (`DescriptiveComplexity.Isolation.Draws.minUniqueFrom`).
+  `DescriptiveComplexity.IsolationCounter` supplies the stretches of a
+  prescribed length: the tuples below given bounds, walked in lexicographic
+  order, are as many as the product of the bounds
+  (`DescriptiveComplexity.Isolation.steps_ctr`).
+* `DescriptiveComplexity.Problems.MinUniqueReach` – **MIN-UNIQUE REACH is in
+  UL** (`DescriptiveComplexity.muReach_mem_UL`): over graphs with marked
+  sources and targets, some marked source reaches a marked target and the
+  graph is min-unique from it (`DescriptiveComplexity.MUREACH`).
+* `DescriptiveComplexity.IsolationGadget` and
+  `DescriptiveComplexity.IsolationSeed` – **the graph of the reduction**. A
+  vertex is a place and a tuple of elements
+  (`DescriptiveComplexity.Isolation.Gadget.GV`): the seeds of the code and of
+  the weights, a vertex of the digraph and a layer, and the working
+  coordinates of a walk that computes one bit of the codeword by a parity loop
+  and then spends, when that bit and the bit of the seed are set, as many
+  steps as a power of eight in a counter. The edges
+  (`DescriptiveComplexity.Isolation.Gadget.GE`) are stated on ranks, with no
+  formula, and draw the chains of the layered digraph with self-loops
+  (`DescriptiveComplexity.Isolation.Gadget.draws`). A tuple carries a pair of
+  seeds and every pair is carried by some tuple
+  (`DescriptiveComplexity.Isolation.Gadget.exists_tuple`), the length of a
+  chain is the weight of its vertex up to a constant
+  (`DescriptiveComplexity.Isolation.Gadget.gLen_eq`), so some tuple makes the
+  graph min-unique (`DescriptiveComplexity.Isolation.Gadget.exists_seed`) and
+  reachability in the digraph is the existence of a marked entry from which
+  the graph is min-unique and reaches a marked vertex
+  (`DescriptiveComplexity.Isolation.Gadget.exists_good_iff`).
+* `DescriptiveComplexity.IsolationDefinable` – **predicates a reduction may
+  read, without writing their formulas**: a predicate on valuations is
+  definable (`DescriptiveComplexity.Isolation.Dfn`) when one formula over the
+  ordered vocabulary of marked graphs expanded by `BIT` says it at every
+  instance, and the definable predicates are closed under the connectives, the
+  quantifiers over an element or a tuple, and finite conjunctions and
+  disjunctions. `DescriptiveComplexity.IsolationFormulas` shows this way that
+  the edges of the graph are definable
+  (`DescriptiveComplexity.Isolation.Gadget.dfn_ge`).
+* `DescriptiveComplexity.IsolationReduction` – **REACH reduces to MIN-UNIQUE
+  REACH in deterministic logarithmic space**
+  (`DescriptiveComplexity.Isolation.reach_dtc_reduction_muReach`). In a
+  universe of at most eight elements, where the counting of the isolation
+  theorem does not go through, the emitted graph has no edge and marks every
+  vertex exactly when a marked source reaches a marked target in seven steps.
+* `DescriptiveComplexity.UnambLogSpaceCollapse` – **NL = UL**
+  (`DescriptiveComplexity.UL_eq_NL`, [Hoza 2026][hoza2026nl]), from the three
+  items above and the closure of UL under logarithmic-space reductions, with
+  `DescriptiveComplexity.reach_mem_UL`,
+  `DescriptiveComplexity.reach_UL_complete`,
+  `DescriptiveComplexity.UL_eq_coUL`, and
+  `DescriptiveComplexity.LOGSPACE_subset_UL`.
 * `DescriptiveComplexity.Problems.Game` – **GAME, alternating reachability**
   (`DescriptiveComplexity.GAME`), and `DescriptiveComplexity.game_mem_PTIME`.
   An AND/OR graph is a directed graph whose nodes are split between two players,

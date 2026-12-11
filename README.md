@@ -68,6 +68,7 @@ first-order logic, which Mathlib already has.
   simulation: the Immerman–Vardi theorem (`lfpDefinable_iff_mem_PTIME`), via
   Grädel's SO-Horn = FO(LFP); FO(PFP) = SO(TC) (`pfpDefinable_iff_mem_PSPACE`);
   NL = coNL by inductive counting (`NL_eq_coNL`), and `PSPACE_eq_coPSPACE`;
+  NL = UL by isolating shortest paths (`UL_eq_NL`);
   each exponential class as the one below read over an exponential expansion
   (`PSPACE_eq_NL_exp` and its siblings); and the Abiteboul–Vianu theorem
   (`ifpDefinableFree_eq_pfpDefinableFree_iff_ptime_eq_pspace`).
@@ -130,7 +131,7 @@ classes proved equal share a box, LH being the logarithmic-time hierarchy):
 flowchart BT
   AC0["<b>AC⁰</b> = LH<br/>FO(≤, +, ×) = FO(≤, BIT)"]
   L["<b>L</b> = coL<br/>FO(≤, DTC)"]
-  NL["<b>NL</b> = coNL<br/>SO-Krom(≤) = FO(≤, TC)"]
+  NL["<b>NL</b> = coNL = UL<br/>SO-Krom(≤) = FO(≤, TC)"]
   P["<b>PTIME</b> = Σ₀ᵖ = Π₀ᵖ<br/>SO-Horn(≤) = FO(≤, LFP)"]
   UP["<b>UP</b><br/>∃SO, at most one witness"]
   NP["<b>NP</b> = Σ₁ᵖ<br/>∃SO"]
@@ -207,7 +208,7 @@ under first-order reductions, and nothing is proved hard for it.
 | Complexity class | Logical characterization | Machine model | Problems proved complete |
 | --- | --- | --- | --- |
 | **L** = LOGSPACE | FO(≤, DTC) | deterministic two-way `k`-head automaton | REACHd · UNREACHd |
-| **NL** | SO-Krom(≤); equivalently FO(≤, TC) | two-way `k`-head automaton | REACH · UNREACH · 2SAT |
+| **NL** = UL | SO-Krom(≤); equivalently FO(≤, TC), or FO(≤, TC) with at most one accepting run | two-way `k`-head automaton | REACH · UNREACH · 2SAT |
 | **PTIME** = Σ₀ᵖ = Π₀ᵖ | SO-Horn(≤); equivalently FO(≤, LFP) or FO(≤, IFP) | deterministic polynomial-time Turing machine | HORN-SAT · CVP (circuit value) · GAME (alternating reachability) · acceptance by a deterministic polynomial-time Turing machine |
 | **NP** = Σ₁ᵖ | ∃SO; equivalently ∃SO[new, d], value invention bounded by the instance's `d`-tuples | nondeterministic polynomial-time Turing machine | **SAT-family:** SAT · 3SAT · NAE-SAT · NAE-3SAT · 1-in-SAT<br>**Coloring:** 3-Colorability · `k`-Colorability (`k ≥ 3`) · Chromatic Number · Clique Cover<br>**Cliques & subgraphs:** Clique · Independent Set · Vertex Cover · Subgraph Isomorphism<br>**Sets & hypergraphs:** Set Cover · Hitting Set · Set Packing · Exact Cover · Set Splitting · Dominating Set · 3-Dimensional Matching<br>**Graphs:** Feedback Vertex Set · Feedback Arc Set · Steiner Tree (node- & edge-weighted) · Max Cut · Hamilton Circuit (directed & undirected)<br>**Numbers (in binary):** Knapsack · Partition · 0-1 Integer Programming · Job Sequencing<br>**Machines:** acceptance by a nondeterministic polynomial-time Turing machine |
 | **coNP** = Π₁ᵖ | ∀SO | the same machine, accepting when *every* run does | TAUT · 3-DNF-TAUT · 3-UNSAT · acceptance by such a machine |

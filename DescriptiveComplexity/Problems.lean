@@ -27,6 +27,7 @@ public import DescriptiveComplexity.Problems.Reachability
 public import DescriptiveComplexity.Problems.Game
 public import DescriptiveComplexity.Problems.ReachabilityDet
 public import DescriptiveComplexity.Problems.ReachabilityDet.Complement
+public import DescriptiveComplexity.Problems.MinUniqueReach
 public import DescriptiveComplexity.Problems.ThreeColorability
 public import DescriptiveComplexity.Problems.ThreeColorability.CountGadget
 public import DescriptiveComplexity.Problems.ThreeColorability.Counting

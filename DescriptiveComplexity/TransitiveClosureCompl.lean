@@ -39,6 +39,9 @@ one” – is decided *outside* the formula, and what remains for the formula is
 condition on tuples of elements: equality, the lexicographic minimum, maximum
 or successor (`DescriptiveComplexity.OrderWalk`), or one of the given spec's own
 formulas.
+
+The compilation of the constraints is stated for any number of registers. It is
+used a second time, at fifteen, by `DescriptiveComplexity.MinUnique.muSpec`.
 -/
 
 @[expose] public section
@@ -159,10 +162,10 @@ omit [L.Structure A] [LinearOrder A] [LinearOrder spec.Mode] in
 def edge (z z' : NodeOrd spec A) : Prop := spec.Step (toNode z) (toNode z')
 
 /-- The starting nodes of the walk, on ordered nodes. -/
-private def src (z : NodeOrd spec A) : Prop := spec.IsSrc (toNode z)
+def src (z : NodeOrd spec A) : Prop := spec.IsSrc (toNode z)
 
 /-- The accepting nodes of the walk, on ordered nodes. -/
-private def tgt (z : NodeOrd spec A) : Prop := spec.IsTgt (toNode z)
+def tgt (z : NodeOrd spec A) : Prop := spec.IsTgt (toNode z)
 
 omit [LinearOrder spec.Mode] in
 theorem reach_of_edge {z z' : NodeOrd spec A} (h : Relation.ReflTransGen edge z z') :
@@ -196,18 +199,20 @@ section Compile
 
 variable (spec : TCSpec L) [LinearOrder spec.Mode]
 
-/-- The arity of the complement specification: eight registers of `k` elements
-each. -/
-abbrev dim : ℕ := 8 * spec.k
+/-- The arity of a specification that walks on `R` registers of `k` elements
+each (eight, for the complement specification). -/
+abbrev dim (R : ℕ) : ℕ := R * spec.k
 
 /-- The variables of a transition formula: two tuples of that arity. -/
-abbrev Var : Type := Fin (dim spec) ⊕ Fin (dim spec)
+abbrev Var (R : ℕ) : Type := Fin (dim spec R) ⊕ Fin (dim spec R)
+
+variable {R : ℕ}
 
 /-- The variable holding coordinate `i` of register `r`. -/
-def regIdx (r : Reg) (i : Fin spec.k) : Fin (dim spec) := finProdFinEquiv (r, i)
+def regIdx (r : Fin R) (i : Fin spec.k) : Fin (dim spec R) := finProdFinEquiv (r, i)
 
 /-- The variables holding the tuple a slot reads. -/
-def slotSel : Slot → Fin spec.k → Var spec
+def slotSel : Slot (Fin R) → Fin spec.k → Var spec R
   | (false, r) => fun i => Sum.inl (regIdx spec r i)
   | (true, r) => fun i => Sum.inr (regIdx spec r i)
 
@@ -215,27 +220,27 @@ variable {spec}
 variable {A : Type} [L.Structure A] [LinearOrder A]
 
 /-- The tuple a register holds inside a tuple of the walk. -/
-def regTup (x : Fin (dim spec) → A) (r : Reg) : Fin spec.k → A :=
+def regTup (x : Fin (dim spec R) → A) (r : Fin R) : Fin spec.k → A :=
   fun i => x (regIdx spec r i)
 
 variable (spec) in
-/-- Assembling the eight registers into one tuple. -/
-def mkTup (f : Reg → Fin spec.k → A) : Fin (dim spec) → A :=
+/-- Assembling the registers into one tuple. -/
+def mkTup (f : Fin R → Fin spec.k → A) : Fin (dim spec R) → A :=
   fun q => f (finProdFinEquiv.symm q).1 (finProdFinEquiv.symm q).2
 
 omit [LinearOrder spec.Mode] [L.Structure A] [LinearOrder A] in
-@[simp] theorem regTup_mkTup (f : Reg → Fin spec.k → A) (r : Reg) :
+@[simp] theorem regTup_mkTup (f : Fin R → Fin spec.k → A) (r : Fin R) :
     regTup (mkTup spec f) r = f r := by
   funext i
   simp [regTup, mkTup, regIdx]
 
 /-- The tuple a slot reads, from the two tuples of a transition. -/
-def slotTup (x y : Fin (dim spec) → A) : Slot → Fin spec.k → A
+def slotTup (x y : Fin (dim spec R) → A) : Slot (Fin R) → Fin spec.k → A
   | (false, r) => regTup x r
   | (true, r) => regTup y r
 
 omit [LinearOrder spec.Mode] [L.Structure A] [LinearOrder A] in
-theorem realize_slotSel (x y : Fin (dim spec) → A) (a : Slot) (i : Fin spec.k) :
+theorem realize_slotSel (x y : Fin (dim spec R) → A) (a : Slot (Fin R)) (i : Fin spec.k) :
     Sum.elim x y (slotSel spec a i) = slotTup x y a i := by
   obtain ⟨s, r⟩ := a
   cases s <;> rfl
@@ -245,27 +250,29 @@ theorem realize_slotSel (x y : Fin (dim spec) → A) (a : Slot) (i : Fin spec.k)
 variable (spec)
 
 /-- Two slots hold the same tuple. -/
-noncomputable def eqTupF (a b : Slot) : (L.sum Language.order).Formula (Var spec) :=
+noncomputable def eqTupF (a b : Slot (Fin R)) : (L.sum Language.order).Formula (Var spec R) :=
   listInf ((List.finRange spec.k).map fun i =>
     Term.equal (Term.var (slotSel spec a i)) (Term.var (slotSel spec b i)))
 
 /-- The two slots hold tuples joined by a transition of the given modes. -/
-noncomputable def stepF (m m' : spec.Mode) (a b : Slot) :
-    (L.sum Language.order).Formula (Var spec) :=
+noncomputable def stepF (m m' : spec.Mode) (a b : Slot (Fin R)) :
+    (L.sum Language.order).Formula (Var spec R) :=
   (spec.step m m').relabel (Sum.elim (slotSel spec a) (slotSel spec b))
 
 /-- The slot holds a starting tuple of the given mode. -/
-noncomputable def srcF (m : spec.Mode) (a : Slot) : (L.sum Language.order).Formula (Var spec) :=
+noncomputable def srcF (m : spec.Mode) (a : Slot (Fin R)) :
+    (L.sum Language.order).Formula (Var spec R) :=
   (spec.src m).relabel (slotSel spec a)
 
 /-- The slot holds an accepting tuple of the given mode. -/
-noncomputable def tgtF (m : spec.Mode) (a : Slot) : (L.sum Language.order).Formula (Var spec) :=
+noncomputable def tgtF (m : spec.Mode) (a : Slot (Fin R)) :
+    (L.sum Language.order).Formula (Var spec R) :=
   (spec.tgt m).relabel (slotSel spec a)
 
 variable {spec}
 
 omit [LinearOrder spec.Mode] in
-theorem realize_eqTupF (x y : Fin (dim spec) → A) (a b : Slot) :
+theorem realize_eqTupF (x y : Fin (dim spec R) → A) (a b : Slot (Fin R)) :
     (eqTupF spec a b).Realize (Sum.elim x y) ↔ slotTup x y a = slotTup x y b := by
   rw [eqTupF, realize_listInf]
   constructor
@@ -281,7 +288,7 @@ theorem realize_eqTupF (x y : Fin (dim spec) → A) (a b : Slot) :
       realize_slotSel, h]
 
 omit [LinearOrder spec.Mode] in
-theorem realize_stepF (x y : Fin (dim spec) → A) (m m' : spec.Mode) (a b : Slot) :
+theorem realize_stepF (x y : Fin (dim spec R) → A) (m m' : spec.Mode) (a b : Slot (Fin R)) :
     (stepF spec m m' a b).Realize (Sum.elim x y) ↔
       spec.Step ((m, slotTup x y a) : spec.Node A) (m', slotTup x y b) := by
   rw [stepF, Formula.realize_relabel]
@@ -291,33 +298,33 @@ theorem realize_stepF (x y : Fin (dim spec) → A) (m m' : spec.Mode) (a b : Slo
   | inr i => exact realize_slotSel x y b i
 
 omit [LinearOrder spec.Mode] in
-theorem realize_srcF (x y : Fin (dim spec) → A) (m : spec.Mode) (a : Slot) :
+theorem realize_srcF (x y : Fin (dim spec R) → A) (m : spec.Mode) (a : Slot (Fin R)) :
     (srcF spec m a).Realize (Sum.elim x y) ↔ spec.IsSrc ((m, slotTup x y a) : spec.Node A) := by
   rw [srcF, Formula.realize_relabel]
   exact iff_of_eq (congrArg (spec.src m).Realize (funext fun i => realize_slotSel x y a i))
 
 omit [LinearOrder spec.Mode] in
-theorem realize_tgtF (x y : Fin (dim spec) → A) (m : spec.Mode) (a : Slot) :
+theorem realize_tgtF (x y : Fin (dim spec R) → A) (m : spec.Mode) (a : Slot (Fin R)) :
     (tgtF spec m a).Realize (Sum.elim x y) ↔ spec.IsTgt ((m, slotTup x y a) : spec.Node A) := by
   rw [tgtF, Formula.realize_relabel]
   exact iff_of_eq (congrArg (spec.tgt m).Realize (funext fun i => realize_slotSel x y a i))
 
 omit [LinearOrder spec.Mode] in
-theorem realize_minTup (x y : Fin (dim spec) → A) (a : Slot) :
+theorem realize_minTup (x y : Fin (dim spec R) → A) (a : Slot (Fin R)) :
     (minTupF (L := L) (slotSel spec a)).Realize (Sum.elim x y) ↔
       ∀ (p : Fin spec.k) (z : A), slotTup x y a p ≤ z := by
   rw [realize_minTupF]
   exact forall_congr' fun p => by rw [realize_slotSel]
 
 omit [LinearOrder spec.Mode] in
-theorem realize_maxTup (x y : Fin (dim spec) → A) (a : Slot) :
+theorem realize_maxTup (x y : Fin (dim spec R) → A) (a : Slot (Fin R)) :
     (maxTupF (L := L) (slotSel spec a)).Realize (Sum.elim x y) ↔
       ∀ (p : Fin spec.k) (z : A), z ≤ slotTup x y a p := by
   rw [realize_maxTupF]
   exact forall_congr' fun p => by rw [realize_slotSel]
 
 omit [LinearOrder spec.Mode] in
-theorem realize_succTup (x y : Fin (dim spec) → A) (a b : Slot) :
+theorem realize_succTup (x y : Fin (dim spec R) → A) (a b : Slot (Fin R)) :
     (succTupF (L := L) (slotSel spec a) (slotSel spec b)).Realize (Sum.elim x y) ↔
       TupSucc (slotTup x y a) (slotTup x y b) := by
   rw [realize_succTupF]
@@ -463,10 +470,10 @@ end Values
 
 section CompileAtom
 
-variable (spec : TCSpec L) [LinearOrder spec.Mode]
+variable (spec : TCSpec L) [LinearOrder spec.Mode] {R : ℕ}
 
 /-- The mode a slot reads, from the modes the two control states record. -/
-def slotMode (pm qm : Reg → Option spec.Mode) : Slot → Option spec.Mode
+def slotMode (pm qm : Fin R → Option spec.Mode) : Slot (Fin R) → Option spec.Mode
   | (false, r) => pm r
   | (true, r) => qm r
 
@@ -475,8 +482,8 @@ open Classical in
 control states: `none` when those modes already make the constraint
 unsatisfiable. Every mode-level condition is decided here, outside the
 formula. -/
-noncomputable def compileAtom (pm qm : Reg → Option spec.Mode) :
-    VAtom → Option ((L.sum Language.order).Formula (Var spec))
+noncomputable def compileAtom (pm qm : Fin R → Option spec.Mode) :
+    VAtom (Fin R) → Option ((L.sum Language.order).Formula (Var spec R))
   | .eqR a b =>
       match slotMode spec pm qm a, slotMode spec pm qm b with
       | none, none => some ⊤
@@ -532,16 +539,21 @@ noncomputable def compileAtom (pm qm : Reg → Option spec.Mode) :
       match slotMode spec pm qm a with
       | none => some ⊤
       | some _ => none
+  | .nonZero a =>
+      match slotMode spec pm qm a with
+      | none => none
+      | some _ => some ⊤
 
 variable {spec}
 variable {A : Type} [L.Structure A] [LinearOrder A]
 
 /-- The registers a control state and a tuple describe. -/
-def regsOf (pm : Reg → Option spec.Mode) (x : Fin (dim spec) → A) :
-    Reg → WithBot (NodeOrd spec A) := fun r => fuse spec (pm r) (regTup x r)
+def regsOf (pm : Fin R → Option spec.Mode) (x : Fin (dim spec R) → A) :
+    Fin R → WithBot (NodeOrd spec A) := fun r => fuse spec (pm r) (regTup x r)
 
 omit [LinearOrder spec.Mode] [L.Structure A] [LinearOrder A] in
-theorem slotVal_regsOf (pm qm : Reg → Option spec.Mode) (x y : Fin (dim spec) → A) (a : Slot) :
+theorem slotVal_regsOf (pm qm : Fin R → Option spec.Mode) (x y : Fin (dim spec R) → A)
+    (a : Slot (Fin R)) :
     slotVal (regsOf pm x) (regsOf qm y) a = fuse spec (slotMode spec pm qm a) (slotTup x y a) := by
   obtain ⟨s, r⟩ := a
   cases s <;> rfl
@@ -560,8 +572,8 @@ private theorem iff_some {P : Prop} {γ : Type} {v : γ → A} {g : (L.sum Langu
 /-- **The atomic constraints are first-order**: given the modes, an atomic
 constraint holds of the registers exactly when its compiled formula holds of
 the tuples. -/
-private theorem holds_iff_compileAtom [Nonempty A] (pm qm : Reg → Option spec.Mode)
-    (x y : Fin (dim spec) → A) (a : VAtom) :
+private theorem holds_iff_compileAtom [Nonempty A] (pm qm : Fin R → Option spec.Mode)
+    (x y : Fin (dim spec R) → A) (a : VAtom (Fin R)) :
     VAtom.Holds (edge (spec := spec)) src tgt (regsOf pm x) (regsOf qm y) a ↔
       ∃ f, compileAtom spec pm qm a = some f ∧ f.Realize (Sum.elim x y) := by
   classical
@@ -709,6 +721,14 @@ private theorem holds_iff_compileAtom [Nonempty A] (pm qm : Reg → Option spec.
       exact ⟨fun _ => trivial, fun _ => rfl⟩
     · refine iff_none ?_
       rw [fuse_some]; exact WithBot.coe_ne_bot
+  | nonZero a =>
+    simp only [VAtom.Holds, slotVal_regsOf, compileAtom]
+    cases hma : slotMode spec pm qm a
+    · refine iff_none ?_
+      rw [fuse_none]; exact fun h => h rfl
+    · refine iff_some ?_
+      rw [fuse_some, Formula.realize_top]
+      exact ⟨fun _ => trivial, fun _ => WithBot.coe_ne_bot⟩
 
 end CompileAtom
 
@@ -716,13 +736,13 @@ end CompileAtom
 
 section CompileList
 
-variable (spec : TCSpec L) [LinearOrder spec.Mode]
+variable (spec : TCSpec L) [LinearOrder spec.Mode] {R : ℕ}
 
 open Classical in
 /-- The formula of one alternative: the conjunction of its atomic
 constraints. -/
-noncomputable def compileConj (pm qm : Reg → Option spec.Mode) :
-    List VAtom → Option ((L.sum Language.order).Formula (Var spec))
+noncomputable def compileConj (pm qm : Fin R → Option spec.Mode) :
+    List (VAtom (Fin R)) → Option ((L.sum Language.order).Formula (Var spec R))
   | [] => some ⊤
   | a :: l =>
       match compileAtom spec pm qm a, compileConj pm qm l with
@@ -731,15 +751,16 @@ noncomputable def compileConj (pm qm : Reg → Option spec.Mode) :
 
 /-- The formula of a table entry: the disjunction of its satisfiable
 alternatives. -/
-noncomputable def compileDisj (pm qm : Reg → Option spec.Mode) (ls : List (List VAtom)) :
-    (L.sum Language.order).Formula (Var spec) :=
+noncomputable def compileDisj (pm qm : Fin R → Option spec.Mode)
+    (ls : List (List (VAtom (Fin R)))) :
+    (L.sum Language.order).Formula (Var spec R) :=
   listSup (ls.filterMap (compileConj spec pm qm))
 
 variable {spec}
 variable {A : Type} [L.Structure A] [LinearOrder A] [Nonempty A]
 
-private theorem sat_iff_compileConj (pm qm : Reg → Option spec.Mode) (x y : Fin (dim spec) → A)
-    (l : List VAtom) :
+private theorem sat_iff_compileConj (pm qm : Fin R → Option spec.Mode) (x y : Fin (dim spec R) → A)
+    (l : List (VAtom (Fin R))) :
     Sat (edge (spec := spec)) src tgt (regsOf pm x) (regsOf qm y) l ↔
       ∃ f, compileConj spec pm qm l = some f ∧ f.Realize (Sum.elim x y) := by
   induction l with
@@ -751,8 +772,8 @@ private theorem sat_iff_compileConj (pm qm : Reg → Option spec.Mode) (x y : Fi
     cases hA : compileAtom spec pm qm a <;> cases hB : compileConj spec pm qm l <;>
       simp [compileConj, hA, hB, Formula.realize_inf]
 
-private theorem exists_sat_iff_compileDisj (pm qm : Reg → Option spec.Mode)
-    (x y : Fin (dim spec) → A) (ls : List (List VAtom)) :
+private theorem exists_sat_iff_compileDisj (pm qm : Fin R → Option spec.Mode)
+    (x y : Fin (dim spec R) → A) (ls : List (List (VAtom (Fin R)))) :
     (∃ l ∈ ls, Sat (edge (spec := spec)) src tgt (regsOf pm x) (regsOf qm y) l) ↔
       (compileDisj spec pm qm ls).Realize (Sum.elim x y) := by
   rw [compileDisj, realize_listSup]
@@ -779,7 +800,7 @@ abbrev Ctrl : Type := Phase × Bool × (Reg → Option spec.Mode)
 open Classical in
 /-- The formula defining the initial configurations: the source scan is about
 to start with a zero count and the outer register at the least node. -/
-noncomputable def srcFormula (p : Ctrl spec) : (L.sum Language.order).Formula (Fin (dim spec)) :=
+noncomputable def srcFormula (p : Ctrl spec) : (L.sum Language.order).Formula (Fin (dim spec 8)) :=
   if p.1 = Phase.initCount ∧ p.2.1 = false ∧ p.2.2 Reg.c = none ∧
       ∃ m : spec.Mode, p.2.2 Reg.v = some m ∧ ∀ m' : spec.Mode, m ≤ m' then
     minTupF (fun i => regIdx spec Reg.v i)
@@ -790,7 +811,7 @@ open Classical in
 single transitive closure over `8k`-tuples. -/
 noncomputable def complSpec : TCSpec L where
   Mode := Ctrl spec
-  k := dim spec
+  k := dim spec 8
   step p q := compileDisj spec p.2.2 q.2.2 (table (p.1, p.2.1) (q.1, q.2.1))
   src p := srcFormula spec p
   tgt p := if p.1 = Phase.accept then ⊤ else ⊥
@@ -857,7 +878,7 @@ private theorem reach_of_cfgReach {n : (complSpec spec).Node A} {s : Cfg (NodeOr
     exact hbc
 
 omit [Nonempty A] in
-theorem realize_srcFormula (p : Ctrl spec) (x : Fin (dim spec) → A) :
+theorem realize_srcFormula (p : Ctrl spec) (x : Fin (dim spec 8) → A) :
     (srcFormula spec p).Realize x ↔ p.1 = Phase.initCount ∧ p.2.1 = false ∧
       p.2.2 Reg.c = none ∧ ∃ m : spec.Mode, p.2.2 Reg.v = some m ∧ (∀ m' : spec.Mode, m ≤ m') ∧
         ∀ (i : Fin spec.k) (z : A), x (regIdx spec Reg.v i) ≤ z := by
@@ -901,10 +922,10 @@ theorem isSrc_iff (n : (complSpec spec).Node A) :
         exact ⟨m, rfl, hvmin.1, fun i z => hvmin.2 i z⟩
 
 omit [Nonempty A] in
-theorem realize_tgtFormula (p : Ctrl spec) (x : Fin (dim spec) → A) :
+theorem realize_tgtFormula (p : Ctrl spec) (x : Fin (dim spec 8) → A) :
     ((complSpec spec).tgt p).Realize x ↔ p.1 = Phase.accept := by
   classical
-  change (if p.1 = Phase.accept then (⊤ : (L.sum Language.order).Formula (Fin (dim spec)))
+  change (if p.1 = Phase.accept then (⊤ : (L.sum Language.order).Formula (Fin (dim spec 8)))
     else ⊥).Realize x ↔ _
   split_ifs with h
   · simp only [Formula.realize_top]

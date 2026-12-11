@@ -226,21 +226,77 @@ theorem unambiguousWalk_of_functional (hsrc : ∀ a b, S a → S b → a = b)
 
 variable {r' : β → β → Prop} {S' T' : β → Prop}
 
+/-- A chain that starts inside a set every step leads into stays inside it. -/
+private theorem forall_mem_of_isChain {P : α → Prop} (hstep : ∀ a b, r a b → P b) :
+    ∀ (l : List α) (a : α), (a :: l).IsChain r → P a → ∀ b ∈ a :: l, P b := by
+  intro l
+  induction l with
+  | nil =>
+    intro a _ ha b hb
+    rw [List.mem_singleton.mp hb]
+    exact ha
+  | cons c l ih =>
+    intro a hc ha b hb
+    rw [List.isChain_cons_cons] at hc
+    rcases List.mem_cons.mp hb with rfl | hb
+    · exact ha
+    · exact ih c hc.2 (hstep _ _ hc.1) b hb
+
+/-- A map that is injective on a set is injective on the lists drawn from
+it. -/
+private theorem map_inj_of_injOn {P : α → Prop} {f : α → β}
+    (hf : ∀ a b, P a → P b → f a = f b → a = b) :
+    ∀ l l' : List α, (∀ a ∈ l, P a) → (∀ a ∈ l', P a) → l.map f = l'.map f → l = l' := by
+  intro l
+  induction l with
+  | nil =>
+    intro l' _ _ h
+    exact (List.map_eq_nil_iff.mp h.symm).symm
+  | cons a l ih =>
+    intro l' hl hl' h
+    cases l' with
+    | nil => exact absurd h (by simp)
+    | cons a' l' =>
+      rw [List.map_cons, List.map_cons, List.cons.injEq] at h
+      rw [hf a a' (hl a List.mem_cons_self) (hl' a' List.mem_cons_self) h.1,
+        ih l' (fun b hb => hl b (List.mem_cons_of_mem _ hb))
+          (fun b hb => hl' b (List.mem_cons_of_mem _ hb)) h.2]
+
+/-- **Unambiguity is inherited along a map of nodes that is injective where
+the walk goes**: the map preserves steps and endpoints, and is injective on a
+set that holds every starting node and both ends of every step, so that
+distinct accepting walks have distinct images. -/
+theorem UnambiguousWalk.of_injOn (h : UnambiguousWalk r' S' T') (f : α → β) (P : α → Prop)
+    (hf : ∀ a b, P a → P b → f a = f b → a = b)
+    (hstep : ∀ a b, r a b → P b ∧ r' (f a) (f b))
+    (hsrc : ∀ a, S a → P a ∧ S' (f a)) (htgt : ∀ a, T a → T' (f a)) :
+    UnambiguousWalk r S T := by
+  have hmap : ∀ l, IsAccWalk r S T l → IsAccWalk r' S' T' (l.map f) := by
+    rintro l ⟨hc, hne, hs, ht⟩
+    refine ⟨List.isChain_map_of_isChain f (fun a b hab => (hstep a b hab).2) hc,
+      by simpa using hne, ?_, ?_⟩
+    · rw [List.head_map]
+      exact (hsrc _ hs).2
+    · rw [List.getLast_map]
+      exact htgt _ ht
+  have hP : ∀ l, IsAccWalk r S T l → ∀ a ∈ l, P a := by
+    rintro l ⟨hc, hne, hs, -⟩
+    cases l with
+    | nil => exact absurd rfl hne
+    | cons a m =>
+      exact forall_mem_of_isChain (fun a b hab => (hstep a b hab).1) m a hc (hsrc _ hs).1
+  exact fun l l' hl hl' =>
+    map_inj_of_injOn hf l l' (hP l hl) (hP l' hl') (h _ _ (hmap l hl) (hmap l' hl'))
+
 /-- **Unambiguity is inherited along an injective map of nodes** that
 preserves steps and endpoints: distinct accepting walks have distinct
 images. -/
 theorem UnambiguousWalk.of_injective (h : UnambiguousWalk r' S' T') (f : α → β)
     (hf : Function.Injective f) (hstep : ∀ a b, r a b → r' (f a) (f b))
     (hsrc : ∀ a, S a → S' (f a)) (htgt : ∀ a, T a → T' (f a)) :
-    UnambiguousWalk r S T := by
-  have hmap : ∀ l, IsAccWalk r S T l → IsAccWalk r' S' T' (l.map f) := by
-    rintro l ⟨hc, hne, hs, ht⟩
-    refine ⟨List.isChain_map_of_isChain f hstep hc, by simpa using hne, ?_, ?_⟩
-    · rw [List.head_map]
-      exact hsrc _ hs
-    · rw [List.getLast_map]
-      exact htgt _ ht
-  exact fun l l' hl hl' => List.map_injective_iff.mpr hf (h _ _ (hmap l hl) (hmap l' hl'))
+    UnambiguousWalk r S T :=
+  h.of_injOn f (fun _ => True) (fun _ _ _ _ hab => hf hab)
+    (fun a b hab => ⟨trivial, hstep a b hab⟩) (fun a ha => ⟨trivial, hsrc a ha⟩) htgt
 
 /-- **Unambiguity is invariant under a bijection of nodes** carrying steps to
 steps and endpoints to endpoints. -/

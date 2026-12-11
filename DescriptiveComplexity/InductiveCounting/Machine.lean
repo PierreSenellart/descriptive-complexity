@@ -214,43 +214,46 @@ def j : Reg := 7
 end Reg
 
 /-- A *slot*: a register, read either in the current configuration (`false`) or
-in the next one (`true`). -/
-abbrev Slot := Bool × Reg
+in the next one (`true`). The registers are indexed by `ρ`; the counting
+machine has the eight of `DescriptiveComplexity.InductiveCounting.Reg`. -/
+abbrev Slot (ρ : Type) := Bool × ρ
 
 /-- The slot reading a register in the current configuration. -/
-abbrev old (r : Reg) : Slot := (false, r)
+abbrev old {ρ : Type} (r : ρ) : Slot ρ := (false, r)
 
 /-- The slot reading a register in the next configuration. -/
-abbrev nxt (r : Reg) : Slot := (true, r)
+abbrev nxt {ρ : Type} (r : ρ) : Slot ρ := (true, r)
 
 /-- An atomic constraint relating the registers of two consecutive
 configurations. Each one is realized, in the first-order construction, by one
 formula over two tuples of variables. -/
-inductive VAtom
+inductive VAtom (ρ : Type)
   /-- Two slots hold the same value. -/
-  | eqR (a b : Slot)
+  | eqR (a b : Slot ρ)
   /-- Two slots hold different values. -/
-  | neqR (a b : Slot)
+  | neqR (a b : Slot ρ)
   /-- The second slot holds the immediate successor of the first. -/
-  | succR (a b : Slot)
+  | succR (a b : Slot ρ)
   /-- The two slots hold nodes joined by an edge. -/
-  | edge (a b : Slot)
+  | edge (a b : Slot ρ)
   /-- The two slots do not hold nodes joined by an edge. -/
-  | nedge (a b : Slot)
+  | nedge (a b : Slot ρ)
   /-- The slot holds a source node. -/
-  | srcR (a : Slot)
+  | srcR (a : Slot ρ)
   /-- The slot does not hold a source node. -/
-  | nsrcR (a : Slot)
+  | nsrcR (a : Slot ρ)
   /-- The slot holds a target node. -/
-  | tgtR (a : Slot)
+  | tgtR (a : Slot ρ)
   /-- The slot does not hold a target node. -/
-  | ntgtR (a : Slot)
+  | ntgtR (a : Slot ρ)
   /-- The slot holds the least node. -/
-  | botNode (a : Slot)
+  | botNode (a : Slot ρ)
   /-- The slot holds the greatest node. -/
-  | topNode (a : Slot)
+  | topNode (a : Slot ρ)
   /-- The slot holds the count zero. -/
-  | isZero (a : Slot)
+  | isZero (a : Slot ρ)
+  /-- The slot does not hold the count zero. -/
+  | nonZero (a : Slot ρ)
 
 /-! ### Configurations and the transition table -/
 
@@ -302,7 +305,7 @@ open VAtom
 /-- The transition table: a list of alternatives, each a list of atomic
 constraints, for every pair of control states (a phase and the flag). The
 algorithm of the module docstring is entirely contained here. -/
-def table (p q : Phase × Bool) : List (List VAtom) :=
+def table (p q : Phase × Bool) : List (List (VAtom Reg)) :=
   match p.1, q.1 with
   | .initCount, .initCount =>
       if p.2 = q.2 then
@@ -382,7 +385,7 @@ end Table
 
 section Semantics
 
-variable {V : Type} [LinearOrder V] (E : V → V → Prop) (S T : V → Prop)
+variable {V : Type} [LinearOrder V] (E : V → V → Prop) (S T : V → Prop) {ρ : Type}
 
 /-- Two slots hold nodes joined by an edge. -/
 def EW (a b : WithBot V) : Prop := ∃ p q : V, a = ↑p ∧ b = ↑q ∧ E p q
@@ -391,12 +394,12 @@ def EW (a b : WithBot V) : Prop := ∃ p q : V, a = ↑p ∧ b = ↑q ∧ E p q
 def PW (S : V → Prop) (a : WithBot V) : Prop := ∃ p : V, a = ↑p ∧ S p
 
 /-- The value a slot reads, from the current and the next register vectors. -/
-def slotVal (x y : Reg → WithBot V) : Slot → WithBot V
+def slotVal (x y : ρ → WithBot V) : Slot ρ → WithBot V
   | (false, r) => x r
   | (true, r) => y r
 
 /-- What an atomic constraint asserts about two register vectors. -/
-def VAtom.Holds (x y : Reg → WithBot V) : VAtom → Prop
+def VAtom.Holds (x y : ρ → WithBot V) : VAtom ρ → Prop
   | .eqR a b => slotVal x y a = slotVal x y b
   | .neqR a b => slotVal x y a ≠ slotVal x y b
   | .succR a b => slotVal x y a ⋖ slotVal x y b
@@ -409,15 +412,16 @@ def VAtom.Holds (x y : Reg → WithBot V) : VAtom → Prop
   | .botNode a => PW (fun p => ∀ z : V, p ≤ z) (slotVal x y a)
   | .topNode a => PW (fun p => ∀ z : V, z ≤ p) (slotVal x y a)
   | .isZero a => slotVal x y a = ⊥
+  | .nonZero a => slotVal x y a ≠ ⊥
 
 /-- All the constraints of an alternative hold. -/
-def Sat (x y : Reg → WithBot V) (l : List VAtom) : Prop :=
+def Sat (x y : ρ → WithBot V) (l : List (VAtom ρ)) : Prop :=
   ∀ a ∈ l, VAtom.Holds E S T x y a
 
-@[simp] theorem sat_nil (x y : Reg → WithBot V) : Sat E S T x y [] := by
+@[simp] theorem sat_nil (x y : ρ → WithBot V) : Sat E S T x y [] := by
   intro a ha; exact absurd ha (List.not_mem_nil)
 
-@[simp] theorem sat_cons {a : VAtom} {l : List VAtom} (x y : Reg → WithBot V) :
+@[simp] theorem sat_cons {a : VAtom ρ} {l : List (VAtom ρ)} (x y : ρ → WithBot V) :
     Sat E S T x y (a :: l) ↔ VAtom.Holds E S T x y a ∧ Sat E S T x y l := by
   constructor
   · exact fun h => ⟨h a (List.mem_cons_self ..), fun b hb => h b (List.mem_cons_of_mem _ hb)⟩
