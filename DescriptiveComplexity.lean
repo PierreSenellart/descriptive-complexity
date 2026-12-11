@@ -63,6 +63,10 @@ public import DescriptiveComplexity.TransitiveClosureReach
 public import DescriptiveComplexity.TransitiveClosureDet
 public import DescriptiveComplexity.TransitiveClosurePull
 public import DescriptiveComplexity.DetLogSpace
+public import DescriptiveComplexity.UnambiguousWalk
+public import DescriptiveComplexity.TransitiveClosureUnamb
+public import DescriptiveComplexity.UnambLogSpace
+public import DescriptiveComplexity.Isolation
 public import DescriptiveComplexity.HeadAutomaton
 public import DescriptiveComplexity.HeadProgram
 public import DescriptiveComplexity.HeadEval
@@ -1041,6 +1045,31 @@ development has no counterpart for.
   ∃SO comparable to SO-Horn or SO-Krom is known for deterministic logarithmic
   space. `DescriptiveComplexity.LOGSPACE_subset_NL` is a determinized walk being a
   walk, followed by the FO(TC)/SO-Krom translation.
+* `DescriptiveComplexity.UnambiguousWalk` – **unambiguity** of a walk on an
+  arbitrary relation (`DescriptiveComplexity.UnambiguousWalk`): at most one
+  accepting run, a run being a list of nodes from a starting node to an
+  accepting one. `DescriptiveComplexity.unambiguousWalk_iff` restates it without
+  lists, through the *useful* nodes, those between a starting node and an
+  accepting one: at most one useful starting node, steps functional between
+  useful nodes, and no useful accepting node with a useful successor.
+* `DescriptiveComplexity.TransitiveClosureUnamb` and
+  `DescriptiveComplexity.UnambLogSpace` – unambiguous FO(TC) definability
+  (`DescriptiveComplexity.ULDefinable`: one transitive closure, unambiguous on
+  every instance and for every order) and the class `DescriptiveComplexity.UL` it
+  defines, unambiguous logarithmic space. Unambiguity is a promise and not a
+  formula, unlike determinism; it survives the pullback through an
+  interpretation because the pulled walk has the same nodes
+  (`DescriptiveComplexity.ULDefinable.of_orderedReduction`).
+  `DescriptiveComplexity.UL_subset_NL` forgets the promise.
+* `DescriptiveComplexity.Isolation` – **the isolation theorem for layered
+  digraphs** (`DescriptiveComplexity.Isolation.exists_minIsolating`,
+  [Hoza 2026][hoza2026nl]): vertex weights read off a seed and a code, the
+  weight of a vertex being scaled by a power of the base that grows with the
+  2-adic valuation of its layer, such that for every layered digraph some seed
+  makes the path of minimum weight unique between any two vertices. Pure
+  combinatorics, stated as a count of seeds: a pair of minimum-weight paths
+  that part at the layer of greatest valuation rules out all but `2 ^ (ℓ - d)`
+  seeds, `d` being the distance of the code.
 * `DescriptiveComplexity.Problems.Game` – **GAME, alternating reachability**
   (`DescriptiveComplexity.GAME`), and `DescriptiveComplexity.game_mem_PTIME`.
   An AND/OR graph is a directed graph whose nodes are split between two players,
