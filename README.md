@@ -160,9 +160,9 @@ Here a problem attaches a number to each instance. Completeness is under
 
 The decision classes defined by a property of such a count, ⊕P, Mod_k P, PP,
 C₌P and UP, are defined too, with the inclusions between them and NP, coNP,
-and one complete problem each where one is known (⊕SAT, Mod_k-SAT, and for
-PP and C₌P the comparison of the models of a CNF formula by the value of a
-selected variable).
+and PSPACE, and one complete problem each where one is known (⊕SAT,
+Mod_k-SAT, and for PP and C₌P the comparison of the models of a CNF formula
+by the value of a selected variable).
 
 ## Scope
 

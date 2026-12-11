@@ -125,6 +125,9 @@ public import DescriptiveComplexity.Counting.RelClosure
 public import DescriptiveComplexity.Counting.Subtractive
 public import DescriptiveComplexity.Counting.KernelPair
 public import DescriptiveComplexity.Counting.DecisionClasses
+public import DescriptiveComplexity.Counting.UpperBounds
+public import DescriptiveComplexity.Problems.MarkCount
+public import DescriptiveComplexity.MarkWalk
 public import DescriptiveComplexity.Counting.UnitWeights
 public import DescriptiveComplexity.Counting.WeightedWorlds
 public import DescriptiveComplexity.Permanent.Basic
@@ -874,12 +877,28 @@ development has no counterpart for.
   `DescriptiveComplexity.lfpDefinable_iff_mem_PTIME`, which says it does over
   ordered structures. The order in every capture theorem here is doing real
   work.
+* `DescriptiveComplexity.MarkWalk` – **walking a marked subset of the order**,
+  from its least element to its greatest, each step moving to the next marked
+  element. Neither walk built on it counts: `DescriptiveComplexity.syncSpec`
+  moves through two markings in step, so the one that runs out first is the
+  smaller, and `DescriptiveComplexity.modSpec` moves through one carrying the
+  rank of the element held modulo `k`. Both are functional outright, so what
+  they decide is in LOGSPACE.
+* `DescriptiveComplexity.Problems.MarkCount` – **comparing the sizes of two
+  marked subsets** (`DescriptiveComplexity.markCount`), **in LOGSPACE** for
+  “more”, “as many”, and “not a multiple of `k`”
+  (`DescriptiveComplexity.markCount_gt_mem_LOGSPACE`,
+  `DescriptiveComplexity.markCount_eq_mem_LOGSPACE`,
+  `DescriptiveComplexity.markCount_mod_mem_LOGSPACE`), by those two walks.
+  These are the comparisons the decision classes defined by counting make of
+  two witness counts.
 * `DescriptiveComplexity.Problems.Parity` – **PARITY**, the parity of a *marked
   subset* rather than of the universe: the problem the AC⁰ lower bound is about,
   in the catalog so that the distinction from EVEN is a definition and not a
   warning. It is **in LOGSPACE** (`DescriptiveComplexity.parity_mem_LOGSPACE`) by
-  one deterministic walk – carry a bit, flip it at each marked element, a walk
-  functional outright so that determinizing is free – and **not first-order
+  one deterministic walk – the counter walk of `DescriptiveComplexity.MarkWalk`
+  at modulus two, functional outright so that determinizing is free – and
+  **not first-order
   definable** (`DescriptiveComplexity.parity_not_foDefinable`), EVEN being the
   instance where everything is marked
   (`DescriptiveComplexity.even_fo_reduction_parity`). With
@@ -2117,7 +2136,8 @@ The bottom of the ordered world, and the only vocabulary here that is a
   inclusions already proved give the rest, from
   `DescriptiveComplexity.NEXPTIME_subset_R` and
   `DescriptiveComplexity.PSPACE_subset_R` down to
-  `DescriptiveComplexity.LOGSPACE_subset_R`. That R is decidability in
+  `DescriptiveComplexity.LOGSPACE_subset_R`, and the classes defined by
+  counting with them (`DescriptiveComplexity.PP_subset_R`). That R is decidability in
   Mathlib's sense is `DescriptiveComplexity.mem_R_iff_computablePred`.
 
 ## Counting problems, and the class `#P`
@@ -2625,7 +2645,17 @@ pulled relations hold only of points of the domain
   the summands back (`DescriptiveComplexity.card_pairWitness_sel`). Hence
   `UP ⊆ NP`, `UP ⊆ ⊕P`, `NP ⊆ PP`, `coNP ⊆ PP`, and the closure of `⊕P` and
   `PP` under complement (`DescriptiveComplexity.compl_mem_parityP`,
-  `DescriptiveComplexity.compl_mem_PP`). The complete problems
+  `DescriptiveComplexity.compl_mem_PP`). **All four are inside PSPACE**
+  (`DescriptiveComplexity.Counting.UpperBounds`:
+  `DescriptiveComplexity.PP_subset_PSPACE`,
+  `DescriptiveComplexity.CeqP_subset_PSPACE`,
+  `DescriptiveComplexity.parityP_subset_PSPACE`,
+  `DescriptiveComplexity.modP_subset_PSPACE`), by one argument: the witnesses
+  of the two kernels are the marked points of an exponential expansion
+  (`DescriptiveComplexity.countExp`), so the problem is a comparison of two
+  marked subsets read over it
+  (`DescriptiveComplexity.countClass_subset_exp`), that comparison is in
+  LOGSPACE, and `NL.exp ⊆ PSPACE`. The complete problems
   (`DescriptiveComplexity.Problems.Sat.CountingDecision`,
   `DescriptiveComplexity.Problems.Sat.CountingCompare`): the decision version
   of `#SAT` by any property of one count is complete for the class of that

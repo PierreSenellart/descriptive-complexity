@@ -12,6 +12,7 @@ public import DescriptiveComplexity.Counting.DecisionClasses
 public import DescriptiveComplexity.Problems.GraphIso.Defs
 public import DescriptiveComplexity.DetLogSpace
 import DescriptiveComplexity.SecondOrderNewExpInvent
+import DescriptiveComplexity.Counting.UpperBounds
 import DescriptiveComplexity.PSpaceHierarchy
 import DescriptiveComplexity.Problems.TwoSat
 
@@ -39,7 +40,9 @@ over an expansion, so `DescriptiveComplexity.EXPSPACE_subset_RE`; and EXPSPACE
 is closed under complement, so `DescriptiveComplexity.EXPSPACE_subset_R`. Every
 other class of the hierarchy follows by the inclusions already proved, from
 `DescriptiveComplexity.NEXPTIME_subset_R` down to
-`DescriptiveComplexity.LOGSPACE_subset_R`.
+`DescriptiveComplexity.LOGSPACE_subset_R`, the decision classes defined by
+counting included (`DescriptiveComplexity.PP_subset_R`), since they are inside
+PSPACE.
 -/
 
 @[expose] public section
@@ -173,6 +176,22 @@ theorem LOGSPACE_subset_R : LOGSPACE ⊆ R :=
 /-- **`UP ⊆ R`**. -/
 theorem UP_subset_R : UP ⊆ R :=
   fun _ _ _ h => NP_subset_R (UP_subset_NP h)
+
+/-- **`PP ⊆ R`**. -/
+theorem PP_subset_R : PP ⊆ R :=
+  fun _ _ _ h => PSPACE_subset_R (PP_subset_PSPACE h)
+
+/-- **`C₌P ⊆ R`**. -/
+theorem CeqP_subset_R : CeqP ⊆ R :=
+  fun _ _ _ h => PSPACE_subset_R (CeqP_subset_PSPACE h)
+
+/-- **`⊕P ⊆ R`**. -/
+theorem parityP_subset_R : ParityP ⊆ R :=
+  fun _ _ _ h => PSPACE_subset_R (parityP_subset_PSPACE h)
+
+/-- **`Mod_k P ⊆ R`**, for every `k`. -/
+theorem modP_subset_R (k : ℕ) : ModP k ⊆ R :=
+  fun _ _ _ h => PSPACE_subset_R (modP_subset_PSPACE k h)
 
 /-- The problems reducible to graph isomorphism are decidable. -/
 theorem GI_subset_R : GI ⊆ R :=
