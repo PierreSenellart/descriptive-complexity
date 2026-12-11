@@ -157,6 +157,11 @@ def ofMem
     ⟨fun hC _ _ D hD => ⟨(hC D hD).some.congrTarget h⟩,
       fun hC _ _ D hD => ⟨(hC D hD).some.congrTarget fun A _ _ => (h A).symm⟩⟩
 
+/-- Inclusion of counting classes. -/
+instance : HasSubset CountingClass :=
+  ⟨fun K K' => ∀ ⦃L : Language.{0, 0}⦄ [L.IsRelational] ⦃C : CountingProblem L⦄,
+    K.Mem C → K'.Mem C⟩
+
 variable (K : CountingClass) {L : Language.{0, 0}} [L.IsRelational]
 
 /-- A counting problem is parsimoniously complete for a class if it belongs to

@@ -128,6 +128,7 @@ public import DescriptiveComplexity.Counting.DecisionClasses
 public import DescriptiveComplexity.Counting.UpperBounds
 public import DescriptiveComplexity.Problems.MarkCount
 public import DescriptiveComplexity.MarkWalk
+public import DescriptiveComplexity.StageComparison
 public import DescriptiveComplexity.Counting.UnitWeights
 public import DescriptiveComplexity.Counting.WeightedWorlds
 public import DescriptiveComplexity.Permanent.Basic
@@ -877,6 +878,14 @@ development has no counterpart for.
   `DescriptiveComplexity.lfpDefinable_iff_mem_PTIME`, which says it does over
   ordered structures. The order in every capture theorem here is doing real
   work.
+* `DescriptiveComplexity.StageComparison` – **the stage comparison of a least
+  fixed point**: for a monotone operator on the subsets of a finite set, the
+  relation “derived, and no later than”. Four conditions that one application
+  of the operator checks (`DescriptiveComplexity.StageComparison.IsStageCert`)
+  have it as their only solution
+  (`DescriptiveComplexity.StageComparison.isStageCert_iff`), which gives a
+  least fixed point a first-order certificate with exactly one witness – what
+  counting needs, a fixed point alone not being unique.
 * `DescriptiveComplexity.MarkWalk` – **walking a marked subset of the order**,
   from its least element to its greatest, each step moving to the next marked
   element. Neither walk built on it counts: `DescriptiveComplexity.syncSpec`
@@ -2577,6 +2586,16 @@ pulled relations hold only of points of the domain
   (`DescriptiveComplexity.mem_FP_of_relOrderedParsimonious`). The statement was
   not found in the literature; under polynomial-time reductions it would be
   empty, every function of FP being complete.
+* **`FP ⊆ #P`** (`DescriptiveComplexity.FP_subset_sharpP`,
+  `DescriptiveComplexity.Problems.CircuitNumber.SharpP`). The number written
+  by a circuit is the number of witnesses of an existential second-order
+  sentence (`DescriptiveComplexity.circuitNumber_mem_sharpP`), and
+  completeness carries that one membership to the whole class. The values of
+  the gates being a least fixed point, of a circuit that may have cycles, a
+  guessed valuation would not be unique; the sentence guesses the stage
+  comparison of the gate rules instead
+  (`DescriptiveComplexity.StageComparison`,
+  `DescriptiveComplexity.Cvp.gateVal_iff_mem_lfpSet`), which is.
 * **The normal form of FP** (`DescriptiveComplexity.Counting.Digits.NormalForm`
   and the files beside it): every problem defined in QFO(LFP) has its binary
   digits defined by a least fixed point

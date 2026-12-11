@@ -158,6 +158,14 @@ theorem NEXPTIME_subset_EXPSPACE : NEXPTIME ⊆ EXPSPACE := by
   rw [NEXPTIME_eq_NP_exp, EXPSPACE_eq_PSPACE_exp]
   exact ComplexityClass.exp_mono NP_subset_PSPACE
 
+/-- **`EXPTIME ⊆ coNEXPTIME`**: EXPTIME is closed under complement. -/
+theorem EXPTIME_subset_coNEXPTIME : EXPTIME ⊆ coNEXPTIME :=
+  fun _ _ P h => EXPTIME_subset_NEXPTIME ((mem_EXPTIME_compl_iff P).mpr h)
+
+/-- **`coNEXPTIME ⊆ EXPSPACE`**: EXPSPACE is closed under complement. -/
+theorem coNEXPTIME_subset_EXPSPACE : coNEXPTIME ⊆ EXPSPACE :=
+  fun _ _ P h => (mem_EXPSPACE_compl_iff P).mp (NEXPTIME_subset_EXPSPACE h)
+
 /-- `NL.exp ⊆ EXPTIME`, the second-order shadow of `NL ⊆ PTIME`. Together with
 `DescriptiveComplexity.PSPACE_subset_NL_exp` it sandwiches `NL.exp` between
 PSPACE and EXPTIME.

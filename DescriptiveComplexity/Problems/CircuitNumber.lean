@@ -7,6 +7,7 @@ module
 
 public import DescriptiveComplexity.Problems.CircuitNumber.Membership
 public import DescriptiveComplexity.Problems.CircuitNumber.Hardness
+public import DescriptiveComplexity.Problems.CircuitNumber.SharpP
 import DescriptiveComplexity.Problems.CircuitNumber.Junk
 import DescriptiveComplexity.Counting.Digits.NormalForm
 import all DescriptiveComplexity.Problems.CircuitNumber.Junk
@@ -55,6 +56,15 @@ term through such a reduction is needed: the reduction is composed down to
 this problem, which ignores isolated elements
 (`DescriptiveComplexity.circuitNumber_of_embedding`), so that the tuples
 outside the domain can be kept.
+
+## FP inside `#P`
+
+The problem is in `#P` as well (`DescriptiveComplexity.circuitNumber_mem_sharpP`):
+its value is the number of witnesses of one existential second-order sentence,
+whose only possible witness structure is the order in which the gates derive
+their values. As `#P` is closed under parsimonious reductions, completeness
+turns this one membership into the inclusion of the classes,
+`DescriptiveComplexity.FP_subset_sharpP`.
 
 ## Attribution
 
@@ -109,5 +119,11 @@ theorem mem_FP_of_relOrderedParsimonious {L' : Language.{0, 0}} [L'.IsRelational
   obtain ⟨g⟩ := (FPDefinable.digitDefinable h).nonempty_orderedParsimonious
   exact FP.mem_of_orderedParsimonious (f.trans g.toRel).unrelCircuitNumber
     circuitNumber_mem_FP
+
+/-- **`FP ⊆ #P`**: a problem of FP reduces to the number written by a circuit,
+which is the number of witnesses of an existential second-order sentence. -/
+theorem FP_subset_sharpP : FP ⊆ SharpP := fun _ _ _ h => by
+  obtain ⟨f⟩ := (FPDefinable.digitDefinable h).nonempty_orderedParsimonious
+  exact SharpP.mem_of_orderedParsimonious f circuitNumber_mem_sharpP
 
 end DescriptiveComplexity

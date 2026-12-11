@@ -91,7 +91,8 @@ first-order logic, which Mathlib already has.
   one-call reductions, the permanent (`sharpCycleCover_sharpP_oneCallComplete`,
   Valiant's theorem) and query evaluation over probabilistic databases. FP is
   defined by the quantitative logic of Arenas, Muñoz and Riveros, with its own
-  complete problems. Both classes have their machine bridge.
+  complete problems, and is inside `#P` (`FP_subset_sharpP`). Both classes have
+  their machine bridge.
 * Lower bounds, none of them conditional on a complexity assumption:
   Ehrenfeucht–Fraïssé games on finite structures, and the inexpressibility of
   EVEN even when the sentence is given a linear order (`even_not_foDefinable`),
