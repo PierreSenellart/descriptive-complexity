@@ -941,10 +941,11 @@ certificate of a least fixed point (`StageComparison.lean`).
   co-`Mod_k P` are `countClass` at the negated relation (`compl_mem_countClass`
   is the proof), and `NP ⊆ co-C₌P ⊆ PP` is then two lines. Worth a box only if
   the diagram should show where NP attaches to `C₌P`.
-- **`DP ⊆ PP`** [L, a theorem of its own]: PP is closed under intersection
-  (Beigel, Reingold, and Spielman 1995), by approximating the sign function
-  with a rational function of low degree. Nothing else in the library needs
-  the tool; do it for the result or not at all.
+- **PP is closed under intersection** [L, a theorem of its own] (Beigel,
+  Reingold, and Spielman 1995), by approximating the sign function with a
+  rational function of low degree. `DP ⊆ PP` does not need it
+  (`DP_subset_PP` compares two counts directly), and nothing else in the
+  library needs the tool; do it for the result or not at all.
 - **`Mod_k P` in general** [M]: `Mod_p P ⊆ Mod_k P` for `p` dividing `k` is
   `modP_subset_modP_of_dvd`. The rest of the picture – `Mod_{p^e} P = Mod_p P`,
   closure of `Mod_p P` under complement and intersection for `p` prime – needs
@@ -1047,8 +1048,8 @@ provable rather than merely reasonable.
 - The classes of §10, none of them urgent. The cheapest with content are the
   hierarchy inside `#P` (inclusions and memberships before separations) and
   `R` of FP; the complement classes are an afternoon; the logarithmic-space
-  counting classes, the `k`-fold exponentials and `DP ⊆ PP` are each a
-  project.
+  counting classes, the `k`-fold exponentials and the closure of PP under
+  intersection are each a project.
 
 This weighting assumes the goal is research output and formalization firsts. If
 the near-term goal is the course companion of §7, the cookbook and catalog

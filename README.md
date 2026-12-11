@@ -156,7 +156,7 @@ flowchart BT
   P --> UP & coNP
   UP --> NP & ParP & ModP & CeqP
   NP & coNP --> DP
-  NP & CeqP --> PP
+  CeqP --> PP
   coNP --> CeqP
   DP --> Sk & Pk
   Sk & Pk --> PH
@@ -176,7 +176,8 @@ flowchart BT
   FPSPACE(["<b>FPSPACE</b><br/>QSO(PFP)"])
   SharpP --> FPSPACE
   FPSPACE -- "count ≠ 0" --- PSPACE
-  linkStyle 31,32,33,35 stroke:#9a7b1f,color:#9a7b1f
+  DP --> PP
+  linkStyle 30,31,32,34 stroke:#9a7b1f,color:#9a7b1f
   classDef fo fill:#cfe2f3,stroke:#3d6a99,color:#000
   classDef so fill:#d9ead3,stroke:#4f7a43,color:#000
   classDef cnt fill:#fff2cc,stroke:#9a7b1f,color:#000

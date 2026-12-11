@@ -7,6 +7,7 @@ module
 
 public import DescriptiveComplexity.Counting.Class
 public import DescriptiveComplexity.Counting.KernelPair
+public import DescriptiveComplexity.Difference
 import all DescriptiveComplexity.Counting
 import all DescriptiveComplexity.Counting.Class
 import all DescriptiveComplexity.Counting.SharpP
@@ -52,7 +53,8 @@ NP and coNP are classes of this kind too, for the properties “nonzero” and
 `DescriptiveComplexity.mem_coNP_iff_mem_countClass₁`).
 
 Inclusions: `UP ⊆ NP`, `UP ⊆ ⊕P`, `UP ⊆ Mod_k P` for `k ≠ 1`, `UP ⊆ C₌P`,
-`NP ⊆ PP`, `coNP ⊆ PP`, `coNP ⊆ C₌P`, `C₌P ⊆ PP`, and `Mod_p P ⊆ Mod_k P` when
+`NP ⊆ PP`, `coNP ⊆ PP`, `coNP ⊆ C₌P`, `C₌P ⊆ PP`, `DP ⊆ PP`
+(`DescriptiveComplexity.DP_subset_PP`), and `Mod_p P ⊆ Mod_k P` when
 `p` divides `k ≠ 0`; `Mod_2 P` is `⊕P`
 (`DescriptiveComplexity.mem_modP_two_iff`). Those that change the counts are
 instances of one fact, `DescriptiveComplexity.countClass_subset_of_poly`: if
@@ -431,6 +433,33 @@ theorem CeqP_subset_PP : CeqP ⊆ PP := by
       nlinarith [Nat.zero_le (e * e), Nat.zero_le e]
     · obtain ⟨e, rfl⟩ := Nat.exists_eq_add_of_lt hlt
       nlinarith [Nat.zero_le (e * e), Nat.zero_le e]
+
+/-- **`DP ⊆ PP`**: “some witness of the first sentence and none of the
+second” compares two counts. With `a` witnesses of the first sentence among
+the `N` assignments of its block and `b` witnesses of the second, the
+condition is `b * N < a`: as soon as `b` is positive the product is at least
+`N`, which `a` cannot exceed. -/
+theorem DP_subset_PP : DP ⊆ PP := by
+  rintro L _ P ⟨S, T, hS, hT, hST⟩
+  obtain ⟨B, φ, _, _, hφ⟩ := (mem_NP_iff_mem_countClass₁ S).mp hS
+  obtain ⟨B', φ', _, _, hφ'⟩ := (mem_coNP_iff_mem_countClass₁ T).mp hT
+  refine ⟨B, φ, _, prodKernel B' B φ' ⊤, fun A _ _ _ _ => ⟨trivial, ?_⟩⟩
+  rw [witnessCount_prodKernel]
+  have hle : witnessCount B φ A ≤ witnessCount (L := L.sum Language.order) B ⊤ A :=
+    Nat.card_le_card_of_injective (fun w => ⟨w.1, by intro hh; exact hh⟩)
+      fun w w' h => Subtype.ext (Subtype.mk.inj h)
+  refine (hST A).trans ((and_congr (hφ A).2 (hφ' A).2).trans ?_)
+  change 0 < witnessCount B φ A ∧ witnessCount B' φ' A = 0 ↔
+    witnessCount B' φ' A * witnessCount (L := L.sum Language.order) B ⊤ A < witnessCount B φ A
+  constructor
+  · rintro ⟨h1, h2⟩
+    rw [h2, zero_mul]
+    exact h1
+  · intro h
+    rcases Nat.eq_zero_or_pos (witnessCount B' φ' A) with h0 | h0
+    · rw [h0, zero_mul] at h
+      exact ⟨h, h0⟩
+    · exact absurd h (not_lt.mpr (hle.trans (Nat.le_mul_of_pos_left _ h0)))
 
 end Inclusions
 

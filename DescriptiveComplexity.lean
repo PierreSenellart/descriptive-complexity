@@ -2700,6 +2700,9 @@ pulled relations hold only of points of the domain
   (`DescriptiveComplexity.CeqP_subset_PP`), two numbers `c` and `d` being
   equal exactly when `c² + d² < 2cd + 1`, with the **product kernel**
   (`DescriptiveComplexity.witnessCount_prodKernel`) supplying the squares.
+  `DP ⊆ PP` (`DescriptiveComplexity.DP_subset_PP`) is the same kernel once
+  more: “some witness of one sentence and none of another” is `b * N < a`,
+  with `N` the number of assignments of the first block.
   The inclusions that change the counts are instances of
   `DescriptiveComplexity.countClass_subset_of_poly`: a relation between two
   counts that is another relation between two polynomials in them
