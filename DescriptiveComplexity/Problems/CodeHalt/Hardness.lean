@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Computability.RE
 public import DescriptiveComplexity.Problems.CodeHalt.Hardness.Draw
+public import DescriptiveComplexity.Problems.CodeHalt.WellFormed
 import DescriptiveComplexity.RecursivelyEnumerable
 import all DescriptiveComplexity.Problems.CodeHalt.Hardness.Draw
 import all DescriptiveComplexity.Problems.CodeHalt.Hardness.Interp
@@ -115,6 +116,35 @@ private theorem toPred_structOf_structVal (P : DecisionProblem L) :
 
 variable {V}
 
+open Classical in
+omit [L.IsRelational] in
+/-- **The drawn instance is a well-formed tree with one root.** -/
+private theorem codeGood_codeProg (cP : Code) (A : Type) [L.Structure A] [LinearOrder A]
+    [Finite A] [Nonempty A] : CodeGood ((codeProgInterp V cP).Map A) := by
+  refine ⟨codeWF_codeProg V cP A,
+    ⟨progPt ProgTag.root (botTup V A), (cRoot_pt _ _).mpr ⟨canon_botTup 0, rfl⟩⟩,
+    fun q q' hq hq' => ?_⟩
+  obtain ⟨t, u, rfl⟩ := exists_progPt q
+  obtain ⟨t', u', rfl⟩ := exists_progPt q'
+  obtain ⟨hok, rfl⟩ := (cRoot_pt t u).mp hq
+  obtain ⟨hok', rfl⟩ := (cRoot_pt t' u').mp hq'
+  rw [canon0_ext hok (canon_botTup 0), canon0_ext hok' (canon_botTup 0)]
+
+/-- A semi-decidable problem has a code halting exactly on the values of its
+yes-instances: `Nat.Partrec.Code.exists_code`, read at the decoding of a
+value. -/
+private theorem exists_semidecider (P : DecisionProblem L) (h : REPred (P.toPred V)) :
+    ∃ cP : Code, ∀ N : ℕ, (Code.eval cP N).Dom ↔ P.toPred V (structOf V N) := by
+  have hcomp : Partrec fun N : ℕ =>
+      (Part.assert (P.toPred V (structOf V N)) fun _ => Part.some ()).map
+        fun _ => (0 : ℕ) :=
+    (h.comp (primrec_structOf V).to_comp).map (Computable.const (0 : ℕ)).to₂
+  obtain ⟨c, hc⟩ := Nat.Partrec.Code.exists_code.mp (Partrec.nat_iff.mp hcomp)
+  refine ⟨c, fun N => ?_⟩
+  rw [hc]
+  simp only [Part.map, Part.assert]
+  exact ⟨fun hh => hh.1, fun hp => ⟨hp, trivial⟩⟩
+
 /-- **A semi-decidable problem reduces to CODEHALT.** The reduction draws the
 instance as the program `comp cP (pair numeral nest)`, where `cP` is a code
 semi-deciding the problem – which `Nat.Partrec.Code.exists_code` supplies –
@@ -122,21 +152,25 @@ and the rest is a constant the first-order formulas can write. -/
 theorem orderedReduction_codehalt (P : DecisionProblem L) (h : REPred (P.toPred V)) :
     Nonempty (P ≤ᶠᵒ[≤] CODEHALT) := by
   classical
-  obtain ⟨cP, hcP⟩ : ∃ cP : Code, ∀ N : ℕ,
-      (Code.eval cP N).Dom ↔ P.toPred V (structOf V N) := by
-    have hcomp : Partrec fun N : ℕ =>
-        (Part.assert (P.toPred V (structOf V N)) fun _ => Part.some ()).map
-          fun _ => (0 : ℕ) :=
-      (h.comp (primrec_structOf V).to_comp).map (Computable.const (0 : ℕ)).to₂
-    obtain ⟨c, hc⟩ := Nat.Partrec.Code.exists_code.mp (Partrec.nat_iff.mp hcomp)
-    refine ⟨c, fun N => ?_⟩
-    rw [hc]
-    simp only [Part.map, Part.assert]
-    exact ⟨fun hh => hh.1, fun hp => ⟨hp, trivial⟩⟩
+  obtain ⟨cP, hcP⟩ := exists_semidecider P h
   exact ⟨{ Tag := ProgTag V cP
            dim := dimOf V
            toInterpretation := codeProgInterp V cP
            correct := fun A _ _ _ _ => by
              rw [codehalt_codeProg V cP A, hcP, toPred_structOf_structVal V P] }⟩
+
+/-- **A semi-decidable problem reduces to WFCODEHALT**, by the same drawing:
+the instance drawn is a well-formed tree, so nothing is lost by asking for
+one. -/
+theorem orderedReduction_wfCodehalt (P : DecisionProblem L) (h : REPred (P.toPred V)) :
+    Nonempty (P ≤ᶠᵒ[≤] WFCODEHALT) := by
+  classical
+  obtain ⟨cP, hcP⟩ := exists_semidecider P h
+  exact ⟨{ Tag := ProgTag V cP
+           dim := dimOf V
+           toInterpretation := codeProgInterp V cP
+           correct := fun A _ _ _ _ => by
+             rw [wfCodehalt_holds_iff, and_iff_left (codeGood_codeProg cP A),
+               codehalt_codeProg V cP A, hcP, toPred_structOf_structVal V P] }⟩
 
 end DescriptiveComplexity

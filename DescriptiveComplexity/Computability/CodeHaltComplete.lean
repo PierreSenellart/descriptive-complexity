@@ -6,6 +6,7 @@ Authors: Pierre Senellart
 module
 
 public import DescriptiveComplexity.Computability.CodeHalt
+public import DescriptiveComplexity.Problems.CodeHalt.WellFormed
 import DescriptiveComplexity.Problems.CodeHalt.Hardness
 import all DescriptiveComplexity.Problems.FinSat
 
@@ -47,6 +48,13 @@ enumerable, so it reduces to `CODEHALT` by the construction of
 forward. -/
 theorem codehalt_RE_hard : RE.Hard CODEHALT :=
   (orderedReduction_codehalt FINSAT finsat_rePred).elim fun f =>
+    RE.hard_of_orderedReduction f finsat_RE_hard
+
+/-- **WFCODEHALT is RE-hard**, by the same construction: the tree it draws is
+well formed. This is the source problem for reductions that read the tree
+node by node, such as the one to `DescriptiveComplexity.HILBERT10`. -/
+theorem wfCodehalt_RE_hard : RE.Hard WFCODEHALT :=
+  (orderedReduction_wfCodehalt FINSAT finsat_rePred).elim fun f =>
     RE.hard_of_orderedReduction f finsat_RE_hard
 
 /-- **CODEHALT is RE-complete.**

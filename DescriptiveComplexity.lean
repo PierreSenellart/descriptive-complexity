@@ -30,6 +30,7 @@ public import DescriptiveComplexity.ClauseDischarge
 public import DescriptiveComplexity.SecondOrderKrom
 public import DescriptiveComplexity.SecondOrderKromPull
 public import DescriptiveComplexity.SecondOrderNew
+public import DescriptiveComplexity.SecondOrderNewKernel
 public import DescriptiveComplexity.Relativize
 public import DescriptiveComplexity.SecondOrderNewBdd
 public import DescriptiveComplexity.SecondOrderNewBddPull
@@ -201,6 +202,7 @@ public import DescriptiveComplexity.OccurrenceFormulas
 public import DescriptiveComplexity.OccurrenceSlack
 public import DescriptiveComplexity.OccurrenceVar
 public import DescriptiveComplexity.Numbers
+public import DescriptiveComplexity.Diophantine
 public import DescriptiveComplexity.Machines
 public import DescriptiveComplexity.IsoGadget
 public import DescriptiveComplexity.TwoCopies
@@ -2088,10 +2090,11 @@ The bottom of the ordered world, and the only vocabulary here that is a
   reading, so nothing in that file relates RE and co-RE; the separation
   `DescriptiveComplexity.RE_ne_coRE` is proved where the class meets Mathlib's
   computability layer, in
-  `DescriptiveComplexity.Computability.CodeHaltComplete`. Its first complete
-  problem is finite satisfiability, by Trakhtenbrot's theorem
-  (`DescriptiveComplexity.Problems.FinSat`), and Post's correspondence problem
-  is a member of it (`DescriptiveComplexity.pcp_mem_RE`).
+  `DescriptiveComplexity.Computability.CodeHaltComplete`. Finite
+  satisfiability is complete for it, by Trakhtenbrot's theorem
+  (`DescriptiveComplexity.Problems.FinSat`), as are Post's correspondence
+  problem (`DescriptiveComplexity.pcp_RE_complete`) and Hilbert's tenth problem
+  (`DescriptiveComplexity.hilbert10_RE_complete`).
 
 ## Counting problems, and the class `#P`
 
@@ -2774,10 +2777,12 @@ once for the catalog rather than once per problem.
   is undecidable**, once and for all. Hardness here is cofinal, so an RE-hard
   problem is in particular a target of CODEHALT, which is undecidable, and the
   reduction is computable. This is the leverage the layer exists for: a
-  completeness theorem for RE now yields undecidability with no computability
-  work of its own. Its first instance is
+  completeness theorem for RE yields undecidability with no computability
+  work of its own. Two instances are
   `DescriptiveComplexity.finsat_not_computable`, **Trakhtenbrot's theorem**:
-  whether a first-order sentence has a *finite* model is undecidable.
+  whether a first-order sentence has a *finite* model is undecidable; and
+  `DescriptiveComplexity.hilbert10_not_computable`, the undecidability of
+  **Hilbert's tenth problem**.
 
 * `DescriptiveComplexity.mem_RE_iff_rePred` – **RE is exactly recursive
   enumerability**, the converse inclusion and with it the identity of the
@@ -2850,7 +2855,7 @@ reduction and certificate in full.
 | `EXPTIME` | SO(LFP): PTIME read over an exponential expansion; equivalently SO-GAME, a second-order alternating game | alternating polynomial-space Turing machine | acceptance by such a machine (`APSPACE = EXPTIME`) |
 | `NEXPTIME` | ∃SO over an exponential expansion, i.e., NP read there; equivalently ∃SO[new, exp], value invention bounded exponentially | wide machine, clocked | acceptance by such a machine within its clock · tiling a wide square (the `2ⁿ × 2ⁿ` tiling) |
 | `EXPSPACE` | SO(PFP): PSPACE read over an exponential expansion | wide machine, space-bounded | acceptance by such a machine in bounded space (deterministic & not) · tiling a wide corridor (width `2ⁿ`, unbounded height) |
-| `RE` | ∃SO[new]: ∃SO with value invention, the relation variables ranging over the universe extended by finitely many invented values | Turing machine, no step or space bound | FINSAT (Trakhtenbrot's theorem) · CODEHALT · HALT · PCP (Post's correspondence problem) |
+| `RE` | ∃SO[new]: ∃SO with value invention, the relation variables ranging over the universe extended by finitely many invented values | Turing machine, no step or space bound | FINSAT (Trakhtenbrot's theorem) · CODEHALT · HALT · PCP (Post's correspondence problem) · HILBERT10 (Hilbert's tenth problem) |
 | `FP` (polynomial-time functions with natural-number values, `DescriptiveComplexity.FP`) | QFO(LFP), the quantitative first-order logic of [Arenas, Muñoz, Riveros 2020][arenas2020descriptive] over least fixed points: sums and products, over the elements, of polynomial-time conditions | – | – |
 | `#P` (a counting class, `DescriptiveComplexity.SharpP`) | the number of witnesses of an ∃SO sentence, over a linearly ordered universe: #FO, equivalently ΣQSO(FO) | nondeterministic polynomial-time Turing machine, counting its accepting runs | #SAT · #3SAT · #1-in-SAT · #Exact Cover · #Knapsack · #0-1 Integer Programming (both with binary numbers) · #Clique · #Independent Set · #Vertex Cover · #Set Packing · #Set Cover · #Hitting Set · #Dominating Set · #Feedback Vertex Set · #Feedback Arc Set · #Steiner Tree (all ten counting the solutions of exactly the threshold size) · #Directed Hamilton Circuit · #Hamilton Circuit (circuits as sets of edges) · counting the accepting runs of such a machine – all *parsimoniously* complete, a stronger notion than the `#P`-completeness of the literature · #DNF, complete under subtractive reductions (plain `#P`-complete here) · #2SAT · #HORN-SAT · #Monotone-2SAT · #NAE-SAT · #Set Splitting · #3-Colorability · counting all the independent sets or all the vertex covers of a graph · #BIS (the independent sets of a bipartite graph) · #PP2DNF · the permanent (#Cycle Cover), complete under one-call reductions only |
 | the degree of a problem: `DescriptiveComplexity.ComplexityClass.below Q₀`, e.g., `GI` | none – a downward closure under `≤ᶠᵒ[≤]` rather than a logic, which is the point of the construction | — | for `GI`: Graph Isomorphism · Digraph Isomorphism · DAG Isomorphism |
@@ -3220,6 +3225,34 @@ Headline results and cross-references:
   the one construction: RE-completeness of `CODEHALT`, `RE = REPred`, and –
   with Post's theorem and the undecidability of `CODEHALT` –
   `DescriptiveComplexity.RE_ne_coRE`.
+
+  **Hilbert's tenth problem** (`DescriptiveComplexity.HILBERT10`,
+  `DescriptiveComplexity.Problems.Hilbert10`) – does a system of Diophantine
+  equations have a solution in the natural numbers? – is **RE-complete**
+  (`DescriptiveComplexity.hilbert10_RE_complete`) and therefore undecidable
+  (`DescriptiveComplexity.hilbert10_not_computable`), the negative answer of
+  [Matiyasevich 1970][matiyasevich1970enumerable]. An instance lists equations
+  `x = 1`, `x + y = z`, and `x * y = z` between its elements, the unknowns.
+  Membership (`DescriptiveComplexity.hilbert10_mem_RE`) invents a numeral
+  segment holding the values of a solution, with an addition and a
+  multiplication table that a recurrence along the successor keeps inside
+  the true operations. The hardness
+  reduction is first-order, order-free, and of dimension one, from the
+  variant of CODEHALT whose instances are well-formed trees
+  (`DescriptiveComplexity.WFCODEHALT`, RE-hard by the construction above): it
+  gives every node an unknown for the number of the code the node draws, and
+  writes at each node a fixed system saying that this number has the
+  constructor of the node's mark and the numbers of its children as
+  arguments, and at the root one more saying that the number is that of a
+  code halting on `0`. The last system is the only place a computation is
+  turned into equations, and it is the same at every instance: the halting
+  codes are recursively enumerable, hence Diophantine
+  (`DescriptiveComplexity.rePred_dioph`, in
+  `DescriptiveComplexity.Diophantine`). That theorem is proved here on top of
+  Mathlib's `Dioph.pow_dioph`, with the bounded universal quantifier of
+  [Davis, Putnam, and Robinson 1961][davis1961decision] eliminated by the
+  Chinese remainder theorem as in [Davis 1973][davis1973hilbert]
+  (`DescriptiveComplexity.forall_lt_dioph`).
 
 ## Worked examples
 

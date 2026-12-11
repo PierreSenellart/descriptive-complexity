@@ -8,6 +8,7 @@ module
 public import DescriptiveComplexity.Problems.CodeHalt.Defs
 public import DescriptiveComplexity.Problems.CodeHalt.Membership
 public import DescriptiveComplexity.Problems.CodeHalt.Hardness
+public import DescriptiveComplexity.Problems.CodeHalt.WellFormed
 
 /-!
 # CODEHALT: does the partial recursive code drawn in the instance halt?
@@ -41,6 +42,15 @@ it has all three halves:
 
 Together with the RE-hardness of `DescriptiveComplexity.FINSAT` the last two
 give `DescriptiveComplexity.finsat_not_computable`, Trakhtenbrot's theorem.
+`CODEHALT` promises nothing about the instance: a node may carry two marks or
+have two first children, and the question is whether *some* reading of the
+root halts. `DescriptiveComplexity.WFCODEHALT`
+(`DescriptiveComplexity.Problems.CodeHalt.WellFormed`) is the variant whose
+yes-instances are moreover well-formed trees with one root, a first-order
+condition. The hardness construction draws such trees, so the variant is
+RE-hard as well (`DescriptiveComplexity.wfCodehalt_RE_hard`), and it is the
+source to reduce from when a reduction reads the tree node by node, as the
+one to `DescriptiveComplexity.HILBERT10` does.
 -/
 
 @[expose] public section

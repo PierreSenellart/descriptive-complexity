@@ -123,6 +123,7 @@ public import DescriptiveComplexity.Problems.Machine.HaltFin
 public import DescriptiveComplexity.Problems.Machine.HaltMem
 public import DescriptiveComplexity.Problems.Machine.HaltHard
 public import DescriptiveComplexity.Problems.CodeHalt
+public import DescriptiveComplexity.Problems.Hilbert10
 public import DescriptiveComplexity.Problems.Even
 public import DescriptiveComplexity.Problems.Parity
 
@@ -175,7 +176,14 @@ the sequence of dominoes together with a matching between the two parses of
 the word it spells, and hardness is the computation-history dominoes from
 `HALT` (`DescriptiveComplexity.Problems.Pcp.Hardness`), whence the
 undecidability of Post's problem
-(`DescriptiveComplexity.pcp_not_computable`).
+(`DescriptiveComplexity.pcp_not_computable`). **Hilbert's tenth problem**
+(`DescriptiveComplexity.HILBERT10`, does a system of Diophantine equations
+have a solution in the natural numbers?) is **RE-complete**
+(`DescriptiveComplexity.hilbert10_RE_complete`) and hence undecidable
+(`DescriptiveComplexity.hilbert10_not_computable`): membership invents the
+values of a solution with the arithmetic that checks it, and for hardness
+the equations say, node by node, that a syntax tree draws a code halting on
+`0` (`DescriptiveComplexity.Problems.Hilbert10`).
 -/
 
 @[expose] public section

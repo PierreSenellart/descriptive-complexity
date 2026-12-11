@@ -15,6 +15,7 @@ public import DescriptiveComplexity.Computability.Catalog
 public import DescriptiveComplexity.Computability.CodeHalt
 public import DescriptiveComplexity.Computability.CodeHaltComplete
 public import DescriptiveComplexity.Computability.PcpComplete
+public import DescriptiveComplexity.Computability.Hilbert10Hard
 
 /-!
 # The bridge to Mathlib's computability layer
@@ -98,6 +99,14 @@ list of the symbols of its vocabulary.
    `DescriptiveComplexity.pcp_RE_complete`) and undecidable
    (`DescriptiveComplexity.halt_not_computable`,
    `DescriptiveComplexity.pcp_not_computable`).
+
+9. `DescriptiveComplexity.Computability.Hilbert10Hard` – **Hilbert's tenth
+   problem**. The well-formed variant of `CODEHALT` is RE-hard by the
+   construction of (7) (`DescriptiveComplexity.wfCodehalt_RE_hard`) and
+   reduces to the solvability of a system of Diophantine equations
+   (`DescriptiveComplexity.wfCodehalt_fo_reduction_hilbert10`), which is
+   therefore RE-complete (`DescriptiveComplexity.hilbert10_RE_complete`) and
+   undecidable (`DescriptiveComplexity.hilbert10_not_computable`).
 -/
 
 @[expose] public section

@@ -9,6 +9,7 @@ import DescriptiveComplexity.Syntax
 public import DescriptiveComplexity.Problems.CodeHalt.Cert
 import DescriptiveComplexity.RecursivelyEnumerable
 public import DescriptiveComplexity.Problems.FinSat
+public import DescriptiveComplexity.SecondOrderNewKernel
 import Mathlib.Tactic.FinCases
 import all DescriptiveComplexity.Problems.CodeHalt.Cert
 import all DescriptiveComplexity.SecondOrderNew
@@ -29,15 +30,15 @@ logic defining RE.
 * the six conditions of `DescriptiveComplexity.CodeHalt.CertOK` are the
   conjuncts of the first-order kernel.
 
-The deep conjunct is the justification of an evaluation fact
-(`DescriptiveComplexity.CodeHalt.evOkS`): eleven guarded quantifiers, which is
-why the variables are named by their distance from their binder, exactly as in
-`DescriptiveComplexity.Problems.Machine.HaltMem`.
+The kernel is written with the guarded quantifiers of
+`DescriptiveComplexity.SecondOrderNewKernel`. The deep conjunct is the
+justification of an evaluation fact (`DescriptiveComplexity.CodeHalt.evOkS`),
+under eleven of them.
 
 The corollary the file exists for is
 `DescriptiveComplexity.codehalt_le_finsat`, and with it
-`DescriptiveComplexity.finsat_not_computable`: Trakhtenbrot's theorem, now with
-nothing left to assume.
+`DescriptiveComplexity.finsat_not_computable`: Trakhtenbrot's theorem, with no
+hypothesis.
 -/
 
 @[expose] public section
@@ -51,6 +52,8 @@ open FirstOrder
 open Language Structure
 
 open Nat.Partrec.Code
+
+open NewKernel
 
 /-! ### The second-order block -/
 
@@ -85,14 +88,7 @@ def evBlock : SOBlock where
     | .ev => 3
 
 /-- The vocabulary the kernel is written in. -/
-abbrev certLang : Language := soLang (newLang Language.code) [evBlock]
-
-/-- A relation symbol of the instance, in the kernel's vocabulary. -/
-abbrev instSym {n : ℕ} (R : Language.code.Relations n) : certLang.Relations n :=
-  Sum.inl (Sum.inl R)
-
-/-- The symbol marking the original elements. -/
-abbrev oldSym : certLang.Relations 1 := Sum.inl (Sum.inr Language.oldSym)
+abbrev certLang : Language := kLang Language.code evBlock
 
 /-- The order symbol. -/
 abbrev leSym : certLang.Relations 2 := Sum.inr ⟨EvIx.le, rfl⟩
@@ -109,47 +105,9 @@ abbrev decSym : certLang.Relations 2 := Sum.inr ⟨EvIx.dec, rfl⟩
 /-- The evaluation symbol. -/
 abbrev evSym : certLang.Relations 3 := Sum.inr ⟨EvIx.ev, rfl⟩
 
-/-! ### The extended universe -/
-
 section Structures
 
 variable {A : Type} [Language.code.Structure A] {m : ℕ}
-
-/-- The vocabulary of the instance, read on the extended universe. -/
-noncomputable scoped instance extCode : Language.code.Structure (A ⊕ Fin m) :=
-  extBase Language.code A m
-
-/-- The structure the kernel is read in: the extended structure together with
-an assignment of the relation variables. -/
-@[instance_reducible]
-noncomputable def certStr (ρ : evBlock.Assignment (A ⊕ Fin m)) :
-    certLang.Structure (A ⊕ Fin m) :=
-  @sumStructure (newLang Language.code) evBlock.lang (A ⊕ Fin m)
-    (extStructure Language.code A m) (evBlock.structure ρ)
-
-private theorem relMap_inl {k : ℕ} (R : Language.code.Relations k) (y : Fin k → A) :
-    RelMap (L := Language.code) (M := A ⊕ Fin m) R (fun i => Sum.inl (y i)) ↔ RelMap R y := by
-  constructor
-  · rintro ⟨y', hy', h⟩
-    have hyy : y = y' := funext fun i => Sum.inl_injective (hy' i)
-    rw [hyy]
-    exact h
-  · exact fun h => ⟨y, fun _ => rfl, h⟩
-
-@[simp]
-theorem relMap_inl₁ (R : Language.code.Relations 1) (a : A) :
-    RelMap (L := Language.code) (M := A ⊕ Fin m) R ![Sum.inl a] ↔ RelMap R ![a] := by
-  have h : (![Sum.inl a] : Fin 1 → A ⊕ Fin m) = fun i => Sum.inl (![a] i) := by
-    funext i; fin_cases i; rfl
-  rw [h, relMap_inl]
-
-@[simp]
-theorem relMap_inl₂ (R : Language.code.Relations 2) (a b : A) :
-    RelMap (L := Language.code) (M := A ⊕ Fin m) R ![Sum.inl a, Sum.inl b] ↔
-      RelMap R ![a, b] := by
-  have h : (![Sum.inl a, Sum.inl b] : Fin 2 → A ⊕ Fin m) = fun i => Sum.inl (![a, b] i) := by
-    funext i; fin_cases i <;> rfl
-  rw [h, relMap_inl]
 
 /-! ### The certificate an assignment carries -/
 
@@ -189,20 +147,6 @@ variable {ρ : evBlock.Assignment (A ⊕ Fin m)} {γ : Type}
 
 /-! ### Atomic formulas -/
 
-/-- An atom of a unary relation of the instance. -/
-noncomputable def instF₁ (R : Language.code.Relations 1) (x : γ) : certLang.Formula γ :=
-  fo%[x] (instSym R)(x)
-
-/-- An atom of a binary relation of the instance. -/
-noncomputable def instF₂ (R : Language.code.Relations 2) (x y : γ) : certLang.Formula γ :=
-  fo%[x, y] (instSym R)(x, y)
-
-/-- `x` is an original element. -/
-noncomputable def oldF (x : γ) : certLang.Formula γ := fo%[x] oldSym(x)
-
-/-- Equality of two variables. -/
-noncomputable def eqF (x y : γ) : certLang.Formula γ := fo%[x, y] x ≐ y
-
 /-- The numeral `x` is at most the numeral `y`. -/
 noncomputable def leF (x y : γ) : certLang.Formula γ := fo%[x, y] leSym(x, y)
 
@@ -219,248 +163,81 @@ noncomputable def decF (n e : γ) : certLang.Formula γ := fo%[n, e] decSym(n, e
 noncomputable def evF (e x v : γ) : certLang.Formula γ := fo%[e, x, v] evSym(e, x, v)
 
 @[simp]
-theorem realize_instF₁ (R : Language.code.Relations 1) (x : γ) (v : γ → A ⊕ Fin m) :
-    @Formula.Realize certLang _ (certStr ρ) γ (instF₁ R x) v ↔
-      RelMap (L := Language.code) R ![v x] := by
-  let : certLang.Structure (A ⊕ Fin m) := certStr ρ
-  rw [instF₁, Formula.realize_rel₁]
-  exact Iff.rfl
-
-@[simp]
-theorem realize_instF₂ (R : Language.code.Relations 2) (x y : γ) (v : γ → A ⊕ Fin m) :
-    @Formula.Realize certLang _ (certStr ρ) γ (instF₂ R x y) v ↔
-      RelMap (L := Language.code) R ![v x, v y] := by
-  let : certLang.Structure (A ⊕ Fin m) := certStr ρ
-  rw [instF₂, Formula.realize_rel₂]
-  exact Iff.rfl
-
-@[simp]
-theorem realize_oldF (x : γ) (v : γ → A ⊕ Fin m) :
-    @Formula.Realize certLang _ (certStr ρ) γ (oldF x) v ↔ IsOld (v x) := by
-  let : certLang.Structure (A ⊕ Fin m) := certStr ρ
-  rw [oldF, Formula.realize_rel₁]
-  exact Iff.rfl
-
-@[simp]
-theorem realize_eqF (x y : γ) (v : γ → A ⊕ Fin m) :
-    @Formula.Realize certLang _ (certStr ρ) γ (eqF x y) v ↔ v x = v y := by
-  let : certLang.Structure (A ⊕ Fin m) := certStr ρ
-  rw [eqF, Formula.realize_equal]
-  exact Iff.rfl
-
-@[simp]
 theorem realize_leF (x y : γ) (v : γ → A ⊕ Fin m) :
-    @Formula.Realize certLang _ (certStr ρ) γ (leF x y) v ↔ ρ EvIx.le ![v x, v y] := by
-  let : certLang.Structure (A ⊕ Fin m) := certStr ρ
+    @Formula.Realize certLang _ (kStr ρ) γ (leF x y) v ↔ ρ EvIx.le ![v x, v y] := by
+  let : certLang.Structure (A ⊕ Fin m) := kStr ρ
   rw [leF, Formula.realize_rel₂]
   exact Iff.rfl
 
 @[simp]
 theorem realize_addF (x y z : γ) (v : γ → A ⊕ Fin m) :
-    @Formula.Realize certLang _ (certStr ρ) γ (addF x y z) v ↔
+    @Formula.Realize certLang _ (kStr ρ) γ (addF x y z) v ↔
       ρ EvIx.add ![v x, v y, v z] := by
-  let : certLang.Structure (A ⊕ Fin m) := certStr ρ
+  let : certLang.Structure (A ⊕ Fin m) := kStr ρ
   rw [addF, realize_rel₃]
   exact Iff.rfl
 
 @[simp]
 theorem realize_prF (a b p : γ) (v : γ → A ⊕ Fin m) :
-    @Formula.Realize certLang _ (certStr ρ) γ (prF a b p) v ↔
+    @Formula.Realize certLang _ (kStr ρ) γ (prF a b p) v ↔
       ρ EvIx.pr ![v a, v b, v p] := by
-  let : certLang.Structure (A ⊕ Fin m) := certStr ρ
+  let : certLang.Structure (A ⊕ Fin m) := kStr ρ
   rw [prF, realize_rel₃]
   exact Iff.rfl
 
 @[simp]
 theorem realize_decF (n e : γ) (v : γ → A ⊕ Fin m) :
-    @Formula.Realize certLang _ (certStr ρ) γ (decF n e) v ↔ ρ EvIx.dec ![v n, v e] := by
-  let : certLang.Structure (A ⊕ Fin m) := certStr ρ
+    @Formula.Realize certLang _ (kStr ρ) γ (decF n e) v ↔ ρ EvIx.dec ![v n, v e] := by
+  let : certLang.Structure (A ⊕ Fin m) := kStr ρ
   rw [decF, Formula.realize_rel₂]
   exact Iff.rfl
 
 @[simp]
 theorem realize_evF (e x v' : γ) (v : γ → A ⊕ Fin m) :
-    @Formula.Realize certLang _ (certStr ρ) γ (evF e x v') v ↔
+    @Formula.Realize certLang _ (kStr ρ) γ (evF e x v') v ↔
       ρ EvIx.ev ![v e, v x, v v'] := by
-  let : certLang.Structure (A ⊕ Fin m) := certStr ρ
+  let : certLang.Structure (A ⊕ Fin m) := kStr ρ
   rw [evF, realize_rel₃]
   exact Iff.rfl
 
 /-! ### Naming the symbols of the instance -/
 
 /-- Being the root. -/
-private noncomputable def crootF (x : γ) : certLang.Formula γ := instF₁ cRoot x
+private noncomputable def crootF (x : γ) : certLang.Formula γ := instF₁ evBlock cRoot x
 
 /-- Drawing the constructor `zero`. -/
-private noncomputable def czeroF (x : γ) : certLang.Formula γ := instF₁ cZero x
+private noncomputable def czeroF (x : γ) : certLang.Formula γ := instF₁ evBlock cZero x
 
 /-- Drawing the constructor `succ`. -/
-private noncomputable def csuccF (x : γ) : certLang.Formula γ := instF₁ cSucc x
+private noncomputable def csuccF (x : γ) : certLang.Formula γ := instF₁ evBlock cSucc x
 
 /-- Drawing the constructor `left`. -/
-private noncomputable def cleftF (x : γ) : certLang.Formula γ := instF₁ cLeft x
+private noncomputable def cleftF (x : γ) : certLang.Formula γ := instF₁ evBlock cLeft x
 
 /-- Drawing the constructor `right`. -/
-private noncomputable def crightF (x : γ) : certLang.Formula γ := instF₁ cRight x
+private noncomputable def crightF (x : γ) : certLang.Formula γ := instF₁ evBlock cRight x
 
 /-- Drawing the constructor `pair`. -/
-private noncomputable def cpairF (x : γ) : certLang.Formula γ := instF₁ cPair x
+private noncomputable def cpairF (x : γ) : certLang.Formula γ := instF₁ evBlock cPair x
 
 /-- Drawing the constructor `comp`. -/
-private noncomputable def ccompF (x : γ) : certLang.Formula γ := instF₁ cComp x
+private noncomputable def ccompF (x : γ) : certLang.Formula γ := instF₁ evBlock cComp x
 
 /-- Drawing the constructor `prec`. -/
-private noncomputable def cprecF (x : γ) : certLang.Formula γ := instF₁ cPrec x
+private noncomputable def cprecF (x : γ) : certLang.Formula γ := instF₁ evBlock cPrec x
 
 /-- Drawing the constructor `rfind'`. -/
-private noncomputable def crfindF (x : γ) : certLang.Formula γ := instF₁ cRfind x
+private noncomputable def crfindF (x : γ) : certLang.Formula γ := instF₁ evBlock cRfind x
 
 /-- Being the first child. -/
-private noncomputable def carg1F (x y : γ) : certLang.Formula γ := instF₂ cArg1 x y
+private noncomputable def carg1F (x y : γ) : certLang.Formula γ := instF₂ evBlock cArg1 x y
 
 /-- Being the second child. -/
-private noncomputable def carg2F (x y : γ) : certLang.Formula γ := instF₂ cArg2 x y
+private noncomputable def carg2F (x y : γ) : certLang.Formula γ := instF₂ evBlock cArg2 x y
 
-/-! ### Guarded quantifiers
-
-Every quantifier of the kernel ranges over one of the two sorts of the extended
-universe – the nodes of the instance, marked by `old`, and the numerals – and
-is guarded accordingly. A variable is named by its distance from its binder. -/
-
-/-- A variable of the enclosing scope, seen from inside one guarded
-quantifier. -/
-abbrev up {γ : Type} (x : γ) : γ ⊕ Unit := Sum.inl x
-
-/-- The variable bound by the innermost guarded quantifier. -/
-abbrev vr0 {γ : Type} : γ ⊕ Unit := Sum.inr ()
-
-/-- The variable bound one guarded quantifier further out. -/
-abbrev vr1 {γ : Type} : (γ ⊕ Unit) ⊕ Unit := up vr0
-
-/-- The variable bound two guarded quantifiers further out. -/
-abbrev vr2 {γ : Type} : ((γ ⊕ Unit) ⊕ Unit) ⊕ Unit := up vr1
-
-/-- The variable bound three guarded quantifiers further out. -/
-abbrev vr3 {γ : Type} : (((γ ⊕ Unit) ⊕ Unit) ⊕ Unit) ⊕ Unit := up vr2
-
-/-- The variable bound four guarded quantifiers further out. -/
-abbrev vr4 {γ : Type} : ((((γ ⊕ Unit) ⊕ Unit) ⊕ Unit) ⊕ Unit) ⊕ Unit := up vr3
-
-/-- The variable bound five guarded quantifiers further out. -/
-abbrev vr5 {γ : Type} : (((((γ ⊕ Unit) ⊕ Unit) ⊕ Unit) ⊕ Unit) ⊕ Unit) ⊕ Unit := up vr4
-
-/-- The variable bound six guarded quantifiers further out. -/
-abbrev vr6 {γ : Type} :
-    ((((((γ ⊕ Unit) ⊕ Unit) ⊕ Unit) ⊕ Unit) ⊕ Unit) ⊕ Unit) ⊕ Unit := up vr5
-
-/-- The variable bound seven guarded quantifiers further out. -/
-abbrev vr7 {γ : Type} :
-    (((((((γ ⊕ Unit) ⊕ Unit) ⊕ Unit) ⊕ Unit) ⊕ Unit) ⊕ Unit) ⊕ Unit) ⊕ Unit := up vr6
-
-/-- The variable bound eight guarded quantifiers further out. -/
-abbrev vr8 {γ : Type} :
-    ((((((((γ ⊕ Unit) ⊕ Unit) ⊕ Unit) ⊕ Unit) ⊕ Unit) ⊕ Unit) ⊕ Unit) ⊕ Unit) ⊕ Unit := up vr7
-
-/-- The variable bound nine guarded quantifiers further out. -/
-abbrev vr9 {γ : Type} :
-    (((((((((γ ⊕ Unit) ⊕ Unit) ⊕ Unit) ⊕ Unit) ⊕ Unit) ⊕ Unit) ⊕ Unit) ⊕ Unit) ⊕ Unit) ⊕ Unit :=
-  up vr8
-
-/-- The variable bound ten guarded quantifiers further out. -/
-abbrev vr10 {γ : Type} :
-    ((((((((((γ ⊕ Unit) ⊕ Unit) ⊕ Unit) ⊕ Unit) ⊕ Unit) ⊕ Unit) ⊕ Unit) ⊕ Unit) ⊕ Unit) ⊕
-      Unit) ⊕ Unit := up vr9
-
-/-- The variable bound eleven guarded quantifiers further out. -/
-abbrev vr11 {γ : Type} :
-    (((((((((((γ ⊕ Unit) ⊕ Unit) ⊕ Unit) ⊕ Unit) ⊕ Unit) ⊕ Unit) ⊕ Unit) ⊕ Unit) ⊕ Unit) ⊕
-      Unit) ⊕ Unit) ⊕ Unit := up vr10
-
-/-- `∃ x, old x ∧ φ`: a quantifier over the nodes of the instance. -/
-noncomputable def exOldF (φ : certLang.Formula (γ ⊕ Unit)) : certLang.Formula γ :=
-  Formula.iExs Unit (oldF vr0 ⊓ φ)
-
-/-- `∀ x, old x → φ`: a quantifier over the nodes of the instance. -/
-noncomputable def allOldF (φ : certLang.Formula (γ ⊕ Unit)) : certLang.Formula γ :=
-  Formula.iAlls Unit (oldF vr0 ⟹ φ)
-
-/-- `∃ d, ¬old d ∧ φ`: a quantifier over the numerals. -/
-noncomputable def exNewF (φ : certLang.Formula (γ ⊕ Unit)) : certLang.Formula γ :=
-  Formula.iExs Unit (∼(oldF vr0) ⊓ φ)
-
-/-- `∀ d, ¬old d → φ`: a quantifier over the numerals. -/
-noncomputable def allNewF (φ : certLang.Formula (γ ⊕ Unit)) : certLang.Formula γ :=
-  Formula.iAlls Unit (∼(oldF vr0) ⟹ φ)
-
-omit [Language.code.Structure A] in
-theorem exists_inr_of_not_isOld {x : A ⊕ Fin m} (h : ¬IsOld x) : ∃ j : Fin m, x = Sum.inr j := by
-  cases x with
-  | inl a => exact absurd (isOld_inl a) h
-  | inr j => exact ⟨j, rfl⟩
-
-@[simp]
-theorem realize_exOldF (φ : certLang.Formula (γ ⊕ Unit)) (v : γ → A ⊕ Fin m) :
-    @Formula.Realize certLang _ (certStr ρ) γ (exOldF φ) v ↔
-      ∃ a : A, @Formula.Realize certLang _ (certStr ρ) (γ ⊕ Unit) φ
-        (Sum.elim v fun _ => Sum.inl a) := by
-  let : certLang.Structure (A ⊕ Fin m) := certStr ρ
-  simp only [exOldF, Formula.realize_iExs, Formula.realize_inf, realize_oldF, Sum.elim_inr]
-  constructor
-  · rintro ⟨i, hi, hφ⟩
-    obtain ⟨a, ha⟩ := isOld_iff.mp hi
-    have hie : i = fun _ => Sum.inl a := funext fun u => by cases u; exact ha
-    subst hie
-    exact ⟨a, hφ⟩
-  · rintro ⟨a, hφ⟩
-    exact ⟨fun _ => Sum.inl a, isOld_inl a, hφ⟩
-
-@[simp]
-theorem realize_allOldF (φ : certLang.Formula (γ ⊕ Unit)) (v : γ → A ⊕ Fin m) :
-    @Formula.Realize certLang _ (certStr ρ) γ (allOldF φ) v ↔
-      ∀ a : A, @Formula.Realize certLang _ (certStr ρ) (γ ⊕ Unit) φ
-        (Sum.elim v fun _ => Sum.inl a) := by
-  let : certLang.Structure (A ⊕ Fin m) := certStr ρ
-  simp only [allOldF, Formula.realize_iAlls, Formula.realize_imp, realize_oldF, Sum.elim_inr]
-  constructor
-  · exact fun h a => h (fun _ => Sum.inl a) (isOld_inl a)
-  · intro h i hi
-    obtain ⟨a, ha⟩ := isOld_iff.mp hi
-    have hie : i = fun _ => Sum.inl a := funext fun u => by cases u; exact ha
-    rw [hie]
-    exact h a
-
-@[simp]
-theorem realize_exNewF (φ : certLang.Formula (γ ⊕ Unit)) (v : γ → A ⊕ Fin m) :
-    @Formula.Realize certLang _ (certStr ρ) γ (exNewF φ) v ↔
-      ∃ j : Fin m, @Formula.Realize certLang _ (certStr ρ) (γ ⊕ Unit) φ
-        (Sum.elim v fun _ => Sum.inr j) := by
-  let : certLang.Structure (A ⊕ Fin m) := certStr ρ
-  simp only [exNewF, Formula.realize_iExs, Formula.realize_inf, Formula.realize_not,
-    realize_oldF, Sum.elim_inr]
-  constructor
-  · rintro ⟨i, hi, hφ⟩
-    obtain ⟨j, hj⟩ := exists_inr_of_not_isOld hi
-    have hie : i = fun _ => Sum.inr j := funext fun u => by cases u; exact hj
-    subst hie
-    exact ⟨j, hφ⟩
-  · rintro ⟨j, hφ⟩
-    exact ⟨fun _ => Sum.inr j, not_isOld_inr j, hφ⟩
-
-@[simp]
-theorem realize_allNewF (φ : certLang.Formula (γ ⊕ Unit)) (v : γ → A ⊕ Fin m) :
-    @Formula.Realize certLang _ (certStr ρ) γ (allNewF φ) v ↔
-      ∀ j : Fin m, @Formula.Realize certLang _ (certStr ρ) (γ ⊕ Unit) φ
-        (Sum.elim v fun _ => Sum.inr j) := by
-  let : certLang.Structure (A ⊕ Fin m) := certStr ρ
-  simp only [allNewF, Formula.realize_iAlls, Formula.realize_imp, Formula.realize_not,
-    realize_oldF, Sum.elim_inr]
-  constructor
-  · exact fun h j => h (fun _ => Sum.inr j) (not_isOld_inr j)
-  · intro h i hi
-    obtain ⟨j, hj⟩ := exists_inr_of_not_isOld hi
-    have hie : i = fun _ => Sum.inr j := funext fun u => by cases u; exact hj
-    rw [hie]
-    exact h j
+/-- Equality of two variables, in the kernel's vocabulary. -/
+private noncomputable abbrev eqC (x y : γ) : certLang.Formula γ :=
+  eqF Language.code evBlock x y
 
 /-! ### The shapes that repeat
 
@@ -468,15 +245,15 @@ The order-theoretic shapes (`IsZ`, `IsS`, strictly below) and the arithmetic
 of a code's number, each a builder used many times below. -/
 
 /-- The numeral `x` is strictly below `y`. -/
-private noncomputable def ltF (x y : γ) : certLang.Formula γ := fo%[x, y] leF⟨x, y⟩ ∧ ¬ eqF⟨x, y⟩
+private noncomputable def ltF (x y : γ) : certLang.Formula γ := fo%[x, y] leF⟨x, y⟩ ∧ ¬ eqC⟨x, y⟩
 
 /-- `x` is the least numeral. -/
 private noncomputable def isZF (x : γ) : certLang.Formula γ := allNewF (leF (up x) vr0)
 
 /-- `y` is the numeral just above `x`. -/
 private noncomputable def isSF (x y : γ) : certLang.Formula γ :=
-  leF x y ⊓ ∼(eqF x y) ⊓
-    allNewF (leF (up x) vr0 ⟹ leF vr0 (up y) ⟹ (eqF vr0 (up x) ⊔ eqF vr0 (up y)))
+  leF x y ⊓ ∼(eqC x y) ⊓
+    allNewF (leF (up x) vr0 ⟹ leF vr0 (up y) ⟹ (eqC vr0 (up x) ⊔ eqC vr0 (up y)))
 
 /-- `q` is four times `p`. -/
 private noncomputable def quadF (p q : γ) : certLang.Formula γ :=
@@ -529,10 +306,10 @@ private noncomputable def isRfindEF (e e₁ : γ) : certLang.Formula γ :=
 /-- `(a, b)` is the pair enumerated just after `(a', b')`. -/
 private noncomputable def nextPRF (a' b' a b : γ) : certLang.Formula γ :=
   fo%[a', b', a, b]
-    (((ltF⟨a', b'⟩ ∧ isSF⟨a', a⟩) ∧ ltF⟨a, b'⟩) ∧ eqF⟨b, b'⟩) ∨
-      ((isSF⟨a', b'⟩ ∧ eqF⟨a, b'⟩) ∧ isZF⟨b⟩) ∨
-        (((leF⟨b', a'⟩ ∧ isSF⟨b', b⟩) ∧ leF⟨b, a'⟩) ∧ eqF⟨a, a'⟩) ∨
-          ((eqF⟨a', b'⟩ ∧ isZF⟨a⟩) ∧ isSF⟨b', b⟩)
+    (((ltF⟨a', b'⟩ ∧ isSF⟨a', a⟩) ∧ ltF⟨a, b'⟩) ∧ eqC⟨b, b'⟩) ∨
+      ((isSF⟨a', b'⟩ ∧ eqC⟨a, b'⟩) ∧ isZF⟨b⟩) ∨
+        (((leF⟨b', a'⟩ ∧ isSF⟨b', b⟩) ∧ leF⟨b, a'⟩) ∧ eqC⟨a, a'⟩) ∨
+          ((eqC⟨a', b'⟩ ∧ isZF⟨a⟩) ∧ isSF⟨b', b⟩)
 
 /-! ### The order of the numeral segment -/
 
@@ -545,7 +322,7 @@ private noncomputable def leTransS : certLang.Sentence :=
 
 /-- The order is antisymmetric. -/
 private noncomputable def leAntisymmS : certLang.Sentence :=
-  allNewF (allNewF (leF vr1 vr0 ⟹ leF vr0 vr1 ⟹ eqF vr1 vr0))
+  allNewF (allNewF (leF vr1 vr0 ⟹ leF vr0 vr1 ⟹ eqC vr1 vr0))
 
 /-- The order is total. -/
 private noncomputable def leTotalS : certLang.Sentence :=
@@ -560,7 +337,7 @@ private noncomputable def linS : certLang.Sentence :=
 /-- Every addition fact is justified by the recurrence. -/
 private noncomputable def addOkS : certLang.Sentence :=
   allNewF (allNewF (allNewF (addF vr2 vr1 vr0 ⟹
-    (isZF vr1 ⊓ eqF vr0 vr2) ⊔
+    (isZF vr1 ⊓ eqC vr0 vr2) ⊔
       exNewF (exNewF (isSF vr1 vr3 ⊓ isSF vr0 vr2 ⊓ addF vr4 vr1 vr0)))))
 
 /-- Every pairing fact is justified by the successor rule. -/
@@ -624,13 +401,13 @@ section CertRealize
 variable (ρ)
 
 private theorem realize_linS :
-    @Sentence.Realize certLang (A ⊕ Fin m) (certStr ρ) linS ↔ IsLinOrd (certOf ρ).Le := by
+    @Sentence.Realize certLang (A ⊕ Fin m) (kStr ρ) linS ↔ IsLinOrd (certOf ρ).Le := by
   simp only [linS, leReflS, leTransS, leAntisymmS, leTotalS, IsLinOrd, Sentence.Realize,
     Formula.realize_inf, Formula.realize_imp, Formula.realize_sup, realize_allNewF, realize_leF,
     realize_eqF, Sum.elim_inl, Sum.elim_inr, certOf_le, Sum.inr.injEq]
 
 private theorem realize_addOkS :
-    @Sentence.Realize certLang (A ⊕ Fin m) (certStr ρ) addOkS ↔
+    @Sentence.Realize certLang (A ⊕ Fin m) (kStr ρ) addOkS ↔
       ∀ x y z, (certOf ρ).Add x y z →
         (IsZ (certOf ρ).Le y ∧ z = x) ∨
           ∃ y' z', IsS (certOf ρ).Le y' y ∧ IsS (certOf ρ).Le z' z ∧ (certOf ρ).Add x y' z' := by
@@ -640,7 +417,7 @@ private theorem realize_addOkS :
     certOf_add, certOf_le, Sum.inr.injEq, ne_eq, and_assoc]
 
 private theorem realize_prOkS :
-    @Sentence.Realize certLang (A ⊕ Fin m) (certStr ρ) prOkS ↔
+    @Sentence.Realize certLang (A ⊕ Fin m) (kStr ρ) prOkS ↔
       ∀ a b p, (certOf ρ).Pr a b p →
         (IsZ (certOf ρ).Le p ∧ IsZ (certOf ρ).Le a ∧ IsZ (certOf ρ).Le b) ∨
           ∃ p' a' b', IsS (certOf ρ).Le p' p ∧ (certOf ρ).Pr a' b' p' ∧
@@ -651,7 +428,7 @@ private theorem realize_prOkS :
     Sum.elim_inr, certOf_pr, certOf_le, Sum.inr.injEq, ne_eq, and_assoc]
 
 private theorem realize_decOkS :
-    @Sentence.Realize certLang (A ⊕ Fin m) (certStr ρ) decOkS ↔
+    @Sentence.Realize certLang (A ⊕ Fin m) (kStr ρ) decOkS ↔
       ∀ (n : A) (e : Fin m), (certOf ρ).Dec n e → (certOf ρ).DecStep n e := by
   simp only [decOkS, Cert.DecStep, Cert.IsPairE, Cert.IsCompE, Cert.IsPrecE, Cert.IsRfindE,
     Cert.Quad, Cert.Plus4, Cert.Plus5, Cert.Plus6, Cert.Plus7, Cert.IsOne, Cert.IsTwo,
@@ -665,7 +442,7 @@ private theorem realize_decOkS :
     certOf_le, relMap_inl₁, relMap_inl₂, Sum.inr.injEq, ne_eq, and_assoc]
 
 private theorem realize_evOkS :
-    @Sentence.Realize certLang (A ⊕ Fin m) (certStr ρ) evOkS ↔
+    @Sentence.Realize certLang (A ⊕ Fin m) (kStr ρ) evOkS ↔
       ∀ e x v, (certOf ρ).Ev e x v → (certOf ρ).EvStep e x v := by
   simp only [evOkS, Cert.EvStep, Cert.IsPairE, Cert.IsCompE, Cert.IsPrecE, Cert.IsRfindE,
     Cert.Quad, Cert.Plus4, Cert.Plus5, Cert.Plus6, Cert.Plus7, Cert.IsOne, Cert.IsTwo,
@@ -677,7 +454,7 @@ private theorem realize_evOkS :
     Sum.inr.injEq, ne_eq, and_assoc]
 
 private theorem realize_rootS :
-    @Sentence.Realize certLang (A ⊕ Fin m) (certStr ρ) rootS ↔
+    @Sentence.Realize certLang (A ⊕ Fin m) (kStr ρ) rootS ↔
       ∃ (n : A) (e z v : Fin m), CRoot n ∧ (certOf ρ).Dec n e ∧ IsZ (certOf ρ).Le z ∧
         (certOf ρ).Ev e z v := by
   simp only [rootS, crootF, isZF, IsZ, CRoot, Sentence.Realize, Formula.realize_inf,
@@ -688,7 +465,7 @@ private theorem realize_rootS :
 end CertRealize
 
 private theorem realize_kernelS :
-    @Sentence.Realize certLang (A ⊕ Fin m) (certStr ρ) kernelS ↔ CertOK (certOf ρ) := by
+    @Sentence.Realize certLang (A ⊕ Fin m) (kStr ρ) kernelS ↔ CertOK (certOf ρ) := by
   simp only [kernelS, Sentence.Realize, Formula.realize_inf]
   constructor
   · rintro ⟨h1, h2, h3, h4, h5, h6⟩
