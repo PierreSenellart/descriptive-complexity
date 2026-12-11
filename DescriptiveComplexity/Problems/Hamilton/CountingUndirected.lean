@@ -25,7 +25,7 @@ The certificate is still a linear order, and a circuit has `2n` of them: `n`
 places to cut it and two directions to read it. The counting kernel
 (`DescriptiveComplexity.sharpHamKernel`) fixes both: the order starts at the least
 element of the instance, as for the directed problem, and of the two
-neighbours of that element on the circuit it goes first to the smaller one
+neighbors of that element on the circuit it goes first to the smaller one
 (`DescriptiveComplexity.Oriented`). Every circuit has exactly one such order: one
 exists because reversing an order reverses its cyclic successor
 (`DescriptiveComplexity.cycSucc_reverse`), and two of them with the same edges agree
@@ -89,7 +89,7 @@ def ucircuitEquiv (u : A ≃ B) {RA : A → A → Prop} {RB : B → B → Prop}
 /-! ### One order per undirected circuit -/
 
 /-- The orientation rule: from the least element, the circuit goes first to the
-smaller of its two neighbours. -/
+smaller of its two neighbors. -/
 def Oriented [LE A] (C : A → A → Prop) : Prop :=
   ∀ x y z, IsBot x → C x y → C z x → y ≤ z
 

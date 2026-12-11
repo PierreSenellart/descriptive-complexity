@@ -101,7 +101,7 @@ private theorem wideCorridor_iff_expansion (A : Type) [Language.wtile.Structure 
 
 /-- **The wide corridor is in EXPSPACE**, which is `PSPACE.exp`: the expansion
 turns it into `DescriptiveComplexity.CORRIDOR`, and that problem is in PSPACE.
-This is the second natural member the class has, beside the wide machine. -/
+This is a natural member of the class, beside the wide machine. -/
 theorem wideCorridor_mem_EXPSPACE : WideCorridor ∈ EXPSPACE := by
   let hinst : ∀ (A : Type) [Language.wtile.Structure A] [LinearOrder A],
       Language.tiling.Structure (wtileExp.Map A) := fun A => wtileStructure A

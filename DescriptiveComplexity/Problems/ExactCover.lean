@@ -72,7 +72,7 @@ instance : Nonempty ECTag := ⟨ECTag.velt⟩
 
 /-! ### The interpretation -/
 
-/-- `x` is a variable of the formula – it occurs in some clause –, as a
+/-- `x` is a variable of the formula, i.e., it occurs in some clause, as a
 formula. Without this guard an element in no clause would be a ground element
 with two singleton sets to choose from: harmless for the existence of an exact
 cover, and a factor two in their number. -/

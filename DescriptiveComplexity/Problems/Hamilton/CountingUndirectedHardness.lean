@@ -27,7 +27,7 @@ orientations. The classical reduction in this direction is. Each vertex `x`
 is split into a path `(i, x) – (m, x) – (o, x)`, and an arc `x → y` becomes
 the edge `(o, x) – (i, y)` (`DescriptiveComplexity.Split.SArc`).
 
-The middle vertex has its two path neighbours and nothing else, so a circuit
+The middle vertex has its two path neighbors and nothing else, so a circuit
 passes through it, in one direction or the other. Entering a vertex by `i`
 and leaving it by `o` forces the same at the next vertex – were it entered by
 `o`, its `i` would be reached twice – and so, by induction along the circuit

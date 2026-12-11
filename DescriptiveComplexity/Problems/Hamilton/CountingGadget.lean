@@ -40,7 +40,7 @@ negative occurrence is the mirror image. A clause vertex is therefore visited
 once per true literal, and a Hamilton circuit visits it once: exactly one
 literal of each clause is true.
 
-The `pad` vertices have their two row neighbours and nothing else, which is
+The `pad` vertices have their two row neighbors and nothing else, which is
 what forces a row to be traversed in one sweep: a circuit cannot enter a
 clause vertex from one row and leave into another without stranding a `pad`.
 

@@ -390,7 +390,7 @@ EVEN separates the two – addition reads the parity of the top rank, and no
 sentence over the order alone defines it, however it uses the order. No
 complexity-theoretic assumption enters either half.
 
-This is the second unconditional separation of the library, beside
+This is an unconditional separation, as is
 `DescriptiveComplexity.exists_tcDefinable_not_foDefinable`, and it is the one
 that says the arithmetic is not decoration.
 Registered in the Lax archive as
@@ -457,8 +457,8 @@ vocabulary: parity escapes FO(≤) even with an order
 backward along ordered reductions
 (`DescriptiveComplexity.FODefinable.of_orderedReduction`).
 
-This is the library's first statement that a reduction *does not exist*;
-everything else it proves about the reduction order exhibits one. -/
+This states that a reduction *does not exist*, where the other results on the
+reduction order exhibit one. -/
 theorem even_not_le_of_foDefinable {L : Language.{0, 0}} [L.IsRelational]
     {Q : DecisionProblem L} (hQ : FODefinable Q) : IsEmpty (EVEN ≤ᶠᵒ[≤] Q) :=
   not_le_of_not_foDefinable even_not_foDefinable hQ

@@ -22,7 +22,7 @@ parsimonious as it stands
 (`DescriptiveComplexity.sharpVertexCover_ordered_parsimonious_sharpSteinerTree`).
 
 In the incidence structure of a graph the terminals are the edges and the
-root, and the only other points with a neighbour are the vertices
+root, and the only other points with a neighbor are the vertices
 (`DescriptiveComplexity.steiner_nonterminal_shape`). So a connected set containing the
 terminals is the terminals together with a set of vertices, which covers every
 edge, and any cover will do: the Steiner sets using a given number of
@@ -43,7 +43,7 @@ section Shape
 
 variable {A : Type} [Language.markedGraph.Structure A] [LinearOrder A]
 
-/-- A point of the incidence structure with a neighbour is a terminal or a
+/-- A point of the incidence structure with a neighbor is a terminal or a
 vertex. -/
 theorem steiner_nonterminal_shape {p q : steinerInterp.Map A}
     (h : STAdj p q ∨ STAdj q p) (hp : ¬STTerminal p) : ∃ v, p = vPt v := by

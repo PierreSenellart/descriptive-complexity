@@ -23,7 +23,7 @@ into a circuit problem.
   left once and reached once, along the relation, and two vertices that follow
   each other both ways are the whole universe. That is all a gadget argument
   uses: which arc leaves a vertex is settled by which arcs can still reach its
-  neighbours.
+  neighbors.
 * **What makes a circuit** (`DescriptiveComplexity.isCircuit_of_potential`): a
   relation along which every vertex is left once and reached once is a circuit
   as soon as some *potential* strictly increases along it at every vertex but

@@ -17,7 +17,7 @@ applications of `Sum.inl`. Writing a clause by hand therefore means counting
 blocks, and reading one means counting them back.
 
 `fo%` removes the counting. It is a *macro*: it elaborates to exactly the
-`DescriptiveComplexity.Formula.iAlls` / `Term.var (Sum.inr _)` term one would
+`Formula.iAlls` / `Term.var (Sum.inr _)` term one would
 have written, so a definition converted to it is unchanged, its equation lemma
 is unchanged, and every proof about it – `simp only [myClause,
 Formula.realize_iAlls, …]` – keeps working verbatim.

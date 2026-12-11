@@ -375,9 +375,8 @@ end Pcp
 
 open Pcp in
 /-- **PCP**: Post's correspondence problem – has this list of domino pairs a
-match? ([Post 1946][post1946variant]) The second problem of the catalog whose
-certificate is unbounded in the instance, and the first whose certificate is a
-*sequence* rather than a structure. -/
+match? ([Post 1946][post1946variant]) Its certificate is
+unbounded in the instance, and is a *sequence* rather than a structure. -/
 def PCP : DecisionProblem Language.pcp where
   Holds A _ := PcpOn A
   iso_invariant e := ⟨pcpOn_map e, pcpOn_map e.symm⟩

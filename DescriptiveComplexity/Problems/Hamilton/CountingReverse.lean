@@ -24,7 +24,7 @@ Only the local reading of a circuit is used (`DescriptiveComplexity.HamGadget.Ci
 from `DescriptiveComplexity.IsCircuit.local`): every vertex is left once and reached
 once, along an arc, and no two vertices follow each other both ways.
 
-* A padding vertex has two neighbours, so the circuit passes *through* it
+* A padding vertex has two neighbors, so the circuit passes *through* it
   (`DescriptiveComplexity.HamGadget.Circ.through`).
 * Hence an occurrence entered from the left is left to the right, visiting its
   clause vertex on the way iff it is positive
@@ -77,7 +77,7 @@ the right end. -/
 private def IsNext (nv : Vtx A) (s : Bool) (x c : A) : Prop :=
   (VarMax x c s ∧ nv = .rgt x) ∨ ∃ c' s', VarStep x c s c' s' ∧ nv = .ain s' x c'
 
-/-! ### The neighbours of a vertex -/
+/-! ### The neighbors of a vertex -/
 
 private theorem step_pad0_out {x c : A} {s : Bool} (hm : VarMin x c s) {v : Vtx A}
     (h : Step (.pad0 x) v) : v = .lft x ∨ v = .ain s x c := by
@@ -246,7 +246,7 @@ private theorem no2 (hC : Circ N) {x : A} (hx : SatOccurs A x) {u v : Vtx A} (h 
       | exact absurd (h₂.trans h₃.symm) (by simp)
 
 omit [Finite A] in
-/-- **The circuit passes through a vertex with two neighbours.** -/
+/-- **The circuit passes through a vertex with two neighbors.** -/
 theorem through (hC : Circ N) (hno2 : ∀ a b, N a b → N b a → False) {p u w : Vtx A}
     (hp : Valid p) (hout : ∀ v, Step p v → v = u ∨ v = w)
     (hin : ∀ v, Step v p → v = u ∨ v = w) : (N u p ∧ N p w) ∨ (N w p ∧ N p u) := by

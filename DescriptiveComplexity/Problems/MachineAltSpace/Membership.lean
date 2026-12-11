@@ -14,8 +14,8 @@ import all DescriptiveComplexity.Problems.MachineAltSpace.Spec
 
 The third layer, and the theorem: `DescriptiveComplexity.ATMAcceptSpace` is a
 `DescriptiveComplexity.SOGameSpec`, so it is in EXPTIME
-(`DescriptiveComplexity.atmAcceptSpace_mem_EXPTIME`) – EXPTIME's first natural
-problem, and one that needs no succinctness argument.
+(`DescriptiveComplexity.atmAcceptSpace_mem_EXPTIME`) – a natural
+problem of EXPTIME, and one that needs no succinctness argument.
 
 The correspondence is a **bisimulation between two inductive predicates of the
 same shape**: `DescriptiveComplexity.SOGameSpec.Wins` on assignments of the
@@ -165,7 +165,7 @@ theorem atmAcceptSpace_soGameDefinable : SOGameDefinable ATMAcceptSpace :=
 `DescriptiveComplexity.GAME` read over the expansion whose points are the
 configurations, and GAME is in `DescriptiveComplexity.PTIME`.
 
-This is EXPTIME's first natural problem, and it needs no succinctness argument:
+This is a natural problem of EXPTIME, and it needs no succinctness argument:
 the expansion is applied *after* the problem, which is the composition that
 exists. The other half – the Chandra–Kozen–Stockmeyer simulation – is
 `DescriptiveComplexity.atmAcceptSpace_EXPTIME_hard`, whence

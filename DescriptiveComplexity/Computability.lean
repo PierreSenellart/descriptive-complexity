@@ -30,8 +30,8 @@ list of the symbols of its vocabulary.
 
 1. `DescriptiveComplexity.Computability.Realize` – satisfaction of a
    first-order formula is *decidable* on a finite structure with decidable
-   relations. Small, self-contained, and the first formal justification of the
-   claim, elsewhere by inspection, that first-order interpretations are
+   relations. Small, self-contained, and a formal justification of the
+   claim, usually made by inspection, that first-order interpretations are
    effective.
 2. `DescriptiveComplexity.Computability.FinStruct` – a finite structure over a
    finitely presented relational vocabulary, as data: a universe `Fin (n + 1)`
@@ -68,8 +68,8 @@ list of the symbols of its vocabulary.
    (`DescriptiveComplexity.codeStruct`), which is a plain tree flattening and
    so primitive recursive, and the problem
    `DescriptiveComplexity.CODEHALT` asks whether the drawn code halts on `0`.
-   Whence `DescriptiveComplexity.not_computablePred_codehalt`: the library's
-   first problem proved **undecidable outright**. With
+   Whence `DescriptiveComplexity.not_computablePred_codehalt`: a problem
+   proved **undecidable outright**. With
    `DescriptiveComplexity.codehalt_mem_RE` it gives
    `DescriptiveComplexity.not_computablePred_of_RE_hard` – *every* RE-hard
    problem is undecidable, since hardness here is cofinal and reductions are

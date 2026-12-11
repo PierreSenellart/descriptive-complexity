@@ -38,7 +38,7 @@ reads the symbols of `Language.twoGraphs` out of the environment, and declares
 `sgPatVSym`, `sgHostVSym`, `sgPatESym`, `sgHostESym` on the left and `sgMapSym`
 on the right. The base vocabulary is named with the prefix its symbols carry,
 so that the command can find `tgPatV` from the constructor `patV`; it must
-therefore have been declared by `DescriptiveComplexity.fo_language`, or by hand
+therefore have been declared by `fo_language`, or by hand
 following the same convention.
 
 The generated declarations are the hand-written ones. The index type is a named

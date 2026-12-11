@@ -18,7 +18,7 @@ cell**: a loop over the tuples the control enumerates in its loop-variable
 slots, each round a read trip at the source cell, a write trip at the
 destination cell, and an advance-or-exit dispatch.
 
-This is the first client of the chain combinator
+This is a client of the chain combinator
 (`DescriptiveComplexity.Problems.Wide.DrawChain`): three checkpoints around
 two stages – a `DescriptiveComplexity.Draw.ReadKit` whose verdict exits store
 the bit into the control, and a `DescriptiveComplexity.Draw.WriteKit` whose

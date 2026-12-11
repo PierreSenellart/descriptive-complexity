@@ -355,8 +355,8 @@ end WideTile
 /-! ### The membership -/
 
 /-- **The wide tiling is in NEXPTIME**, which is `NP.exp`: the expansion turns it
-into `DescriptiveComplexity.TILING`, and that problem is in NP. This is the
-second natural member the class has, beside the wide machine. -/
+into `DescriptiveComplexity.TILING`, and that problem is in NP. This is a
+natural member of the class, beside the wide machine. -/
 theorem wideTiling_mem_NEXPTIME : WideTiling ∈ NEXPTIME := by
   let hinst : ∀ (A : Type) [Language.wtile.Structure A] [LinearOrder A],
       Language.tiling.Structure (WideTile.wtileExp.Map A) := fun A => WideTile.wtileStructure A

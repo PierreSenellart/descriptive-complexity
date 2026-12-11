@@ -36,7 +36,7 @@ import all DescriptiveComplexity.Problems.Steiner.Defs
 /-!
 # Worked example: web crawling – data acquisition as graph crawling
 
-This file is the library's second *tutorial*, a companion to
+This file is a *tutorial*, a companion to
 `DescriptiveComplexity.Examples.ConjunctiveQueries`: it walks, step by step,
 through the addition of a new problem domain, ending in an NP-completeness
 theorem and a machine-checked concrete encoding. The domain is Web data

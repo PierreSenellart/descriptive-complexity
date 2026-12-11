@@ -23,7 +23,7 @@ The two halves of the membership are the two halves of the classical argument:
 a satisfiable `∃*∀*` sentence has a model on the instance itself, and checking
 such a model is one `Σ₁` sentence read over an expansion whose points are the
 *relations* on the instance – an assignment of the universal variables being one
-of them. Hardness is not formalized yet.
+of them. Hardness is not formalized.
 -/
 
 @[expose] public section

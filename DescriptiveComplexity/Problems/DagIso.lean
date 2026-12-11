@@ -14,8 +14,7 @@ import all DescriptiveComplexity.Problems.DagIso.ToDigraphIso
 
 Putting the two halves together: DAG ISOMORPHISM
 (`DescriptiveComplexity.DagIso`) is complete for the degree of Graph
-Isomorphism (`DescriptiveComplexity.GI`), the first entry of that degree
-besides Digraph Isomorphism itself.
+Isomorphism (`DescriptiveComplexity.GI`), as Digraph Isomorphism is.
 
 * **Membership** (`DescriptiveComplexity.dagIso_mem_GI`,
   `DescriptiveComplexity.Problems.DagIso.ToDigraphIso`): forget the topological

@@ -43,7 +43,7 @@ membership proof of the catalog
 
 Whence the two results the layer exists for:
 `DescriptiveComplexity.not_computablePred_of_RE_hard`, every RE-hard problem is
-undecidable, and its first instance
+undecidable, and an instance of it,
 `DescriptiveComplexity.finsat_not_computable`, Trakhtenbrot's theorem.
 -/
 
@@ -524,7 +524,7 @@ the induced sets
 (`DescriptiveComplexity.not_computablePred_of_relOrderedReduction`).
 
 This is the leverage the whole `DescriptiveComplexity.Computability` layer
-exists for: every completeness theorem for RE now yields undecidability with no
+exists for: every completeness theorem for RE yields undecidability with no
 computability work of its own.
 Registered in the Lax archive as
 [`Lax624099.REHardUndecidable.not_computablePred_of_RE_hard`](https://laxarchive.org/lax-624099/Lax624099.REHardUndecidable.html#s-Lax624099.REHardUndecidable.not_computablePred_of_RE_hard). -/

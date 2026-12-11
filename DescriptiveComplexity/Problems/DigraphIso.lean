@@ -30,11 +30,11 @@ still anchored on this problem for.
 
 Two things make this problem worth its own file.
 
-**It is the library's first problem conjecturally neither in P nor
-NP-complete.** Membership is a textbook `Σ₁` – guess a binary relation, check
-first-order that it is a bijection of the pattern vertices onto the host
-vertices preserving adjacency in both directions – with no order, no counting
-and no threshold, so `DescriptiveComplexity.digraphIso_mem_NP` is cheap. No
+**It is conjecturally neither in P nor NP-complete.** Membership is a textbook
+`Σ₁` – guess a binary relation, check first-order that it is a bijection of the
+pattern vertices onto the host vertices preserving adjacency in both
+directions – with no order, no counting and no threshold, so
+`DescriptiveComplexity.digraphIso_mem_NP` is cheap. No
 hardness result accompanies it, and none is expected: the problem is in NP,
 is not known to be in P, and is not known to be NP-complete ([Babai
 2016][babai2016graph] gives a quasipolynomial algorithm; [Köbler, Schöning and

@@ -1048,8 +1048,8 @@ development has no counterpart for.
   is a conservative extension.
 * `DescriptiveComplexity.Problems.MachineAltSpace.Membership` –
   **`ATMAcceptSpace ∈ EXPTIME`**
-  (`DescriptiveComplexity.atmAcceptSpace_mem_EXPTIME`), EXPTIME's first natural
-  problem and the half of `APSPACE = EXPTIME` ([Chandra–Kozen–Stockmeyer
+  (`DescriptiveComplexity.atmAcceptSpace_mem_EXPTIME`), a natural problem
+  of EXPTIME and the half of `APSPACE = EXPTIME` ([Chandra–Kozen–Stockmeyer
   1981][chandra1981alternation]) that this design reaches. The machine is a
   `DescriptiveComplexity.SOGameSpec` at the block with one variable for the
   state, one for the head and one – binary – for the tape; its `move` sentence
@@ -1831,8 +1831,8 @@ The bottom of the ordered world, and the only vocabulary here that is a
   asks about a `2ⁿ × 2ⁿ` square and is NEXPTIME-complete
   (`DescriptiveComplexity.wideTiling_NEXPTIME_complete`). The point of the
   problem is that its conditions are *local* in two dimensions – no head, no
-  clock, no mirror – so it is the cheap second complete problem of a class whose
-  first one is a machine. Its bottom row is described at the **cells of a
+  clock, no mirror – so it is a cheap complete problem of a class whose
+  other one is a machine. Its bottom row is described at the **cells of a
   file**, with a base tile where the description is silent and a start tile at
   the corner, which is the same device as the register channel's input and for
   the same reason: the hardness is the clocked machine drawn as a table
@@ -1872,7 +1872,7 @@ The bottom of the ordered world, and the only vocabulary here that is a
   the instance by sending each existential variable to its witness), and one
   `Σ₁` sentence read over an expansion whose points are the *relations* on the
   instance (`DescriptiveComplexity.Epr.eprExp`), an assignment of the universal
-  variables being one of those points. Its hardness is not formalized yet.
+  variables being one of those points. Its hardness is not formalized.
 
 * `DescriptiveComplexity.Exponential.AddrExp` – the **address expansion**, written once for
   an arbitrary relational vocabulary with a designated order symbol: the block is
@@ -1923,7 +1923,7 @@ The bottom of the ordered world, and the only vocabulary here that is a
   becomes the block's `∃ N`. This is what the bound is for: an interpretation
   cannot invent, so the values have to come from the instance.
 * `DescriptiveComplexity.SecondOrderNewExp` – the expansion a bounded invention
-  lives in, and the library's first concrete
+  lives in, and a concrete
   `DescriptiveComplexity.ExpExpansion`: two tags over a block of one `d`-ary and
   one unary variable, an *original* point naming one element and inventing
   nothing, a *new* point naming none. Its universe is the instance's elements
@@ -2174,8 +2174,8 @@ pulled relations hold only of points of the domain
   by the one-equation reading, whose interpreted universe is a copy of the
   input; its membership is Knapsack's argument once per row.
 * **#Clique** (`DescriptiveComplexity.sharpClique_sharpP_parsimoniousComplete`), counting
-  the cliques with *exactly* as many vertices as the marked set. Its kernel is
-  the first of the catalog to read the order: a size is certified by a
+  the cliques with *exactly* as many vertices as the marked set. Its kernel
+  reads the order: a size is certified by a
   bijection with the marked set, one among many, and the kernel asks for the
   monotone one, unique on a linear order (`DescriptiveComplexity.MonoBij.ext`). That
   argument is made once, for any solution of the threshold size with a
@@ -2263,8 +2263,8 @@ pulled relations hold only of points of the domain
   chosen vertex within as many steps as the tick has predecessors”, determined
   tick by tick (`DescriptiveComplexity.IsReachClock.eq_clockOf`), the set being
   connected iff the last tick reaches all of it
-  (`DescriptiveComplexity.clockOf_top_iff_connectedOn`). It is the first kernel of the
-  catalog whose *property* reads the order, not only its size certificate
+  (`DescriptiveComplexity.clockOf_top_iff_connectedOn`). Here the *property*
+  itself reads the order, not only its size certificate
   (`DescriptiveComplexity.sharpPDefinable_of_sized_ordered`).
 * **#Directed Hamilton Circuit**
   (`DescriptiveComplexity.sharpDirHamCircuit_sharpP_parsimoniousComplete`). What is
@@ -2294,7 +2294,7 @@ pulled relations hold only of points of the domain
   graphs, a circuit being its **set of edges**
   (`DescriptiveComplexity.IsUCircuit`) and not one of its two orientations. The
   counting kernel fixes the orientation as well as the cut: from the least
-  element the guessed order goes first to the smaller of its two neighbours
+  element the guessed order goes first to the smaller of its two neighbors
   (`DescriptiveComplexity.Oriented`, `DescriptiveComplexity.card_orientedTour_eq`). Hardness is
   from the directed problem, order-free: each vertex is split into a path of
   three, an arc joining the exit of one to the entry of the next, and the
@@ -2389,8 +2389,8 @@ pulled relations hold only of points of the domain
   tautology over the same variables. Whether the two digit-reading reductions
   below can be replaced by subtractive ones is not known here.
 * **#DNF is one-call `#P`-complete** (`DescriptiveComplexity.sharpDnf_sharpP_oneCallComplete`, in
-  `DescriptiveComplexity.Problems.Sat.CountingDnf`), and is the first problem
-  complete under one-call reductions only. By De Morgan's law the sets of variables that
+  `DescriptiveComplexity.Problems.Sat.CountingDnf`), and is complete
+  under one-call reductions only. By De Morgan's law the sets of variables that
   are not models of a CNF formula are the models of its sign swap read
   disjunctively (`DescriptiveComplexity.dnfModel_swap_iff`), so
   `#SAT(φ) = 2 ^ n - #DNF(¬φ)` for `n` the number of variables of `φ`
@@ -2746,7 +2746,7 @@ once for the catalog rather than once per problem.
   first-order formula is evaluated on it *primitive recursively*
   (`FirstOrder.Language.FinStruct.primrec_evalBF`), and hence decidably on any
   finite structure at all (`FirstOrder.Language.BoundedFormula.decidableRealize`
-  – the first formal justification of the claim, elsewhere by inspection, that
+  – a formal justification of the claim, usually made by inspection, that
   first-order interpretations are effective).
 * `DescriptiveComplexity.RE_subset_rePred` – **RE really is recursively
   enumerable**: the `∃SO[new]` certificate, a number of invented values and an
@@ -2765,7 +2765,7 @@ once for the catalog rather than once per problem.
   definable target domain forces, and the run-time choice among the `|Tag|ⁿ`
   instances of a defining formula.
 
-* `DescriptiveComplexity.not_computablePred_codehalt` – **the first problem of
+* `DescriptiveComplexity.not_computablePred_codehalt` – **a problem of
   the catalog proved undecidable outright**. Mathlib's halting problem is
   carried in by making the *code the instance*: a `Nat.Partrec.Code` is drawn
   as its syntax tree (`DescriptiveComplexity.CODEHALT`,
@@ -3078,7 +3078,7 @@ Headline results and cross-references:
   (`DescriptiveComplexity.Problems.DigraphIso`) – are the two marked directed
   graphs of the instance isomorphic? – is in NP by a textbook `Σ₁` guessing the bijection
   (`DescriptiveComplexity.digraphIso_mem_NP`), with no order, no counting and no
-  threshold, and is the library's first problem conjecturally neither in P nor
+  threshold, and is conjecturally neither in P nor
   NP-complete ([Babai 2016][babai2016graph]; [Köbler, Schöning and Torán
   1993][kobler1993graph]). What it *is* complete for is its own degree
   (`DescriptiveComplexity.digraphIso_GI_complete`), which is the whole point of
@@ -3088,7 +3088,7 @@ Headline results and cross-references:
   invariant under: `DescriptiveComplexity.relIsoOn_iff_equiv` states the
   semantics as the existence of an equivalence between the two marked sets
   carrying one adjacency relation to the other. **DAG Isomorphism**
-  (`DescriptiveComplexity.Problems.DagIso`) is the first companion in that
+  (`DescriptiveComplexity.Problems.DagIso`) is a companion in that
   degree, GI-complete (`DescriptiveComplexity.dagIso_GI_complete`): hardness
   subdivides every arc *twice*, so that its direction survives as the
   difference between the two subdivision levels, and membership forgets the
@@ -3181,7 +3181,7 @@ Headline results and cross-references:
   `DescriptiveComplexity.pcp_le_finsat`): a match is a nonempty sequence of
   marked dominoes whose top words and bottom words have the same concatenation,
   the words of a domino being its letters read in the order the instance
-  carries on their positions. It is the first catalog problem whose certificate
+  carries on their positions. Its certificate
   is a *sequence* rather than a structure, and the common word it spells is
   **never invented**: its letters are indexed by the pairs (slot, position of
   the word sitting there) in lexicographic order, once for each of the two

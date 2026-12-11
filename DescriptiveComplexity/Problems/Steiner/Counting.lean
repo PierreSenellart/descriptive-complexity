@@ -31,7 +31,7 @@ the number of connected sets of vertices containing every terminal and using
 
 Connectivity is not first-order. The `Σ₁` definition of the decision problem
 certifies it by a root and a strict order in which every other chosen vertex
-has a chosen neighbour below it (`DescriptiveComplexity.connectedOn_iff_exists_root`),
+has a chosen neighbor below it (`DescriptiveComplexity.connectedOn_iff_exists_root`),
 and there are many such orders. The counting kernel uses the order of the
 *instance* as a clock: a binary relation `R x t`, “`x` is reached from the
 least chosen vertex in at most as many steps as `t` has predecessors”, which is
@@ -49,7 +49,7 @@ the clock changes with it, the set of solutions does not. Hence
 
 As for Set Cover, the support is “some Steiner set uses exactly the threshold
 number of non-terminals”, not the decision problem: a Steiner set can only be
-extended by a neighbour.
+extended by a neighbor.
 -/
 
 @[expose] public section

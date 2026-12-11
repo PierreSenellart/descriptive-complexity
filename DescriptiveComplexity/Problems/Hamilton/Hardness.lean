@@ -25,7 +25,7 @@ HAMILTON CIRCUIT (hence, through the existing reduction to the directed
 problem, of DIRECTED HAMILTON CIRCUIT).
 
 The interpretation carries a **domain formula** (it is a
-`DescriptiveComplexity.RelFOInterpretation`), so it is the first reduction of the catalog
+`DescriptiveComplexity.RelFOInterpretation`), so it is a reduction
 targeting a *spanning* problem, where a yes-witness must visit every universe
 element. The reduction's extra obligation `dom_nonempty` – a definable domain
 can be empty on a nonempty input – is discharged here: a marked vertex yields a

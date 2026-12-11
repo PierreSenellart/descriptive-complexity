@@ -31,7 +31,7 @@ of one witness count: `⊕P` for `Odd`, `Mod_k P` for “not a multiple of `k`�
 * **It transfers along parsimonious reductions**
   (`DescriptiveComplexity.countClass₁_complete_of_sharpP_parsimoniousComplete`):
   the decision version of every parsimoniously `#P`-complete problem is
-  complete for every such class. So `⊕SAT`, `⊕3SAT`, `⊕Clique`, …, and the
+  complete for every such class. So `⊕SAT`, `⊕3SAT`, `⊕Clique`…, and the
   parity of the number of accepting runs of a machine, are `⊕P`-complete;
   likewise for `Mod_k P`.
 * **The machine characterization**

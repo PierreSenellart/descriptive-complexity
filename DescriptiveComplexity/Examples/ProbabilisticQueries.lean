@@ -190,9 +190,8 @@ an encoder decode to the number they came from
 (`DescriptiveComplexity.binNum_fin_of_testBit`, in
 `DescriptiveComplexity.Numbers.BinEnum`), and faithfulness for a counting
 problem is `DescriptiveComplexity.Encoding.CountFaithful`. What remains is
-specific to the database format: reading a status off each fact
-(`DescriptiveComplexity.factWeight_of_status`) and matching the abstract
-worlds and facts with the three tables of a concrete world
+specific to the database format: reading a status off each fact and matching
+the abstract worlds and facts with the three tables of a concrete world
 (`DescriptiveComplexity.worldEquiv`, `DescriptiveComplexity.factEquiv`).
 
 One restriction of the format is deliberate: the weights are written on `n`

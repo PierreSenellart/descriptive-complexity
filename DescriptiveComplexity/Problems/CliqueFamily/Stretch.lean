@@ -17,15 +17,14 @@ a graph to counting those of a bipartite graph. Replace every edge `u – v` by
 `t` paths `u – w – v` through new *middle* vertices: the result is bipartite,
 the vertices on one side and the middles on the other. An independent set of
 it is any set `S` of vertices together with any set of middles of the edges
-having no endpoint in `S` (`DescriptiveComplexity.bisIndep_stretch_iff`), so
-there are
+having no endpoint in `S`, so there are
 
 `∑ S, (2 ^ t) ^ e(S)`
 
 of them, `e(S)` being the number of edges with no endpoint in `S`. When
 `2 ^ t` exceeds the number `2 ^ n` of sets of vertices, the remainder modulo
 `2 ^ t` is the number of sets `S` with `e(S) = 0`, i.e., whose complement is
-independent (`DescriptiveComplexity.card_bisIndep_stretch_mod`).
+independent (`DescriptiveComplexity.card_stretchIndep_mod`).
 -/
 
 @[expose] public section

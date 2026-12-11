@@ -78,7 +78,7 @@ consistent. -/
 private def Sound (c x : A) (s : Bool) : Prop :=
   OccIn c x s ∧ ¬Clash c x s c x s
 
-/-- The vertices that have neighbours: consistent occurrences, and diagonal
+/-- The vertices that have neighbors: consistent occurrences, and diagonal
 clause vertices. -/
 private def Valid : SatCliqueTag → A → A → Prop
   | .pos, c, x => Sound c x true
@@ -510,7 +510,7 @@ section Clique
 
 variable [Finite A] {S : oneInToClique.Map A → Prop}
 
-/-- Every vertex of a clique of the threshold size has a neighbour in it, so
+/-- Every vertex of a clique of the threshold size has a neighbor in it, so
 none is junk. -/
 private theorem valid_of_clique (hS : CliqueOfSize (oneInToClique.Map A) S)
     {p : oneInToClique.Map A} (hp : S p) : Valid p.1 (p.2 0) (p.2 1) := by

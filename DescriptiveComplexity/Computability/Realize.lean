@@ -18,7 +18,7 @@ formula – quantifiers going through `Fintype.decidableForallFintype`.
 
 Mathlib has no such instance (`Realize` is a `Prop`-valued recursion, and
 Mathlib's model theory never needs to run it), so it is supplied here. It is
-the first formal justification of the claim, elsewhere by inspection, that
+a formal justification of the claim, usually made by inspection, that
 first-order interpretations are *effective*: everything a reduction of this
 library computes is an evaluation of a fixed formula in a finite structure.
 

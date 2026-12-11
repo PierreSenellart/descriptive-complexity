@@ -244,7 +244,7 @@ siblings exhibit the smallest instance there is, two elements and no transitions
 whose machine starts on the empty address in an accepting state – their
 promises reduce to three first-order conditions on the instance
 (`DescriptiveComplexity.wideData_wellFormed_iff`), all three are *members* of
-their class – the first natural members NEXPTIME and EXPSPACE have – and the
+their class – natural members of NEXPTIME and EXPSPACE – and the
 machine's three head primitives are identified
 (`DescriptiveComplexity.Problems.Wide.Increment`): the head starts on the empty
 address, the last cell is the full one, and one step is the **binary
@@ -473,8 +473,8 @@ Everything below lives in `DescriptiveComplexity.Draw`, and the modules carrying
 it are the `Draw…` ones: the name is what a reduction does with them – it
 **draws** a program for the wide machine, tags, tracks, rules, sweeps, seeks and
 the evaluation of a `DescriptiveComplexity.StepDef` – and not which problem it
-draws it for. The partial fixed point is the first client and the clocked
-machine of `DescriptiveComplexity.Problems.Wide.NexRun` the second, running the
+draws it for. The partial fixed point is one client and the clocked
+machine of `DescriptiveComplexity.Problems.Wide.NexRun` another, running the
 same drawing with the iteration removed and one field of the record left unread
 (`DescriptiveComplexity.Draw.Data.ofKernel`, step formulas `⊥`); the `DrawIx…`
 modules are the same statements at an arbitrary register file, which is what the

@@ -29,7 +29,7 @@ not NP-hard at all.
 * `col j`, `row r` and `posn p`, the columns (the `0-1` variables), the rows
   (the equations) and the bit positions;
 * `coef r j p`, “the entry of row `r` in column `j` has bit 1 at position
-  `p`”, the only ternary symbol of the catalog;
+  `p`”;
 * `rhs r p`, the bits of the right-hand side of row `r`;
 * `le`, a linear order fixing the place values, folded into the yes-instances
   (`DescriptiveComplexity.IsLinOrd`) as everywhere in the binary encoding.

@@ -80,7 +80,7 @@ noncomputable def nextClF (c c' : α) : satOrd.Formula α :=
 noncomputable def noClF : satOrd.Formula α :=
   Formula.iAlls Unit (∼(clF (Sum.inr () : α ⊕ Unit)))
 
-/-- `x` is a variable of the instance – it occurs in some clause –, as a
+/-- `x` is a variable of the instance, i.e., it occurs in some clause, as a
 formula. -/
 noncomputable def varF (x : α) : satOrd.Formula α :=
   Formula.iExs Unit (clF (Sum.inr ()) ⊓

@@ -141,7 +141,7 @@ Digraph Isomorphism (`DescriptiveComplexity.DigraphIso`) carries the membership
 half on purpose: it is in NP (`DescriptiveComplexity.digraphIso_mem_NP`) and
 conjecturally neither in P nor NP-complete, so what it is complete for is its *own* degree
 (`DescriptiveComplexity.GI`, from `DescriptiveComplexity.Degree`). DAG
-Isomorphism (`DescriptiveComplexity.DagIso`) is the first other problem of that
+Isomorphism (`DescriptiveComplexity.DagIso`) is another problem of that
 degree: **GI-complete** (`DescriptiveComplexity.dagIso_GI_complete`), by
 subdividing every arc twice in one direction and forgetting the carried
 topological order in the other. Graph Isomorphism
