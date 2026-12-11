@@ -5,7 +5,7 @@ Authors: Pierre Senellart
 -/
 module
 
-public import DescriptiveComplexity.IsolationFormulas
+public import DescriptiveComplexity.Isolation.Formulas
 public import DescriptiveComplexity.Problems.MinUniqueReach
 public import Mathlib.Data.Nat.Log
 import all DescriptiveComplexity.OrderWalk

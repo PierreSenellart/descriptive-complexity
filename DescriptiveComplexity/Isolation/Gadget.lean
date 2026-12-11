@@ -5,8 +5,8 @@ Authors: Pierre Senellart
 -/
 module
 
-public import DescriptiveComplexity.IsolationCounter
-public import DescriptiveComplexity.IsolationCode
+public import DescriptiveComplexity.Isolation.Counter
+public import DescriptiveComplexity.Isolation.Code
 public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Data.Fintype.Lattice
 import all DescriptiveComplexity.OrderWalk

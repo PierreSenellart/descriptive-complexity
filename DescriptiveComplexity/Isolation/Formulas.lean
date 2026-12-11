@@ -5,8 +5,8 @@ Authors: Pierre Senellart
 -/
 module
 
-public import DescriptiveComplexity.IsolationDefinable
-public import DescriptiveComplexity.IsolationSeed
+public import DescriptiveComplexity.Isolation.Definable
+public import DescriptiveComplexity.Isolation.Seed
 import all DescriptiveComplexity.OrderWalk
 
 /-!

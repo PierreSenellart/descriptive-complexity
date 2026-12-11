@@ -5,7 +5,7 @@ Authors: Pierre Senellart
 -/
 module
 
-public import DescriptiveComplexity.IsolationReduction
+public import DescriptiveComplexity.Isolation.Reduction
 public import DescriptiveComplexity.TransitiveClosureUnambClosure
 public import DescriptiveComplexity.TransitiveClosureReach
 public import DescriptiveComplexity.DetLogSpace

@@ -67,16 +67,8 @@ public import DescriptiveComplexity.UnambiguousWalk
 public import DescriptiveComplexity.TransitiveClosureUnamb
 public import DescriptiveComplexity.UnambLogSpace
 public import DescriptiveComplexity.Isolation
-public import DescriptiveComplexity.IsolationCode
 public import DescriptiveComplexity.MinUnique
-public import DescriptiveComplexity.IsolationGraph
-public import DescriptiveComplexity.IsolationCounter
-public import DescriptiveComplexity.IsolationGadget
-public import DescriptiveComplexity.IsolationSeed
 public import DescriptiveComplexity.HeadRelation
-public import DescriptiveComplexity.IsolationDefinable
-public import DescriptiveComplexity.IsolationFormulas
-public import DescriptiveComplexity.IsolationReduction
 public import DescriptiveComplexity.UnambLogSpaceCollapse
 public import DescriptiveComplexity.TransitiveClosureFlattenUnamb
 public import DescriptiveComplexity.TransitiveClosureUnambClosure
@@ -1085,7 +1077,7 @@ development has no counterpart for.
   run and a right one into a single run, so the flat walk has the accepting
   runs of the pulled one
   (`DescriptiveComplexity.ParamTCSpec.flat_unambiguous`).
-* `DescriptiveComplexity.Isolation` – **the isolation theorem for layered
+* `DescriptiveComplexity.Isolation.Weights` – **the isolation theorem for layered
   digraphs** (`DescriptiveComplexity.Isolation.exists_minIsolating`,
   [Hoza 2026][hoza2026nl]): vertex weights read off a seed and a code, the
   weight of a vertex being scaled by a power of the base that grows with the
@@ -1094,7 +1086,7 @@ development has no counterpart for.
   combinatorics, stated as a count of seeds: a pair of minimum-weight paths
   that part at the layer of greatest valuation rules out all but `2 ^ (ℓ - d)`
   seeds, `d` being the distance of the code.
-* `DescriptiveComplexity.IsolationCode` – **a code for the isolation theorem,
+* `DescriptiveComplexity.Isolation.Code` – **a code for the isolation theorem,
   carried by the seed**: blocks of Toeplitz matrices over the two-element
   field, a seed of `K · (μ + m)` bits giving each `m`-bit name a codeword of
   `K · μ` bits. Counting shows that some seed gives a code of the distance the
@@ -1132,7 +1124,7 @@ development has no counterpart for.
   (`DescriptiveComplexity.HeadProgram.realize_exitF_of_decides`). At the bit
   program it is `BIT` (`DescriptiveComplexity.HeadProgram.bitF`), which no
   first-order reduction can define.
-* `DescriptiveComplexity.IsolationGraph` – **from isolating weights to a
+* `DescriptiveComplexity.Isolation.Graph` – **from isolating weights to a
   min-unique graph**: a vertex of weight `w` becomes a chain of `w` edges
   (`DescriptiveComplexity.Isolation.ChainE`), up to a number of extra edges
   that depends on the layer alone, and min-isolating weights make the chain
@@ -1142,7 +1134,7 @@ development has no counterpart for.
   (`DescriptiveComplexity.Isolation.Draws`) when each one runs from an entry
   to an exit by steps without a choice, and is then min-unique as well
   (`DescriptiveComplexity.Isolation.Draws.minUniqueFrom`).
-  `DescriptiveComplexity.IsolationCounter` supplies the stretches of a
+  `DescriptiveComplexity.Isolation.Counter` supplies the stretches of a
   prescribed length: the tuples below given bounds, walked in lexicographic
   order, are as many as the product of the bounds
   (`DescriptiveComplexity.Isolation.steps_ctr`).
@@ -1150,8 +1142,8 @@ development has no counterpart for.
   UL** (`DescriptiveComplexity.muReach_mem_UL`): over graphs with marked
   sources and targets, some marked source reaches a marked target and the
   graph is min-unique from it (`DescriptiveComplexity.MUREACH`).
-* `DescriptiveComplexity.IsolationGadget` and
-  `DescriptiveComplexity.IsolationSeed` – **the graph of the reduction**. A
+* `DescriptiveComplexity.Isolation.Gadget` and
+  `DescriptiveComplexity.Isolation.Seed` – **the graph of the reduction**. A
   vertex is a place and a tuple of elements
   (`DescriptiveComplexity.Isolation.Gadget.GV`): the seeds of the code and of
   the weights, a vertex of the digraph and a layer, and the working
@@ -1169,16 +1161,16 @@ development has no counterpart for.
   reachability in the digraph is the existence of a marked entry from which
   the graph is min-unique and reaches a marked vertex
   (`DescriptiveComplexity.Isolation.Gadget.exists_good_iff`).
-* `DescriptiveComplexity.IsolationDefinable` – **predicates a reduction may
+* `DescriptiveComplexity.Isolation.Definable` – **predicates a reduction may
   read, without writing their formulas**: a predicate on valuations is
   definable (`DescriptiveComplexity.Isolation.Dfn`) when one formula over the
   ordered vocabulary of marked graphs expanded by `BIT` says it at every
   instance, and the definable predicates are closed under the connectives, the
   quantifiers over an element or a tuple, and finite conjunctions and
-  disjunctions. `DescriptiveComplexity.IsolationFormulas` shows this way that
+  disjunctions. `DescriptiveComplexity.Isolation.Formulas` shows this way that
   the edges of the graph are definable
   (`DescriptiveComplexity.Isolation.Gadget.dfn_ge`).
-* `DescriptiveComplexity.IsolationReduction` – **REACH reduces to MIN-UNIQUE
+* `DescriptiveComplexity.Isolation.Reduction` – **REACH reduces to MIN-UNIQUE
   REACH in deterministic logarithmic space**
   (`DescriptiveComplexity.Isolation.reach_dtc_reduction_muReach`). In a
   universe of at most eight elements, where the counting of the isolation

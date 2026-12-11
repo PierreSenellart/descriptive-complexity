@@ -5,7 +5,7 @@ Authors: Pierre Senellart
 -/
 module
 
-public import DescriptiveComplexity.IsolationGraph
+public import DescriptiveComplexity.Isolation.Graph
 public import DescriptiveComplexity.MinUnique.CoverWalk
 import all DescriptiveComplexity.OrderWalk
 

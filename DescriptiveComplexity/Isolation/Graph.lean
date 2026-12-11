@@ -5,7 +5,7 @@ Authors: Pierre Senellart
 -/
 module
 
-public import DescriptiveComplexity.Isolation
+public import DescriptiveComplexity.Isolation.Weights
 public import DescriptiveComplexity.MinUnique.Graph
 
 /-!
