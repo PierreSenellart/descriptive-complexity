@@ -32,6 +32,14 @@ kernel being `⊤` over the block without variables, with exactly one witness
 under complement of `⊕P` and `PP` rests on. The second is what the
 completeness of a problem comparing two counts rests on: a single formula,
 whose models are told apart by the value of the selector's variable.
+
+Beside the sum is the product: `DescriptiveComplexity.prodKernel`, both
+kernels at once on a merged block, whose witness count is the product of the
+two (`DescriptiveComplexity.witnessCount_prodKernel`). Together they give a
+kernel to every polynomial in two witness counts with natural coefficients
+(`DescriptiveComplexity.CountPoly`,
+`DescriptiveComplexity.CountPoly.witnessCount_kernel`), which is the one fact
+behind the inclusions between the classes defined by counting.
 -/
 
 @[expose] public section
@@ -329,6 +337,111 @@ theorem witnessCount_trivial_top : witnessCount (L := L) SOBlock.trivial ⊤ A =
   exact ⟨⟨fun w w' => Subtype.ext (funext fun i => (i : Empty).elim)⟩,
     ⟨⟨fun i => (i : Empty).elim, id⟩⟩⟩
 
+/-! ### The product kernel -/
+
+/-- **The product kernel**: both kernels at once, each on its own block. Its
+witnesses are the pairs of a witness of each. -/
+noncomputable def prodKernel (B B' : SOBlock) (φ : (L.sum B.lang).Sentence)
+    (φ' : (L.sum B'.lang).Sentence) : (L.sum (SOBlock.cons B B').lang).Sentence :=
+  liftFst B B' φ ⊓ liftSnd B B' φ'
+
+private theorem realize_prodKernel (ρ : B.Assignment A) (μ : B'.Assignment A) :
+    (@Sentence.Realize _ A (@sumStructure L _ A _ ((SOBlock.cons B B').structure (consAssign ρ μ)))
+      (prodKernel B B' φ φ')) ↔
+      (@Sentence.Realize _ A (@sumStructure L _ A _ (B.structure ρ)) φ) ∧
+        @Sentence.Realize _ A (@sumStructure L _ A _ (B'.structure μ)) φ' := by
+  let := (SOBlock.cons B B').structure (consAssign ρ μ)
+  rw [prodKernel, Sentence.Realize, Formula.realize_inf]
+  exact and_congr (realize_liftFst B B' φ ρ μ) (realize_liftSnd B B' φ' ρ μ)
+
+/-- **The witness count of the product kernel is the product of the two
+witness counts.** -/
+theorem witnessCount_prodKernel :
+    witnessCount (SOBlock.cons B B') (prodKernel B B' φ φ') A =
+      witnessCount B φ A * witnessCount B' φ' A := by
+  rw [witnessCount, witnessCount, witnessCount, ← Nat.card_prod]
+  exact Nat.card_congr ((Equiv.subtypeEquiv (SOBlock.consAssignEquiv B B' A) fun ρ => by
+    conv_lhs => rw [← (SOBlock.consAssignEquiv B B' A).symm_apply_apply ρ]
+    exact realize_prodKernel _ _).trans
+    (Equiv.subtypeProdEquivProd (p := fun ρ : B.Assignment A =>
+        @Sentence.Realize _ A (@sumStructure L _ A _ (B.structure ρ)) φ)
+      (q := fun μ : B'.Assignment A =>
+        @Sentence.Realize _ A (@sumStructure L _ A _ (B'.structure μ)) φ')))
+
+/-- The kernel `⊥` has no witness. -/
+theorem witnessCount_trivial_bot : witnessCount (L := L) SOBlock.trivial ⊥ A = 0 := by
+  rw [witnessCount, Nat.card_eq_zero]
+  exact Or.inl ⟨fun ⟨_, h⟩ => h⟩
+
 end Witnesses
+
+/-! ### Polynomials in two witness counts -/
+
+/-- **A polynomial in two numbers, with natural coefficients**: what sums and
+products build from the two numbers, `0`, and `1`. -/
+inductive CountPoly : Type
+  /-- The constant `0`. -/
+  | zero : CountPoly
+  /-- The constant `1`. -/
+  | one : CountPoly
+  /-- The first number. -/
+  | fst : CountPoly
+  /-- The second number. -/
+  | snd : CountPoly
+  /-- A sum. -/
+  | add (p q : CountPoly) : CountPoly
+  /-- A product. -/
+  | mul (p q : CountPoly) : CountPoly
+
+namespace CountPoly
+
+/-- The value of a polynomial at two numbers. -/
+def eval (c d : ℕ) : CountPoly → ℕ
+  | zero => 0
+  | one => 1
+  | fst => c
+  | snd => d
+  | add p q => p.eval c d + q.eval c d
+  | mul p q => p.eval c d * q.eval c d
+
+/-- A natural number, as a constant polynomial. -/
+def nat : ℕ → CountPoly
+  | 0 => zero
+  | n + 1 => add (nat n) one
+
+@[simp]
+theorem eval_nat (c d n : ℕ) : (nat n).eval c d = n := by
+  induction n with
+  | zero => rfl
+  | succ n ih => rw [nat, eval, ih, eval]
+
+variable (B B' : SOBlock) (φ : (L.sum B.lang).Sentence) (φ' : (L.sum B'.lang).Sentence)
+
+/-- **The kernel of a polynomial in two witness counts**: sums are pair
+kernels and products are product kernels. -/
+noncomputable def kernel : CountPoly → Σ M : SOBlock, (L.sum M.lang).Sentence
+  | zero => ⟨SOBlock.trivial, ⊥⟩
+  | one => ⟨SOBlock.trivial, ⊤⟩
+  | fst => ⟨B, φ⟩
+  | snd => ⟨B', φ'⟩
+  | add p q => ⟨pairBlock (kernel p).1 (kernel q).1,
+      pairKernel (kernel p).1 (kernel q).1 (kernel p).2 (kernel q).2⟩
+  | mul p q => ⟨SOBlock.cons (kernel p).1 (kernel q).1,
+      prodKernel (kernel p).1 (kernel q).1 (kernel p).2 (kernel q).2⟩
+
+/-- **The witness count of the kernel of a polynomial is the polynomial of
+the two witness counts.** -/
+theorem witnessCount_kernel {A : Type} [L.Structure A] [Finite A] (p : CountPoly) :
+    witnessCount (p.kernel B B' φ φ').1 (p.kernel B B' φ φ').2 A =
+      p.eval (witnessCount B φ A) (witnessCount B' φ' A) := by
+  induction p with
+  | zero => exact witnessCount_trivial_bot
+  | one => exact witnessCount_trivial_top
+  | fst => rfl
+  | snd => rfl
+  | add p q ihp ihq => rw [kernel, witnessCount_pairKernel, ihp, ihq, eval]
+  | mul p q ihp ihq => rw [kernel, witnessCount_prodKernel, ihp, ihq, eval]
+
+end CountPoly
 
 end DescriptiveComplexity

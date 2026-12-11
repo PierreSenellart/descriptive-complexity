@@ -69,11 +69,6 @@ theorem CountingProblem.decide_iff (R : ℕ → Prop) (C : CountingProblem L) (A
     [L.Structure A] : C.decide R A ↔ R (C A) :=
   Iff.rfl
 
-/-- The class of the problems defined by the property `R` of one witness
-count. -/
-noncomputable abbrev countClass₁ (R : ℕ → Prop) : ComplexityClass :=
-  countClass (fun _ _ => True) fun c _ => R c
-
 private theorem parityP_eq : ParityP = countClass₁ Odd := rfl
 
 private theorem modP_eq (k : ℕ) : ModP k = countClass₁ fun c => ¬ k ∣ c := rfl

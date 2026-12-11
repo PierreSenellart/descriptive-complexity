@@ -117,6 +117,86 @@ first-order logic, which Mathlib already has.
 Each problem listed is proved complete for its class: both a member, and hard
 for it under FO reductions.
 
+The classes and the logics that define them, with the inclusions proved
+between them (an arrow goes from a class to a larger one; inclusions that
+follow by composing arrows are not drawn, and no arrow is claimed strict;
+classes proved equal share a box, LH being the logarithmic-time hierarchy):
+
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 360}}}%%
+flowchart BT
+  AC0["<b>AC⁰</b> = LH<br/>FO(≤, +, ×) = FO(≤, BIT)"]
+  L["<b>L</b> = coL<br/>FO(≤, DTC)"]
+  NL["<b>NL</b> = coNL<br/>SO-Krom(≤) = FO(≤, TC)"]
+  P["<b>PTIME</b> = Σ₀ᵖ = Π₀ᵖ<br/>SO-Horn(≤) = FO(≤, LFP)"]
+  UP["<b>UP</b><br/>∃SO, at most one witness"]
+  NP["<b>NP</b> = Σ₁ᵖ<br/>∃SO"]
+  coNP["<b>coNP</b> = Π₁ᵖ<br/>∀SO"]
+  DP["<b>DP</b><br/>Σ₁¹ ∧ Π₁¹"]
+  Sk["<b>Σₖᵖ</b>, k ≥ 2<br/>Σₖ¹"]
+  Pk["<b>Πₖᵖ</b>, k ≥ 2<br/>Πₖ¹"]
+  PH["<b>PH</b><br/>SO"]
+  ParP["<b>⊕P</b> = co⊕P = Mod₂P<br/>∃SO, odd number of witnesses"]
+  ModP["<b>Mod<sub>k</sub>P</b>, k ≥ 3<br/>∃SO, number of witnesses<br/>not a multiple of k"]
+  PP["<b>PP</b> = coPP<br/>two ∃SO sentences,<br/>more witnesses of the first"]
+  CeqP["<b>C₌P</b><br/>two ∃SO sentences,<br/>as many witnesses of each"]
+  PSPACE["<b>PSPACE</b> = NPSPACE = coPSPACE<br/>SO(TC) = FO(≤, PFP)"]
+  EXP["<b>EXPTIME</b> = coEXPTIME<br/>SO(LFP)"]
+  NEXP["<b>NEXPTIME</b><br/>∃SO[new, exp]"]
+  coNEXP["<b>coNEXPTIME</b><br/>complement in ∃SO[new, exp]"]
+  EXPSPACE["<b>EXPSPACE</b> = coEXPSPACE<br/>SO(PFP)"]
+  R["<b>R</b> = co-R<br/>∃SO[new], and the complement too"]
+  RE["<b>RE</b><br/>∃SO[new]"]
+  coRE["<b>co-RE</b><br/>complement in ∃SO[new]"]
+
+  AC0 --> L --> NL --> P
+  P --> UP & coNP
+  UP --> NP & ParP & ModP & CeqP
+  NP & coNP --> DP
+  NP & CeqP --> PP
+  coNP --> CeqP
+  DP --> Sk & Pk
+  Sk & Pk --> PH
+  PH & PP & ParP & ModP --> PSPACE
+  PSPACE --> EXP
+  EXP --> NEXP & coNEXP
+  NEXP & coNEXP --> EXPSPACE
+  EXPSPACE --> R
+  R --> RE & coRE
+
+  FP(["<b>FP</b><br/>QFO(LFP)"])
+  SharpP(["<b>#P</b><br/>number of witnesses of ∃SO = ΣQSO(FO)"])
+  FP --> SharpP
+  P -- "count ≠ 0" --- FP
+  NP -- "count ≠ 0" --- SharpP
+  coNP -- "count = 0" --- SharpP
+  linkStyle 31,32,33 stroke:#9a7b1f,color:#9a7b1f
+  classDef fo fill:#cfe2f3,stroke:#3d6a99,color:#000
+  classDef so fill:#d9ead3,stroke:#4f7a43,color:#000
+  classDef cnt fill:#fff2cc,stroke:#9a7b1f,color:#000
+  classDef op fill:#fce5cd,stroke:#a8642a,color:#000
+  classDef inv fill:#d9d2e9,stroke:#5f4b8b,color:#000
+  class AC0,L,NL,P fo
+  class NP,coNP,DP,Sk,Pk,PH so
+  class UP,ParP,ModP,PP,CeqP,FP,SharpP cnt
+  class PSPACE,EXP,EXPSPACE op
+  class NEXP,coNEXP,R,RE,coRE inv
+  style AC0 stroke-dasharray: 5 5
+```
+
+The colors follow the kind of logic: first-order logic over an order, with
+arithmetic or an operator (blue); second-order quantifier prefixes (green);
+counting, of the witnesses of second-order sentences or by a quantitative
+logic (yellow); second-order logic with an operator (orange); and value
+invention, i.e., second-order quantification over new elements (purple).
+The two rounded classes are classes of counting problems, so no inclusion
+relates them to the others, only to each other: a line in the color of the
+counting boxes, which is not an inclusion, joins a counting class to the class
+of the problems asking whether one of its counts is nonzero, or zero.
+The dashed box is not a class of the library but a definability notion: its
+arithmetic is a function of the order, so it is not known here to be closed
+under first-order reductions, and nothing is proved hard for it.
+
 | Complexity class | Logical characterization | Machine model | Problems proved complete |
 | --- | --- | --- | --- |
 | **L** = LOGSPACE | FO(≤, DTC) | deterministic two-way `k`-head automaton | REACHd · UNREACHd |
@@ -160,10 +240,12 @@ Here a problem attaches a number to each instance. Completeness is under
 | **#P** | the number of witnesses of an ∃SO sentence, equivalently a term of ΣQSO(FO) | nondeterministic polynomial-time Turing machine, counting its accepting runs | **SAT-family:** #SAT · #3SAT · #1-in-SAT<br>**Solutions of the threshold size:** #Clique · #Independent Set · #Vertex Cover · #Set Packing · #Set Cover · #Hitting Set · #Dominating Set · #Feedback Vertex Set · #Feedback Arc Set · #Steiner Tree<br>**Others:** #Exact Cover · #Knapsack · #0-1 Integer Programming · #Hamilton Circuit (directed & undirected) · counting the accepting runs of such a machine<br>**Under weaker reductions:** #DNF · #2SAT · #HORN-SAT · #Monotone-2SAT · #NAE-SAT · #Set Splitting · #3-Colorability · counting all independent sets or vertex covers · #BIS · #PP2DNF · the permanent (#Cycle Cover) |
 
 The decision classes defined by a property of such a count, ⊕P, Mod_k P, PP,
-C₌P and UP, are defined too, with the inclusions between them and NP, coNP,
-and PSPACE, and one complete problem each where one is known (⊕SAT,
+C₌P and UP, are defined too, with the inclusions between them and PTIME, NP,
+coNP, and PSPACE, and one complete problem each where one is known (⊕SAT,
 Mod_k-SAT, and for PP and C₌P the comparison of the models of a CNF formula
-by the value of a selected variable).
+by the value of a selected variable). NP and coNP are classes of the same
+kind, for a nonzero and a zero count, and PTIME is to FP what NP is to #P:
+the class of the problems asking whether a count is nonzero.
 
 ## Scope
 

@@ -126,6 +126,7 @@ public import DescriptiveComplexity.Counting.Subtractive
 public import DescriptiveComplexity.Counting.KernelPair
 public import DescriptiveComplexity.Counting.DecisionClasses
 public import DescriptiveComplexity.Counting.UpperBounds
+public import DescriptiveComplexity.Counting.Indicator
 public import DescriptiveComplexity.Problems.MarkCount
 public import DescriptiveComplexity.MarkWalk
 public import DescriptiveComplexity.StageComparison
@@ -2664,7 +2665,33 @@ pulled relations hold only of points of the domain
   the summands back (`DescriptiveComplexity.card_pairWitness_sel`). Hence
   `UP ⊆ NP`, `UP ⊆ ⊕P`, `NP ⊆ PP`, `coNP ⊆ PP`, and the closure of `⊕P` and
   `PP` under complement (`DescriptiveComplexity.compl_mem_parityP`,
-  `DescriptiveComplexity.compl_mem_PP`). **All four are inside PSPACE**
+  `DescriptiveComplexity.compl_mem_PP`). Around UP and `C₌P`:
+  `UP ⊆ Mod_k P` for `k ≠ 1` (`DescriptiveComplexity.UP_subset_modP`), with
+  `Mod_2 P` being `⊕P` (`DescriptiveComplexity.mem_modP_two_iff`);
+  `UP ⊆ C₌P` and `coNP ⊆ C₌P` (`DescriptiveComplexity.UP_subset_CeqP`,
+  `DescriptiveComplexity.coNP_subset_CeqP`); and `C₌P ⊆ PP`
+  (`DescriptiveComplexity.CeqP_subset_PP`), two numbers `c` and `d` being
+  equal exactly when `c² + d² < 2cd + 1`, with the **product kernel**
+  (`DescriptiveComplexity.witnessCount_prodKernel`) supplying the squares.
+  The inclusions that change the counts are instances of
+  `DescriptiveComplexity.countClass_subset_of_poly`: a relation between two
+  counts that is another relation between two polynomials in them
+  (`DescriptiveComplexity.CountPoly`) gives an inclusion of classes; so does
+  `Mod_p P ⊆ Mod_k P` for `p` dividing `k ≠ 0`
+  (`DescriptiveComplexity.modP_subset_modP_of_dvd`). **NP and coNP are count
+  classes** as well, of the properties “nonzero” and “zero”
+  (`DescriptiveComplexity.mem_NP_iff_mem_countClass₁`,
+  `DescriptiveComplexity.mem_coNP_iff_mem_countClass₁`), so that satisfiability
+  is the decision version of `#SAT` by “nonzero” as `⊕SAT` is by “odd”; and
+  **PTIME is the class of the supports of FP**
+  (`DescriptiveComplexity.mem_PTIME_iff_exists_FP_support`), as NP is that of
+  the supports of `#P`.
+  **`PTIME ⊆ UP`** (`DescriptiveComplexity.PTIME_subset_UP`,
+  `DescriptiveComplexity.Counting.Indicator`): the indicator of a problem of
+  PTIME is in FP, hence in `#P`, so it is a number of witnesses that is at
+  most one. For machines this is the remark that a deterministic machine has
+  one run; for the logic it rests on the unique certificate of a least fixed
+  point (`DescriptiveComplexity.StageComparison`). **All four are inside PSPACE**
   (`DescriptiveComplexity.Counting.UpperBounds`:
   `DescriptiveComplexity.PP_subset_PSPACE`,
   `DescriptiveComplexity.CeqP_subset_PSPACE`,

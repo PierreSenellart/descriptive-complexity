@@ -47,7 +47,18 @@ cofinal, as for every class of the library. A problem of the class is given
 by two counting problems of `#P` (`DescriptiveComplexity.mem_countClass_of_sharpP`),
 which is how memberships are proved.
 
-Inclusions: `UP ⊆ NP`, `UP ⊆ ⊕P`, `NP ⊆ PP`, `coNP ⊆ PP`; `⊕P` and `PP` are
+NP and coNP are classes of this kind too, for the properties “nonzero” and
+“zero” of one count (`DescriptiveComplexity.mem_NP_iff_mem_countClass₁`,
+`DescriptiveComplexity.mem_coNP_iff_mem_countClass₁`).
+
+Inclusions: `UP ⊆ NP`, `UP ⊆ ⊕P`, `UP ⊆ Mod_k P` for `k ≠ 1`, `UP ⊆ C₌P`,
+`NP ⊆ PP`, `coNP ⊆ PP`, `coNP ⊆ C₌P`, `C₌P ⊆ PP`, and `Mod_p P ⊆ Mod_k P` when
+`p` divides `k ≠ 0`; `Mod_2 P` is `⊕P`
+(`DescriptiveComplexity.mem_modP_two_iff`). Those that change the counts are
+instances of one fact, `DescriptiveComplexity.countClass_subset_of_poly`: if
+`R` of two numbers is `R'` of two polynomials in them with natural
+coefficients, the class of `R` is inside that of `R'`. Adding one to a count
+complements parity, and `c = d` exactly when `c² + d² < 2cd + 1`. `⊕P` and `PP` are
 closed under complement, by adding one witness to a kernel
 (`DescriptiveComplexity.pairKernel` with the kernel `⊤` over the block without
 variables). Whether `C₌P` is closed under complement is open. The complete
@@ -152,6 +163,11 @@ for its inclusions. -/
 noncomputable def UP : ComplexityClass :=
   countClass (fun c _ => c ≤ 1) fun c _ => c = 1
 
+/-- The class of the problems defined by the property `R` of one witness
+count. -/
+noncomputable abbrev countClass₁ (R : ℕ → Prop) : ComplexityClass :=
+  countClass (fun _ _ => True) fun c _ => R c
+
 section Mem
 
 variable {L : Language.{0, 0}} [L.IsRelational] {S R : ℕ → ℕ → Prop}
@@ -186,12 +202,24 @@ end Mem
 
 section Inclusions
 
+/-- **Inclusions by arithmetic on the counts**: if the relation `R` between
+two numbers is the relation `R'` between two polynomials in them, with natural
+coefficients, then the class of `R` is inside the class of `R'`. The two
+polynomials are witness counts again, sums being pair kernels and products
+product kernels (`DescriptiveComplexity.CountPoly.witnessCount_kernel`). -/
+theorem countClass_subset_of_poly (p q : CountPoly) {S R S' R' : ℕ → ℕ → Prop}
+    (hS : ∀ c d, S c d → S' (p.eval c d) (q.eval c d))
+    (hR : ∀ c d, S c d → (R c d ↔ R' (p.eval c d) (q.eval c d))) :
+    countClass S R ⊆ countClass S' R' := by
+  rintro L _ P ⟨B, φ, B', φ', hφ⟩
+  refine ⟨_, (p.kernel B B' φ φ').2, _, (q.kernel B B' φ φ').2, fun A _ _ _ _ => ?_⟩
+  rw [CountPoly.witnessCount_kernel, CountPoly.witnessCount_kernel]
+  exact ⟨hS _ _ (hφ A).1, (hφ A).2.trans (hR _ _ (hφ A).1)⟩
+
 /-- The side condition and the relation may be weakened. -/
 private theorem countClass_subset {S R S' R' : ℕ → ℕ → Prop} (hS : ∀ c d, S c d → S' c d)
-    (hR : ∀ c d, S c d → (R c d ↔ R' c d)) : countClass S R ⊆ countClass S' R' := by
-  rintro L _ P ⟨B, φ, B', φ', hφ⟩
-  exact ⟨B, φ, B', φ', fun A _ _ _ _ =>
-    ⟨hS _ _ (hφ A).1, (hφ A).2.trans (hR _ _ (hφ A).1)⟩⟩
+    (hR : ∀ c d, S c d → (R c d ↔ R' c d)) : countClass S R ⊆ countClass S' R' :=
+  countClass_subset_of_poly .fst .snd hS hR
 
 /-- `UP ⊆ ⊕P`: at most one witness, and one is an odd number of them.
 Registered in the Lax archive as
@@ -237,21 +265,18 @@ theorem NP_subset_PP : NP ⊆ PP := by
 
 /-- **Swapping the two counts.** -/
 private theorem countClass_swap_subset (S R : ℕ → ℕ → Prop) :
-    countClass S R ⊆ countClass (fun c d => S d c) fun c d => R d c := by
-  rintro L _ P ⟨B, φ, B', φ', hφ⟩
-  exact ⟨B', φ', B, φ, fun A _ _ _ _ => hφ A⟩
+    countClass S R ⊆ countClass (fun c d => S d c) fun c d => R d c :=
+  countClass_subset_of_poly .snd .fst (fun _ _ h => h) fun _ _ _ => Iff.rfl
 
 /-- **Adding one to the first count**: the first kernel is paired with the
 kernel `⊤` over the block without variables. -/
 private theorem countClass_succ_subset (S R : ℕ → ℕ → Prop) :
     countClass S R ⊆ countClass (fun c d => ∃ c', c = c' + 1 ∧ S c' d) fun c d =>
-      ∃ c', c = c' + 1 ∧ R c' d := by
-  rintro L _ P ⟨B, φ, B', φ', hφ⟩
-  refine ⟨pairBlock B SOBlock.trivial, pairKernel B SOBlock.trivial φ ⊤, B', φ',
-    fun A _ _ _ _ => ?_⟩
-  rw [witnessCount_pairKernel, witnessCount_trivial_top]
-  exact ⟨⟨_, rfl, (hφ A).1⟩, (hφ A).2.trans
-    ⟨fun h => ⟨_, rfl, h⟩, fun ⟨c', hc, h⟩ => by rwa [Nat.add_right_cancel_iff.mp hc]⟩⟩
+      ∃ c', c = c' + 1 ∧ R c' d :=
+  countClass_subset_of_poly (.add .fst .one) .snd (fun c _ h => ⟨c, rfl, h⟩) fun c _ _ =>
+    ⟨fun h => ⟨c, rfl, h⟩, fun ⟨c', hc, h⟩ => by
+      have hc' : c + 1 = c' + 1 := hc
+      rwa [Nat.add_right_cancel_iff.mp hc']⟩
 
 /-- The complement of a problem of the class of `R` is in the class of
 `¬R`. -/
@@ -293,6 +318,40 @@ theorem compl_mem_PP {L : Language.{0, 0}} [L.IsRelational] {P : DecisionProblem
     obtain ⟨c', rfl⟩ : ∃ c', c = c' + 1 := ⟨c - 1, by omega⟩
     exact ⟨c', rfl, not_lt.mpr (Nat.le_of_lt_succ hc)⟩
 
+/-- **NP is the class of the problems defined by a nonzero witness count.**
+So NP is to “nonzero” what `⊕P` is to “odd”, and the decision version of a
+counting problem by that property is its support. -/
+theorem mem_NP_iff_mem_countClass₁ {L : Language.{0, 0}} [L.IsRelational]
+    (P : DecisionProblem L) : P ∈ NP ↔ P ∈ countClass₁ fun c => 0 < c := by
+  constructor
+  · intro hP
+    obtain ⟨C, hC, hCP⟩ := (mem_NP_iff_exists_sharpP_support P).mp hP
+    exact mem_countClass_of_sharpP hC hC fun A _ _ _ => ⟨trivial, (hCP A).symm⟩
+  · rintro ⟨B, φ, B', φ', hφ⟩
+    refine sigmaSODefinable_of_orderPull (k := 0) [B] rfl φ ?_
+    intro A _ _ _
+    constructor
+    · intro hP
+      refine ⟨finiteLinearOrder A, ?_⟩
+      let := finiteLinearOrder A
+      exact (witnessCount_pos_iff B φ A).mp ((hφ A).2.mp hP)
+    · rintro ⟨lo, hlo⟩
+      let := lo
+      exact (hφ A).2.mpr ((witnessCount_pos_iff B φ A).mpr hlo)
+
+/-- **coNP is the class of the problems defined by a zero witness count.** -/
+theorem mem_coNP_iff_mem_countClass₁ {L : Language.{0, 0}} [L.IsRelational]
+    (P : DecisionProblem L) : P ∈ coNP ↔ P ∈ countClass₁ fun c => c = 0 := by
+  rw [show P ∈ coNP ↔ Pᶜ ∈ NP from mem_piP_iff 1 P, mem_NP_iff_mem_countClass₁]
+  constructor
+  · intro h
+    have := compl_mem_countClass h
+    rw [DecisionProblem.compl_compl] at this
+    exact countClass_subset (fun _ _ _ => trivial) (fun c _ _ => by omega) this
+  · intro h
+    exact countClass_subset (fun _ _ _ => trivial) (fun c _ _ => by omega)
+      (compl_mem_countClass h)
+
 /-- `coNP ⊆ PP`.
 Registered in the Lax archive as
 [`Lax175070.CountClassInclusions.coNP_subset_PP`](https://laxarchive.org/lax-175070/Lax175070.CountClassInclusions.html#s-Lax175070.CountClassInclusions.coNP_subset_PP). -/
@@ -300,6 +359,78 @@ theorem coNP_subset_PP : coNP ⊆ PP := by
   intro L _ P hP
   rw [← DecisionProblem.compl_compl P]
   exact compl_mem_PP (NP_subset_PP ((mem_piP_iff 1 P).mp hP))
+
+/-- **`⊕P` is `Mod_2 P`**: a number is odd exactly when it is not a multiple
+of two. -/
+theorem mem_modP_two_iff {L : Language.{0, 0}} [L.IsRelational] (P : DecisionProblem L) :
+    P ∈ ModP 2 ↔ P ∈ ParityP :=
+  ⟨fun h => countClass_subset (fun _ _ _ => trivial)
+      (fun c _ _ => by rw [← even_iff_two_dvd, Nat.not_even_iff_odd]) h,
+    fun h => countClass_subset (fun _ _ _ => trivial)
+      (fun c _ _ => by rw [← even_iff_two_dvd, Nat.not_even_iff_odd]) h⟩
+
+/-- `UP ⊆ Mod_k P` for `k ≠ 1`: at most one witness, and one is not a multiple
+of `k`. -/
+theorem UP_subset_modP {k : ℕ} (hk : k ≠ 1) : UP ⊆ ModP k :=
+  countClass_subset (fun _ _ _ => trivial) fun c _ hc => by
+    rcases Nat.le_one_iff_eq_zero_or_eq_one.mp hc with rfl | rfl <;> simp [hk]
+
+/-- `UP ⊆ C₌P`: one witness is as many as the kernel `⊤` over the block
+without variables has. -/
+theorem UP_subset_CeqP : UP ⊆ CeqP :=
+  countClass_subset_of_poly .fst .one (fun _ _ _ => trivial) fun _ _ _ => Iff.rfl
+
+/-- **`Mod_p P ⊆ Mod_k P` when `p` divides `k ≠ 0`**: a number is a multiple of
+`p` exactly when `k / p` times it is a multiple of `k`. -/
+theorem modP_subset_modP_of_dvd {p k : ℕ} (hk : k ≠ 0) (h : p ∣ k) : ModP p ⊆ ModP k := by
+  obtain ⟨m, rfl⟩ := h
+  have hp : 0 < p := Nat.pos_of_ne_zero fun h0 => hk (by rw [h0, zero_mul])
+  have hm : 0 < m := Nat.pos_of_ne_zero fun h0 => hk (by rw [h0, mul_zero])
+  refine countClass_subset_of_poly (.mul (.nat m) .fst) .snd (fun _ _ _ => trivial)
+    fun c _ _ => not_congr ?_
+  simp only [CountPoly.eval, CountPoly.eval_nat]
+  rw [mul_comm p m]
+  exact (Nat.mul_dvd_mul_iff_left hm).symm
+
+/-- `coNP ⊆ C₌P`: a problem whose complement has a witness holds when there
+are as many witnesses as the kernel `⊥` has, namely none. -/
+theorem coNP_subset_CeqP : coNP ⊆ CeqP := by
+  intro L _ P hP
+  obtain ⟨C, hC, hCP⟩ := (mem_NP_iff_exists_sharpP_support Pᶜ).mp ((mem_piP_iff 1 P).mp hP)
+  refine mem_countClass_of_sharpP hC (ofKernel_mem_sharpP SOBlock.trivial ⊥) fun A _ _ _ => ?_
+  have h0 : witnessCount (L := L) SOBlock.trivial ⊥ A = 0 := by
+    rw [witnessCount, Nat.card_eq_zero]
+    exact Or.inl ⟨fun ⟨_, h⟩ => h⟩
+  rw [CountingProblem.ofKernel_apply, h0]
+  have hsup : 0 < C A ↔ ¬P A := hCP A
+  refine ⟨trivial, ?_⟩
+  constructor
+  · intro hp
+    by_contra h
+    exact hsup.mp (Nat.pos_of_ne_zero h) hp
+  · intro h
+    by_contra hp
+    have := hsup.mpr hp
+    omega
+
+/-- **`C₌P ⊆ PP`**: two numbers `c` and `d` are equal exactly when
+`c² + d² < 2cd + 1`, and both sides are witness counts, of sums of product
+kernels. -/
+theorem CeqP_subset_PP : CeqP ⊆ PP := by
+  refine countClass_subset_of_poly
+    (.add (.add (.mul .fst .snd) (.mul .fst .snd)) .one) (.add (.mul .fst .fst) (.mul .snd .snd))
+    (fun _ _ _ => trivial) fun c d _ => ?_
+  change c = d ↔ c * c + d * d < c * d + c * d + 1
+  constructor
+  · rintro rfl
+    omega
+  · intro h
+    by_contra hne
+    rcases Nat.lt_or_gt_of_ne hne with hlt | hlt
+    · obtain ⟨e, rfl⟩ := Nat.exists_eq_add_of_lt hlt
+      nlinarith [Nat.zero_le (e * e), Nat.zero_le e]
+    · obtain ⟨e, rfl⟩ := Nat.exists_eq_add_of_lt hlt
+      nlinarith [Nat.zero_le (e * e), Nat.zero_le e]
 
 end Inclusions
 
