@@ -68,3 +68,7 @@ jobs:
       # puts the toolchain's `lean` on the path.
       - name: Tests of the linter of formalize
         run: lake env formalize/tests/lint/run
+
+      # The stricter mode, for results on logarithmic space, has its own cases.
+      - name: Tests of the linter of formalize, stricter mode
+        run: CASES=space CODING_LINT_SPACE=1 lake env formalize/tests/lint/run
