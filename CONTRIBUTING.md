@@ -107,6 +107,22 @@ and how a numeric threshold can be encoded at all, are the two design questions
 that decide whether a problem is cheap or expensive to add. If either looks
 doubtful, an issue before the work will save you time.
 
+Two choices in the vocabulary can make a hardness statement false under
+first-order reductions although the result holds under polynomial-time ones:
+
+* **A number that is compared with the size of a set is written in unary**, as
+  a marked set of that many elements. A first-order formula cannot compare the
+  size of a set with a number written in binary, so a reduction cannot output a
+  set exactly as large as a binary number says. Binary is for the numbers a
+  problem does arithmetic on, such as weights, where a number is a set of bit
+  positions.
+* **The objects an instance speaks about are elements of the structure, not
+  numbers.** If the variables of an instance are “the numbers below a given
+  `n`”, a well-formed instance has to use every number from `0` to `n - 1`
+  without gaps, and a reduction then has to produce exactly `n` of them, which
+  is the comparison above again. A variable that is an element needs no
+  numbering.
+
 ## Conventions
 
 **Docstrings.** Mathlib style: a module docstring (`/-! # … -/`) on every file
