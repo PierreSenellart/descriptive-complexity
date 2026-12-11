@@ -8,6 +8,7 @@ module
 public import DescriptiveComplexity.Problems.CircuitNumber.Membership
 public import DescriptiveComplexity.Problems.CircuitNumber.Hardness
 public import DescriptiveComplexity.Problems.CircuitNumber.SharpP
+public import DescriptiveComplexity.Counting.FPSPACE
 import DescriptiveComplexity.Problems.CircuitNumber.Junk
 import DescriptiveComplexity.Counting.Digits.NormalForm
 import all DescriptiveComplexity.Problems.CircuitNumber.Junk
@@ -125,5 +126,9 @@ which is the number of witnesses of an existential second-order sentence. -/
 theorem FP_subset_sharpP : FP ⊆ SharpP := fun _ _ _ h => by
   obtain ⟨f⟩ := (FPDefinable.digitDefinable h).nonempty_orderedParsimonious
   exact SharpP.mem_of_orderedParsimonious f circuitNumber_mem_sharpP
+
+/-- **`FP ⊆ FPSPACE`**, through `#P`. -/
+theorem FP_subset_FPSPACE : FP ⊆ FPSPACE :=
+  fun _ _ _ h => sharpP_subset_FPSPACE (FP_subset_sharpP h)
 
 end DescriptiveComplexity

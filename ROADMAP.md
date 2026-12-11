@@ -862,6 +862,118 @@ Two design decisions to take before the first file:
   instance and is the reductions' business, feasibility is about a solution
   and is the reader's.
 
+## 10. Classes and inclusions the class diagram lacks
+
+The diagram of the README shows where the library is thin: one arrow from AC⁰
+to L, one from EXPSPACE to R, nothing above RE, and a counting side reduced to
+two classes. The items below are what would fill it, the counting ones first
+since they reuse the most: witness counts, the pair and product kernels and
+`countClass_subset_of_poly` (`Counting/KernelPair.lean`,
+`Counting/DecisionClasses.lean`), the quantitative logics, and the unique
+certificate of a least fixed point (`StageComparison.lean`).
+
+**Counting classes**
+
+- **FPSPACE, the rest** [M each]: the class is defined by QSO(PFP), contains
+  `#P`, and has PSPACE as its nonzero problems (`Counting/FPSPACE.lean`,
+  `Counting/FPSPACESupport.lean`). Missing: the fragment QFO(PFP), which
+  captures the functions with polynomially many digits, for which closure is
+  `QTerm.pull` with `StepDef.pfpValue_pull`, and whose inclusion of `#P` is a
+  real construction (a partial fixed point enumerating the assignments of a
+  block and incrementing a binary counter); first-order sums and products
+  *above* second-order binders, which `QSOTerm` leaves out and which cost the
+  tag enumeration of `QTerm.pull` once more; a complete problem; and the
+  capture theorem, which needs a machine writing a number in polynomial space.
+- **The hierarchy inside `#P` by quantifier prefix** [M–L]: Saluja,
+  Subrahmanyam, and Thakur (1995) classify a counting problem by the prefix of
+  the first-order kernel whose witnesses it counts, over ordered structures:
+  `#Σ₀ ⊊ #Σ₁ ⊊ #Π₁ ⊊ #Σ₂ ⊊ #Π₂ = #P`. It is descriptive by definition, so the
+  classes cost a predicate on kernels and nothing else, and the collapse at
+  `#Π₂` is a normal form of first-order sentences under a guessed Skolem
+  relation. The strict inclusions are the content: each is witnessed by a
+  catalog problem (`#3DNF` in `#Σ₁`, `#3SAT` in `#Π₁`, `#DNF` in `#Σ₂`,
+  Hamilton cycles needing `#Π₂`), and each separation is an inexpressibility
+  argument on kernels, so price them with §5 and state first the inclusions
+  and the memberships. Their theorem that every problem of `#Σ₁` has a
+  randomized approximation scheme is out of scope, there being no randomness.
+- **TotP** [M]: the problems of `#P` whose decision version is easy and that
+  are self-reducible; equivalently the number of leaves, minus one, of a
+  polynomial-time binary branching process. It is the class of the “under
+  weaker reductions” row of the README (`#DNF`, `#Monotone-2SAT`, independent
+  sets), which are not parsimoniously `#P`-complete unless `NP ⊆ PTIME`
+  (`NP_subset_PTIME_of_sharpP_parsimoniousHard`) and so have no class of their
+  own here. The design question is which definition to take without a
+  machine: a logical one exists in the quantitative-logic line of Arenas,
+  Muñoz, and Riveros, and should be read before anything is written.
+- **Counting in logarithmic space** [L]: `#L` (accepting paths of an NL
+  machine, i.e., paths in a graph), `⊕L`, and `GapL` with the determinant
+  complete for it. They stand beside L and NL as FP and `#P` stand beside PTIME
+  and NP, and `#L` has a transitive-closure flavor the library has the
+  vocabulary for: count the walks FO(TC) only asks the existence of. What is
+  missing is a counting semantics for transitive closure, and integers for
+  `GapL`.
+- **GapP, and integer-valued problems** [M]: differences of two `#P`
+  functions. PP and `C₌P` are already defined by two counts, which is the
+  characterization by gap functions with the integers left out; a class of
+  integer-valued problems would let “the gap is positive” and “the gap is
+  zero” be stated of one function, and is the prerequisite of `GapL`.
+- **`R` of FP, for a property `R` of numbers** [M]: PTIME is the class of the
+  supports of FP (`mem_PTIME_iff_exists_FP_support`), i.e., `R` = “nonzero”.
+  The general statement – the decision version of a problem of FP by `R` is in
+  PTIME whenever `R` is polynomial-time on binary digits, and likewise the
+  comparison of two problems of FP – needs the digits, which
+  `FPDefinable.digitDefinable` supplies: parity is the last digit, and a
+  comparison is a first-order walk down two digit relations. With it the
+  count classes of FP collapse to PTIME, the counterpart of
+  `countClass_subset_PSPACE`.
+- **Whether `⊕P` is the parities of `#P` functions** [M, possibly open here]:
+  a problem of a count class is given by kernels whose witness counts may
+  depend on the order, only the property being order-invariant, so “`⊕P` is
+  the class of `C.decide Odd` for `C ∈ #P`” is not what is proved – only that
+  every such problem *reduces* to one (`decide_sharpSat_countClass₁_complete`).
+  Either prove it (canonize the order inside the kernel, e.g., by counting
+  pairs of an order and a witness and dividing, which parity does not allow
+  directly) or record a reason it fails.
+
+**Inclusions and complements between the classes already there**
+
+- **The complement classes of the count classes** [S]: co-`C₌P`, coUP, and
+  co-`Mod_k P` are `countClass` at the negated relation (`compl_mem_countClass`
+  is the proof), and `NP ⊆ co-C₌P ⊆ PP` is then two lines. Worth a box only if
+  the diagram should show where NP attaches to `C₌P`.
+- **`DP ⊆ PP`** [L, a theorem of its own]: PP is closed under intersection
+  (Beigel, Reingold, and Spielman 1995), by approximating the sign function
+  with a rational function of low degree. Nothing else in the library needs
+  the tool; do it for the result or not at all.
+- **`Mod_k P` in general** [M]: `Mod_p P ⊆ Mod_k P` for `p` dividing `k` is
+  `modP_subset_modP_of_dvd`. The rest of the picture – `Mod_{p^e} P = Mod_p P`,
+  closure of `Mod_p P` under complement and intersection for `p` prime – needs
+  binomial coefficients of a witness count, i.e., a kernel choosing `j`
+  witnesses at once, which an order on the assignments gives.
+- **Alternation equalities** [M each]: `EXPTIME = APSPACE` is proved; the two
+  below it, PSPACE as alternating polynomial time and PTIME as alternating
+  logarithmic space, are not stated, though GAME (alternating reachability)
+  and QSAT are the complete problems that carry them. Each is a machine bridge
+  of §6 more than a new idea.
+
+**Gaps in the chain**
+
+- **Between AC⁰ and L**: TC⁰ by FO(COUNT), with ACC⁰ beside it, is the item of
+  §3; it is also where a logic first *counts*, which ties the first-order
+  column of the diagram to the counting one.
+- **The `k`-fold exponential classes** [L]: between EXPSPACE and R the
+  diagram has one arrow. The descriptive route is to iterate the exponential
+  expansion that gives NEXPTIME and EXPSPACE (`Exponential/`), an expansion of
+  an expansion being a set of sets of tuples, i.e., third-order quantification;
+  the union over `k` is ELEMENTARY. Price the composition of two expansions
+  first: `Exponential/` composes an expansion with an interpretation in one
+  order only.
+- **The arithmetical hierarchy** [M–L]: `Σ⁰₂` and `Π⁰₂` above RE and co-RE, by
+  alternating a universal quantifier over invented values with the existential
+  one of `∃SO[new]`; TOT and FIN are the complete problems, and `R ≠ RE`
+  relativizes to give strictness, the one place in the diagram where every
+  arrow would be proved strict.
+
 ## Suggested ordering (value vs. prerequisite chains)
 
 Nothing here is a prerequisite of anything else here, so the order is a
@@ -931,6 +1043,12 @@ provable rather than merely reasonable.
   inhabits a class that is empty: the three exponential classes have complete
   problems already. `PTIME ≠ EXPTIME` (§4) is deferred harder still, being
   research-level and sharing its evaluator with two other items.
+
+- The classes of §10, none of them urgent. The cheapest with content are the
+  hierarchy inside `#P` (inclusions and memberships before separations) and
+  `R` of FP; the complement classes are an afternoon; the logarithmic-space
+  counting classes, the `k`-fold exponentials and `DP ⊆ PP` are each a
+  project.
 
 This weighting assumes the goal is research output and formalization firsts. If
 the near-term goal is the course companion of §7, the cookbook and catalog

@@ -92,7 +92,10 @@ first-order logic, which Mathlib already has.
   Valiant's theorem) and query evaluation over probabilistic databases. FP is
   defined by the quantitative logic of Arenas, Muñoz and Riveros, with its own
   complete problems, and is inside `#P` (`FP_subset_sharpP`). Both classes have
-  their machine bridge.
+  their machine bridge. Above them is FPSPACE, defined by second-order sums
+  and products over a partial fixed point; PSPACE is exactly its nonzero
+  problems (`mem_PSPACE_iff_exists_FPSPACE_support`), as PTIME is for FP and
+  NP for `#P`.
 * Lower bounds, none of them conditional on a complexity assumption:
   Ehrenfeucht–Fraïssé games on finite structures, and the inexpressibility of
   EVEN even when the sentence is given a linear order (`even_not_foDefinable`),
@@ -170,7 +173,10 @@ flowchart BT
   P -- "count ≠ 0" --- FP
   NP -- "count ≠ 0" --- SharpP
   coNP -- "count = 0" --- SharpP
-  linkStyle 31,32,33 stroke:#9a7b1f,color:#9a7b1f
+  FPSPACE(["<b>FPSPACE</b><br/>QSO(PFP)"])
+  SharpP --> FPSPACE
+  FPSPACE -- "count ≠ 0" --- PSPACE
+  linkStyle 31,32,33,35 stroke:#9a7b1f,color:#9a7b1f
   classDef fo fill:#cfe2f3,stroke:#3d6a99,color:#000
   classDef so fill:#d9ead3,stroke:#4f7a43,color:#000
   classDef cnt fill:#fff2cc,stroke:#9a7b1f,color:#000
@@ -178,7 +184,7 @@ flowchart BT
   classDef inv fill:#d9d2e9,stroke:#5f4b8b,color:#000
   class AC0,L,NL,P fo
   class NP,coNP,DP,Sk,Pk,PH so
-  class UP,ParP,ModP,PP,CeqP,FP,SharpP cnt
+  class UP,ParP,ModP,PP,CeqP,FP,SharpP,FPSPACE cnt
   class PSPACE,EXP,EXPSPACE op
   class NEXP,coNEXP,R,RE,coRE inv
   style AC0 stroke-dasharray: 5 5
@@ -189,7 +195,7 @@ arithmetic or an operator (blue); second-order quantifier prefixes (green);
 counting, of the witnesses of second-order sentences or by a quantitative
 logic (yellow); second-order logic with an operator (orange); and value
 invention, i.e., second-order quantification over new elements (purple).
-The two rounded classes are classes of counting problems, so no inclusion
+The rounded classes are classes of counting problems, so no inclusion
 relates them to the others, only to each other: a line in the color of the
 counting boxes, which is not an inclusion, joins a counting class to the class
 of the problems asking whether one of its counts is nonzero, or zero.
@@ -238,6 +244,7 @@ Here a problem attaches a number to each instance. Completeness is under
 | --- | --- | --- | --- |
 | **FP** | QFO(LFP): sums and products of polynomial-time conditions; equivalently, binary digits computed by a least fixed point | deterministic polynomial-time Turing machine writing a number | the number written by a circuit · by unit propagation on a Horn formula · by such a machine |
 | **#P** | the number of witnesses of an ∃SO sentence, equivalently a term of ΣQSO(FO) | nondeterministic polynomial-time Turing machine, counting its accepting runs | **SAT-family:** #SAT · #3SAT · #1-in-SAT<br>**Solutions of the threshold size:** #Clique · #Independent Set · #Vertex Cover · #Set Packing · #Set Cover · #Hitting Set · #Dominating Set · #Feedback Vertex Set · #Feedback Arc Set · #Steiner Tree<br>**Others:** #Exact Cover · #Knapsack · #0-1 Integer Programming · #Hamilton Circuit (directed & undirected) · counting the accepting runs of such a machine<br>**Under weaker reductions:** #DNF · #2SAT · #HORN-SAT · #Monotone-2SAT · #NAE-SAT · #Set Splitting · #3-Colorability · counting all independent sets or vertex covers · #BIS · #PP2DNF · the permanent (#Cycle Cover) |
+| **FPSPACE** | QSO(PFP): second-order sums and products over a partial fixed point | — | — |
 
 The decision classes defined by a property of such a count, ⊕P, Mod_k P, PP,
 C₌P and UP, are defined too, with the inclusions between them and PTIME, NP,

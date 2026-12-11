@@ -127,6 +127,10 @@ public import DescriptiveComplexity.Counting.KernelPair
 public import DescriptiveComplexity.Counting.DecisionClasses
 public import DescriptiveComplexity.Counting.UpperBounds
 public import DescriptiveComplexity.Counting.Indicator
+public import DescriptiveComplexity.Counting.FPSPACE
+public import DescriptiveComplexity.Counting.FPSPACESupport
+public import DescriptiveComplexity.PSpaceBoolean
+public import DescriptiveComplexity.FixedPointPartialValue
 public import DescriptiveComplexity.Problems.MarkCount
 public import DescriptiveComplexity.MarkWalk
 public import DescriptiveComplexity.StageComparison
@@ -2587,6 +2591,29 @@ pulled relations hold only of points of the domain
   (`DescriptiveComplexity.mem_FP_of_relOrderedParsimonious`). The statement was
   not found in the literature; under polynomial-time reductions it would be
   empty, every function of FP being complete.
+* **FPSPACE** (`DescriptiveComplexity.FPSPACE`,
+  `DescriptiveComplexity.Counting.FPSPACE`): the counting counterpart of
+  PSPACE, defined by QSO(PFP), the logic that captures it
+  ([Arenas, Muñoz, Riveros 2020][arenas2020descriptive], Section 4): a term
+  with second-order sums and products (`DescriptiveComplexity.QSOTerm`), read
+  at the value of a partial fixed point (`DescriptiveComplexity.QPFPDef`). The
+  class is closed under parsimonious reductions, the term being pulled back
+  through an interpretation with its second-order binders
+  (`DescriptiveComplexity.QSOTerm.eval_pull`), and it contains `#P`, a
+  witness count being one second-order sum
+  (`DescriptiveComplexity.sharpP_subset_FPSPACE`), hence FP
+  (`DescriptiveComplexity.FP_subset_FPSPACE`). **PSPACE is the nonzero
+  problems of FPSPACE**
+  (`DescriptiveComplexity.mem_PSPACE_iff_exists_FPSPACE_support`,
+  `DescriptiveComplexity.Counting.FPSPACESupport`), as PTIME is those of FP
+  and NP those of `#P`: whether a term is nonzero turns its second-order sums
+  into existential blocks and its products into universal ones, and the value
+  of the fixed point is guessed as a block and checked. This rests on PSPACE
+  being closed under intersection and union
+  (`DescriptiveComplexity.mem_PSPACE_of_and`,
+  `DescriptiveComplexity.mem_PSPACE_of_or`, `DescriptiveComplexity.PSpaceBoolean`),
+  two partial fixed points being run side by side. Not formalized: the capture
+  theorem.
 * **`FP ⊆ #P`** (`DescriptiveComplexity.FP_subset_sharpP`,
   `DescriptiveComplexity.Problems.CircuitNumber.SharpP`). The number written
   by a circuit is the number of witnesses of an existential second-order
