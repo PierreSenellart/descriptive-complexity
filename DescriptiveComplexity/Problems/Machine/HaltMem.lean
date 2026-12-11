@@ -9,7 +9,7 @@ import DescriptiveComplexity.Syntax
 public import DescriptiveComplexity.Problems.Machine.HaltFin
 import DescriptiveComplexity.RecursivelyEnumerable
 public import DescriptiveComplexity.Problems.FinSat
-import Mathlib.Tactic.FinCases
+public import DescriptiveComplexity.SecondOrderNewKernel
 import all DescriptiveComplexity.Problems.Machine.HaltFin
 import all DescriptiveComplexity.SecondOrderNew
 
@@ -50,6 +50,8 @@ open FirstOrder
 open Language Structure
 
 namespace Halt
+
+open NewKernel
 
 /-! ### The second-order block -/
 
@@ -98,14 +100,7 @@ def runBlock : SOBlock where
 
 /-- The vocabulary of the kernel: that of the instance, the marker `old` of the
 original elements, and the nine relation variables. -/
-abbrev runLang : Language := soLang (newLang Language.turing) [runBlock]
-
-/-- A relation symbol of the instance, in the kernel's vocabulary. -/
-abbrev instSym {n : ℕ} (R : Language.turing.Relations n) : runLang.Relations n :=
-  Sum.inl (Sum.inl R)
-
-/-- The marker of the original elements, in the kernel's vocabulary. -/
-abbrev oldSym : runLang.Relations 1 := Sum.inl (Sum.inr Language.oldSym)
+abbrev runLang : Language := kLang Language.turing runBlock
 
 /-- The relation variable of the time points. -/
 abbrev timeSym : runLang.Relations 1 := Sum.inr ⟨RunIx.time, rfl⟩
@@ -139,44 +134,6 @@ abbrev symSym : runLang.Relations 4 := Sum.inr ⟨RunIx.sym, rfl⟩
 section Structures
 
 variable {A : Type} [Language.turing.Structure A] {m : ℕ}
-
-/-- The vocabulary of the instance, read on the extended universe. -/
-noncomputable scoped instance extTuring : Language.turing.Structure (A ⊕ Fin m) :=
-  extBase Language.turing A m
-
-/-- The structure the kernel is read in: the extended structure together with
-an assignment of the relation variables. -/
-@[instance_reducible]
-noncomputable def certStr (ρ : runBlock.Assignment (A ⊕ Fin m)) :
-    runLang.Structure (A ⊕ Fin m) :=
-  @sumStructure (newLang Language.turing) runBlock.lang (A ⊕ Fin m)
-    (extStructure Language.turing A m) (runBlock.structure ρ)
-
-/-! ### The instance, read on the extended universe -/
-
-private theorem relMap_inl {k : ℕ} (R : Language.turing.Relations k) (y : Fin k → A) :
-    RelMap (L := Language.turing) (M := A ⊕ Fin m) R (fun i => Sum.inl (y i)) ↔ RelMap R y := by
-  constructor
-  · rintro ⟨y', hy', h⟩
-    have hyy : y = y' := funext fun i => Sum.inl_injective (hy' i)
-    rw [hyy]
-    exact h
-  · exact fun h => ⟨y, fun _ => rfl, h⟩
-
-@[simp]
-theorem relMap_inl₁ (R : Language.turing.Relations 1) (a : A) :
-    RelMap (L := Language.turing) (M := A ⊕ Fin m) R ![Sum.inl a] ↔ RelMap R ![a] := by
-  have h : (![Sum.inl a] : Fin 1 → A ⊕ Fin m) = fun i => Sum.inl (![a] i) := by
-    funext i; fin_cases i; rfl
-  rw [h, relMap_inl]
-
-@[simp]
-theorem relMap_inl₂ (R : Language.turing.Relations 2) (a b : A) :
-    RelMap (L := Language.turing) (M := A ⊕ Fin m) R ![Sum.inl a, Sum.inl b] ↔
-      RelMap R ![a, b] := by
-  have h : (![Sum.inl a, Sum.inl b] : Fin 2 → A ⊕ Fin m) = fun i => Sum.inl (![a, b] i) := by
-    funext i; fin_cases i <;> rfl
-  rw [h, relMap_inl]
 
 /-! ### The certificate an assignment carries
 
@@ -236,19 +193,9 @@ variable {ρ : runBlock.Assignment (A ⊕ Fin m)} {γ : Type}
 
 /-! ### Atomic formulas -/
 
-/-- An atom of a unary relation of the instance. -/
-noncomputable def instF₁ (R : Language.turing.Relations 1) (x : γ) : runLang.Formula γ :=
-  fo%[x] (instSym R)(x)
-
-/-- An atom of a binary relation of the instance. -/
-noncomputable def instF₂ (R : Language.turing.Relations 2) (x y : γ) : runLang.Formula γ :=
-  fo%[x, y] (instSym R)(x, y)
-
-/-- `x` is an original element. -/
-noncomputable def oldF (x : γ) : runLang.Formula γ := fo%[x] oldSym(x)
-
-/-- Equality of two variables. -/
-noncomputable def eqF (x y : γ) : runLang.Formula γ := fo%[x, y] x ≐ y
+/-- Equality of two variables, in the kernel's vocabulary. -/
+noncomputable abbrev eqC (x y : γ) : runLang.Formula γ :=
+  eqF Language.turing runBlock x y
 
 /-- `x` is a time point. -/
 noncomputable def timeF (x : γ) : runLang.Formula γ := fo%[x] timeSym(x)
@@ -278,333 +225,155 @@ noncomputable def hdCF (t p : γ) : runLang.Formula γ := fo%[t, p] hdCSym(t, p)
 noncomputable def symF (t z p a : γ) : runLang.Formula γ := fo%[t, z, p, a] symSym(t, z, p, a)
 
 @[simp]
-theorem realize_instF₁ (R : Language.turing.Relations 1) (x : γ) (v : γ → A ⊕ Fin m) :
-    @Formula.Realize runLang _ (certStr ρ) γ (instF₁ R x) v ↔
-      RelMap (L := Language.turing) R ![v x] := by
-  let : runLang.Structure (A ⊕ Fin m) := certStr ρ
-  rw [instF₁, Formula.realize_rel₁]
-  exact Iff.rfl
-
-@[simp]
-theorem realize_instF₂ (R : Language.turing.Relations 2) (x y : γ) (v : γ → A ⊕ Fin m) :
-    @Formula.Realize runLang _ (certStr ρ) γ (instF₂ R x y) v ↔
-      RelMap (L := Language.turing) R ![v x, v y] := by
-  let : runLang.Structure (A ⊕ Fin m) := certStr ρ
-  rw [instF₂, Formula.realize_rel₂]
-  exact Iff.rfl
-
-@[simp]
-theorem realize_oldF (x : γ) (v : γ → A ⊕ Fin m) :
-    @Formula.Realize runLang _ (certStr ρ) γ (oldF x) v ↔ IsOld (v x) := by
-  let : runLang.Structure (A ⊕ Fin m) := certStr ρ
-  rw [oldF, Formula.realize_rel₁]
-  exact Iff.rfl
-
-@[simp]
-theorem realize_eqF (x y : γ) (v : γ → A ⊕ Fin m) :
-    @Formula.Realize runLang _ (certStr ρ) γ (eqF x y) v ↔ v x = v y := by
-  let : runLang.Structure (A ⊕ Fin m) := certStr ρ
-  rw [eqF, Formula.realize_equal]
-  exact Iff.rfl
-
-@[simp]
 theorem realize_timeF (x : γ) (v : γ → A ⊕ Fin m) :
-    @Formula.Realize runLang _ (certStr ρ) γ (timeF x) v ↔ ρ RunIx.time ![v x] := by
-  let : runLang.Structure (A ⊕ Fin m) := certStr ρ
+    @Formula.Realize runLang _ (kStr ρ) γ (timeF x) v ↔ ρ RunIx.time ![v x] := by
+  let : runLang.Structure (A ⊕ Fin m) := kStr ρ
   rw [timeF, Formula.realize_rel₁]
   exact Iff.rfl
 
 @[simp]
 theorem realize_tleF (x y : γ) (v : γ → A ⊕ Fin m) :
-    @Formula.Realize runLang _ (certStr ρ) γ (tleF x y) v ↔ ρ RunIx.tle ![v x, v y] := by
-  let : runLang.Structure (A ⊕ Fin m) := certStr ρ
+    @Formula.Realize runLang _ (kStr ρ) γ (tleF x y) v ↔ ρ RunIx.tle ![v x, v y] := by
+  let : runLang.Structure (A ⊕ Fin m) := kStr ρ
   rw [tleF, Formula.realize_rel₂]
   exact Iff.rfl
 
 @[simp]
 theorem realize_pageF (x : γ) (v : γ → A ⊕ Fin m) :
-    @Formula.Realize runLang _ (certStr ρ) γ (pageF x) v ↔ ρ RunIx.page ![v x] := by
-  let : runLang.Structure (A ⊕ Fin m) := certStr ρ
+    @Formula.Realize runLang _ (kStr ρ) γ (pageF x) v ↔ ρ RunIx.page ![v x] := by
+  let : runLang.Structure (A ⊕ Fin m) := kStr ρ
   rw [pageF, Formula.realize_rel₁]
   exact Iff.rfl
 
 @[simp]
 theorem realize_pleF (x y : γ) (v : γ → A ⊕ Fin m) :
-    @Formula.Realize runLang _ (certStr ρ) γ (pleF x y) v ↔ ρ RunIx.ple ![v x, v y] := by
-  let : runLang.Structure (A ⊕ Fin m) := certStr ρ
+    @Formula.Realize runLang _ (kStr ρ) γ (pleF x y) v ↔ ρ RunIx.ple ![v x, v y] := by
+  let : runLang.Structure (A ⊕ Fin m) := kStr ρ
   rw [pleF, Formula.realize_rel₂]
   exact Iff.rfl
 
 @[simp]
 theorem realize_zeroF (x : γ) (v : γ → A ⊕ Fin m) :
-    @Formula.Realize runLang _ (certStr ρ) γ (zeroF x) v ↔ ρ RunIx.zero ![v x] := by
-  let : runLang.Structure (A ⊕ Fin m) := certStr ρ
+    @Formula.Realize runLang _ (kStr ρ) γ (zeroF x) v ↔ ρ RunIx.zero ![v x] := by
+  let : runLang.Structure (A ⊕ Fin m) := kStr ρ
   rw [zeroF, Formula.realize_rel₁]
   exact Iff.rfl
 
 @[simp]
 theorem realize_stF (t q : γ) (v : γ → A ⊕ Fin m) :
-    @Formula.Realize runLang _ (certStr ρ) γ (stF t q) v ↔ ρ RunIx.st ![v t, v q] := by
-  let : runLang.Structure (A ⊕ Fin m) := certStr ρ
+    @Formula.Realize runLang _ (kStr ρ) γ (stF t q) v ↔ ρ RunIx.st ![v t, v q] := by
+  let : runLang.Structure (A ⊕ Fin m) := kStr ρ
   rw [stF, Formula.realize_rel₂]
   exact Iff.rfl
 
 @[simp]
 theorem realize_hdPF (t z : γ) (v : γ → A ⊕ Fin m) :
-    @Formula.Realize runLang _ (certStr ρ) γ (hdPF t z) v ↔ ρ RunIx.hdP ![v t, v z] := by
-  let : runLang.Structure (A ⊕ Fin m) := certStr ρ
+    @Formula.Realize runLang _ (kStr ρ) γ (hdPF t z) v ↔ ρ RunIx.hdP ![v t, v z] := by
+  let : runLang.Structure (A ⊕ Fin m) := kStr ρ
   rw [hdPF, Formula.realize_rel₂]
   exact Iff.rfl
 
 @[simp]
 theorem realize_hdCF (t p : γ) (v : γ → A ⊕ Fin m) :
-    @Formula.Realize runLang _ (certStr ρ) γ (hdCF t p) v ↔ ρ RunIx.hdC ![v t, v p] := by
-  let : runLang.Structure (A ⊕ Fin m) := certStr ρ
+    @Formula.Realize runLang _ (kStr ρ) γ (hdCF t p) v ↔ ρ RunIx.hdC ![v t, v p] := by
+  let : runLang.Structure (A ⊕ Fin m) := kStr ρ
   rw [hdCF, Formula.realize_rel₂]
   exact Iff.rfl
 
 @[simp]
 theorem realize_symF (t z p a : γ) (v : γ → A ⊕ Fin m) :
-    @Formula.Realize runLang _ (certStr ρ) γ (symF t z p a) v ↔
+    @Formula.Realize runLang _ (kStr ρ) γ (symF t z p a) v ↔
       ρ RunIx.sym ![v t, v z, v p, v a] := by
-  let : runLang.Structure (A ⊕ Fin m) := certStr ρ
+  let : runLang.Structure (A ⊕ Fin m) := kStr ρ
   rw [symF, realize_rel₄]
   exact Iff.rfl
 
 /-! ### Naming the symbols of the instance -/
 
 /-- Being a position. -/
-noncomputable def posnF (x : γ) : runLang.Formula γ := instF₁ tmPosn x
+noncomputable def posnF (x : γ) : runLang.Formula γ := instF₁ runBlock tmPosn x
 
 /-- The order on positions. -/
-noncomputable def leF (x y : γ) : runLang.Formula γ := instF₂ tmLe x y
+noncomputable def leF (x y : γ) : runLang.Formula γ := instF₂ runBlock tmLe x y
 
 /-- Being a transition. -/
-noncomputable def trF (x : γ) : runLang.Formula γ := instF₁ tmTr x
+noncomputable def trF (x : γ) : runLang.Formula γ := instF₁ runBlock tmTr x
 
 /-- Being a start state. -/
-noncomputable def startF (x : γ) : runLang.Formula γ := instF₁ tmStart x
+noncomputable def startF (x : γ) : runLang.Formula γ := instF₁ runBlock tmStart x
 
 /-- Being an accepting state. -/
-noncomputable def accF (x : γ) : runLang.Formula γ := instF₁ tmAcc x
+noncomputable def accF (x : γ) : runLang.Formula γ := instF₁ runBlock tmAcc x
 
 /-- Being the blank symbol. -/
-noncomputable def blankF (x : γ) : runLang.Formula γ := instF₁ tmBlank x
+noncomputable def blankF (x : γ) : runLang.Formula γ := instF₁ runBlock tmBlank x
 
 /-- Moving the head right. -/
-noncomputable def rightF (x : γ) : runLang.Formula γ := instF₁ tmRight x
+noncomputable def rightF (x : γ) : runLang.Formula γ := instF₁ runBlock tmRight x
 
 /-- The state a transition applies in. -/
-noncomputable def srcF (x y : γ) : runLang.Formula γ := instF₂ tmSrc x y
+noncomputable def srcF (x y : γ) : runLang.Formula γ := instF₂ runBlock tmSrc x y
 
 /-- The symbol a transition reads. -/
-noncomputable def readF (x y : γ) : runLang.Formula γ := instF₂ tmRead x y
+noncomputable def readF (x y : γ) : runLang.Formula γ := instF₂ runBlock tmRead x y
 
 /-- The state a transition moves to. -/
-noncomputable def dstF (x y : γ) : runLang.Formula γ := instF₂ tmDst x y
+noncomputable def dstF (x y : γ) : runLang.Formula γ := instF₂ runBlock tmDst x y
 
 /-- The symbol a transition writes. -/
-noncomputable def writeF (x y : γ) : runLang.Formula γ := instF₂ tmWrite x y
+noncomputable def writeF (x y : γ) : runLang.Formula γ := instF₂ runBlock tmWrite x y
 
 /-- The initial contents of a cell. -/
-noncomputable def inpF (x y : γ) : runLang.Formula γ := instF₂ tmInp x y
-
-/-! ### Guarded quantifiers
-
-Every quantifier of the kernel ranges over one of the two sorts of the extended
-universe – the original elements, marked by `old`, and the invented values –
-and is guarded accordingly. A variable is named by its distance from its
-binder: `vr0` is bound by the innermost guarded quantifier, `vr1` by the one
-just outside it, and so on. -/
-
-/-- A variable of the enclosing scope, seen from inside one guarded
-quantifier. -/
-abbrev up {γ : Type} (x : γ) : γ ⊕ Unit := Sum.inl x
-
-/-- The variable bound by the innermost guarded quantifier. -/
-abbrev vr0 {γ : Type} : γ ⊕ Unit := Sum.inr ()
-
-/-- The variable bound one guarded quantifier further out. -/
-abbrev vr1 {γ : Type} : (γ ⊕ Unit) ⊕ Unit := up vr0
-
-/-- The variable bound two guarded quantifiers further out. -/
-abbrev vr2 {γ : Type} : ((γ ⊕ Unit) ⊕ Unit) ⊕ Unit := up vr1
-
-/-- The variable bound three guarded quantifiers further out. -/
-abbrev vr3 {γ : Type} : (((γ ⊕ Unit) ⊕ Unit) ⊕ Unit) ⊕ Unit := up vr2
-
-/-- The variable bound four guarded quantifiers further out. -/
-abbrev vr4 {γ : Type} : ((((γ ⊕ Unit) ⊕ Unit) ⊕ Unit) ⊕ Unit) ⊕ Unit := up vr3
-
-/-- The variable bound five guarded quantifiers further out. -/
-abbrev vr5 {γ : Type} : (((((γ ⊕ Unit) ⊕ Unit) ⊕ Unit) ⊕ Unit) ⊕ Unit) ⊕ Unit := up vr4
-
-/-- The variable bound six guarded quantifiers further out. -/
-abbrev vr6 {γ : Type} :
-    ((((((γ ⊕ Unit) ⊕ Unit) ⊕ Unit) ⊕ Unit) ⊕ Unit) ⊕ Unit) ⊕ Unit := up vr5
-
-/-- The variable bound seven guarded quantifiers further out. -/
-abbrev vr7 {γ : Type} :
-    (((((((γ ⊕ Unit) ⊕ Unit) ⊕ Unit) ⊕ Unit) ⊕ Unit) ⊕ Unit) ⊕ Unit) ⊕ Unit := up vr6
-
-/-- The variable bound eight guarded quantifiers further out. -/
-abbrev vr8 {γ : Type} :
-    ((((((((γ ⊕ Unit) ⊕ Unit) ⊕ Unit) ⊕ Unit) ⊕ Unit) ⊕ Unit) ⊕ Unit) ⊕ Unit) ⊕ Unit := up vr7
-
-/-- The variable bound nine guarded quantifiers further out. -/
-abbrev vr9 {γ : Type} :
-    (((((((((γ ⊕ Unit) ⊕ Unit) ⊕ Unit) ⊕ Unit) ⊕ Unit) ⊕ Unit) ⊕ Unit) ⊕ Unit) ⊕ Unit) ⊕ Unit :=
-  up vr8
-
-/-- The variable bound ten guarded quantifiers further out. -/
-abbrev vr10 {γ : Type} :
-    ((((((((((γ ⊕ Unit) ⊕ Unit) ⊕ Unit) ⊕ Unit) ⊕ Unit) ⊕ Unit) ⊕ Unit) ⊕ Unit) ⊕ Unit) ⊕
-      Unit) ⊕ Unit := up vr9
-
-/-- The variable bound eleven guarded quantifiers further out. -/
-abbrev vr11 {γ : Type} :
-    (((((((((((γ ⊕ Unit) ⊕ Unit) ⊕ Unit) ⊕ Unit) ⊕ Unit) ⊕ Unit) ⊕ Unit) ⊕ Unit) ⊕ Unit) ⊕
-      Unit) ⊕ Unit) ⊕ Unit := up vr10
-
-/-- The variable bound twelve guarded quantifiers further out. -/
-abbrev vr12 {γ : Type} :
-    ((((((((((((γ ⊕ Unit) ⊕ Unit) ⊕ Unit) ⊕ Unit) ⊕ Unit) ⊕ Unit) ⊕ Unit) ⊕ Unit) ⊕ Unit) ⊕
-      Unit) ⊕ Unit) ⊕ Unit) ⊕ Unit := up vr11
-
-/-- `∃ x, old x ∧ φ`: a quantifier over the original elements. -/
-noncomputable def exOldF (φ : runLang.Formula (γ ⊕ Unit)) : runLang.Formula γ :=
-  Formula.iExs Unit (oldF vr0 ⊓ φ)
-
-/-- `∀ x, old x → φ`: a quantifier over the original elements. -/
-noncomputable def allOldF (φ : runLang.Formula (γ ⊕ Unit)) : runLang.Formula γ :=
-  Formula.iAlls Unit (oldF vr0 ⟹ φ)
-
-/-- `∃ d, ¬old d ∧ φ`: a quantifier over the invented values. -/
-noncomputable def exNewF (φ : runLang.Formula (γ ⊕ Unit)) : runLang.Formula γ :=
-  Formula.iExs Unit (∼(oldF vr0) ⊓ φ)
-
-/-- `∀ d, ¬old d → φ`: a quantifier over the invented values. -/
-noncomputable def allNewF (φ : runLang.Formula (γ ⊕ Unit)) : runLang.Formula γ :=
-  Formula.iAlls Unit (∼(oldF vr0) ⟹ φ)
-
-omit [Language.turing.Structure A] in
-theorem exists_inr_of_not_isOld {x : A ⊕ Fin m} (h : ¬IsOld x) : ∃ j : Fin m, x = Sum.inr j := by
-  cases x with
-  | inl a => exact absurd (isOld_inl a) h
-  | inr j => exact ⟨j, rfl⟩
-
-@[simp]
-theorem realize_exOldF (φ : runLang.Formula (γ ⊕ Unit)) (v : γ → A ⊕ Fin m) :
-    @Formula.Realize runLang _ (certStr ρ) γ (exOldF φ) v ↔
-      ∃ a : A, @Formula.Realize runLang _ (certStr ρ) (γ ⊕ Unit) φ
-        (Sum.elim v fun _ => Sum.inl a) := by
-  let : runLang.Structure (A ⊕ Fin m) := certStr ρ
-  simp only [exOldF, Formula.realize_iExs, Formula.realize_inf, realize_oldF, Sum.elim_inr]
-  constructor
-  · rintro ⟨i, hi, hφ⟩
-    obtain ⟨a, ha⟩ := isOld_iff.mp hi
-    have hie : i = fun _ => Sum.inl a := funext fun u => by cases u; exact ha
-    subst hie
-    exact ⟨a, hφ⟩
-  · rintro ⟨a, hφ⟩
-    exact ⟨fun _ => Sum.inl a, isOld_inl a, hφ⟩
-
-@[simp]
-theorem realize_allOldF (φ : runLang.Formula (γ ⊕ Unit)) (v : γ → A ⊕ Fin m) :
-    @Formula.Realize runLang _ (certStr ρ) γ (allOldF φ) v ↔
-      ∀ a : A, @Formula.Realize runLang _ (certStr ρ) (γ ⊕ Unit) φ
-        (Sum.elim v fun _ => Sum.inl a) := by
-  let : runLang.Structure (A ⊕ Fin m) := certStr ρ
-  simp only [allOldF, Formula.realize_iAlls, Formula.realize_imp, realize_oldF, Sum.elim_inr]
-  constructor
-  · exact fun h a => h (fun _ => Sum.inl a) (isOld_inl a)
-  · intro h i hi
-    obtain ⟨a, ha⟩ := isOld_iff.mp hi
-    have hie : i = fun _ => Sum.inl a := funext fun u => by cases u; exact ha
-    rw [hie]
-    exact h a
-
-@[simp]
-theorem realize_exNewF (φ : runLang.Formula (γ ⊕ Unit)) (v : γ → A ⊕ Fin m) :
-    @Formula.Realize runLang _ (certStr ρ) γ (exNewF φ) v ↔
-      ∃ j : Fin m, @Formula.Realize runLang _ (certStr ρ) (γ ⊕ Unit) φ
-        (Sum.elim v fun _ => Sum.inr j) := by
-  let : runLang.Structure (A ⊕ Fin m) := certStr ρ
-  simp only [exNewF, Formula.realize_iExs, Formula.realize_inf, Formula.realize_not,
-    realize_oldF, Sum.elim_inr]
-  constructor
-  · rintro ⟨i, hi, hφ⟩
-    obtain ⟨j, hj⟩ := exists_inr_of_not_isOld hi
-    have hie : i = fun _ => Sum.inr j := funext fun u => by cases u; exact hj
-    subst hie
-    exact ⟨j, hφ⟩
-  · rintro ⟨j, hφ⟩
-    exact ⟨fun _ => Sum.inr j, not_isOld_inr j, hφ⟩
-
-@[simp]
-theorem realize_allNewF (φ : runLang.Formula (γ ⊕ Unit)) (v : γ → A ⊕ Fin m) :
-    @Formula.Realize runLang _ (certStr ρ) γ (allNewF φ) v ↔
-      ∀ j : Fin m, @Formula.Realize runLang _ (certStr ρ) (γ ⊕ Unit) φ
-        (Sum.elim v fun _ => Sum.inr j) := by
-  let : runLang.Structure (A ⊕ Fin m) := certStr ρ
-  simp only [allNewF, Formula.realize_iAlls, Formula.realize_imp, Formula.realize_not,
-    realize_oldF, Sum.elim_inr]
-  constructor
-  · exact fun h j => h (fun _ => Sum.inr j) (not_isOld_inr j)
-  · intro h i hi
-    obtain ⟨j, hj⟩ := exists_inr_of_not_isOld hi
-    have hie : i = fun _ => Sum.inr j := funext fun u => by cases u; exact hj
-    rw [hie]
-    exact h j
+noncomputable def inpF (x y : γ) : runLang.Formula γ := instF₂ runBlock tmInp x y
 
 /-! ### Realization of the named symbols -/
 
 @[simp] theorem realize_posnF (x : γ) (v : γ → A ⊕ Fin m) :
-    @Formula.Realize runLang _ (certStr ρ) γ (posnF x) v ↔
+    @Formula.Realize runLang _ (kStr ρ) γ (posnF x) v ↔
       RelMap (L := Language.turing) tmPosn ![v x] := realize_instF₁ _ _ _
 
 @[simp] theorem realize_leF (x y : γ) (v : γ → A ⊕ Fin m) :
-    @Formula.Realize runLang _ (certStr ρ) γ (leF x y) v ↔
+    @Formula.Realize runLang _ (kStr ρ) γ (leF x y) v ↔
       RelMap (L := Language.turing) tmLe ![v x, v y] := realize_instF₂ _ _ _ _
 
 @[simp] theorem realize_trF (x : γ) (v : γ → A ⊕ Fin m) :
-    @Formula.Realize runLang _ (certStr ρ) γ (trF x) v ↔
+    @Formula.Realize runLang _ (kStr ρ) γ (trF x) v ↔
       RelMap (L := Language.turing) tmTr ![v x] := realize_instF₁ _ _ _
 
 @[simp] theorem realize_startF (x : γ) (v : γ → A ⊕ Fin m) :
-    @Formula.Realize runLang _ (certStr ρ) γ (startF x) v ↔
+    @Formula.Realize runLang _ (kStr ρ) γ (startF x) v ↔
       RelMap (L := Language.turing) tmStart ![v x] := realize_instF₁ _ _ _
 
 @[simp] theorem realize_accF (x : γ) (v : γ → A ⊕ Fin m) :
-    @Formula.Realize runLang _ (certStr ρ) γ (accF x) v ↔
+    @Formula.Realize runLang _ (kStr ρ) γ (accF x) v ↔
       RelMap (L := Language.turing) tmAcc ![v x] := realize_instF₁ _ _ _
 
 @[simp] theorem realize_blankF (x : γ) (v : γ → A ⊕ Fin m) :
-    @Formula.Realize runLang _ (certStr ρ) γ (blankF x) v ↔
+    @Formula.Realize runLang _ (kStr ρ) γ (blankF x) v ↔
       RelMap (L := Language.turing) tmBlank ![v x] := realize_instF₁ _ _ _
 
 @[simp] theorem realize_rightF (x : γ) (v : γ → A ⊕ Fin m) :
-    @Formula.Realize runLang _ (certStr ρ) γ (rightF x) v ↔
+    @Formula.Realize runLang _ (kStr ρ) γ (rightF x) v ↔
       RelMap (L := Language.turing) tmRight ![v x] := realize_instF₁ _ _ _
 
 @[simp] theorem realize_srcF (x y : γ) (v : γ → A ⊕ Fin m) :
-    @Formula.Realize runLang _ (certStr ρ) γ (srcF x y) v ↔
+    @Formula.Realize runLang _ (kStr ρ) γ (srcF x y) v ↔
       RelMap (L := Language.turing) tmSrc ![v x, v y] := realize_instF₂ _ _ _ _
 
 @[simp] theorem realize_readF (x y : γ) (v : γ → A ⊕ Fin m) :
-    @Formula.Realize runLang _ (certStr ρ) γ (readF x y) v ↔
+    @Formula.Realize runLang _ (kStr ρ) γ (readF x y) v ↔
       RelMap (L := Language.turing) tmRead ![v x, v y] := realize_instF₂ _ _ _ _
 
 @[simp] theorem realize_dstF (x y : γ) (v : γ → A ⊕ Fin m) :
-    @Formula.Realize runLang _ (certStr ρ) γ (dstF x y) v ↔
+    @Formula.Realize runLang _ (kStr ρ) γ (dstF x y) v ↔
       RelMap (L := Language.turing) tmDst ![v x, v y] := realize_instF₂ _ _ _ _
 
 @[simp] theorem realize_writeF (x y : γ) (v : γ → A ⊕ Fin m) :
-    @Formula.Realize runLang _ (certStr ρ) γ (writeF x y) v ↔
+    @Formula.Realize runLang _ (kStr ρ) γ (writeF x y) v ↔
       RelMap (L := Language.turing) tmWrite ![v x, v y] := realize_instF₂ _ _ _ _
 
 @[simp] theorem realize_inpF (x y : γ) (v : γ → A ⊕ Fin m) :
-    @Formula.Realize runLang _ (certStr ρ) γ (inpF x y) v ↔
+    @Formula.Realize runLang _ (kStr ρ) γ (inpF x y) v ↔
       RelMap (L := Language.turing) tmInp ![v x, v y] := realize_instF₂ _ _ _ _
 
 /-! ### Well-formedness
@@ -622,7 +391,7 @@ private noncomputable def leTransS : runLang.Sentence :=
 
 /-- The order on positions is antisymmetric. -/
 private noncomputable def leAntisymmS : runLang.Sentence :=
-  allOldF (allOldF (leF vr1 vr0 ⊓ leF vr0 vr1 ⟹ eqF vr1 vr0))
+  allOldF (allOldF (leF vr1 vr0 ⊓ leF vr0 vr1 ⟹ eqC vr1 vr0))
 
 /-- The order on positions is total. -/
 private noncomputable def leTotalS : runLang.Sentence :=
@@ -633,14 +402,14 @@ private noncomputable def posnExS : runLang.Sentence := exOldF (posnF vr0)
 
 /-- The input is functional. -/
 private noncomputable def inpFunS : runLang.Sentence :=
-  allOldF (allOldF (allOldF (inpF vr2 vr1 ⊓ inpF vr2 vr0 ⟹ eqF vr1 vr0)))
+  allOldF (allOldF (allOldF (inpF vr2 vr1 ⊓ inpF vr2 vr0 ⟹ eqC vr1 vr0)))
 
 /-- There is a blank symbol. -/
 private noncomputable def blankExS : runLang.Sentence := exOldF (blankF vr0)
 
 /-- There is at most one blank symbol. -/
 private noncomputable def blankUniqS : runLang.Sentence :=
-  allOldF (allOldF (blankF vr1 ⊓ blankF vr0 ⟹ eqF vr1 vr0))
+  allOldF (allOldF (blankF vr1 ⊓ blankF vr0 ⟹ eqC vr1 vr0))
 
 /-- **The machine is well-formed**: the conjuncts of
 `DescriptiveComplexity.TMData.WellFormed`. -/
@@ -649,8 +418,8 @@ private noncomputable def wfS : runLang.Sentence :=
     (posnExS ⊓ (inpFunS ⊓ (blankExS ⊓ blankUniqS))))))
 
 private theorem realize_wfS :
-    @Sentence.Realize runLang (A ⊕ Fin m) (certStr ρ) wfS ↔ (tmData A).WellFormed := by
-  let : runLang.Structure (A ⊕ Fin m) := certStr ρ
+    @Sentence.Realize runLang (A ⊕ Fin m) (kStr ρ) wfS ↔ (tmData A).WellFormed := by
+  let : runLang.Structure (A ⊕ Fin m) := kStr ρ
   simp only [wfS, leReflS, leTransS, leAntisymmS, leTotalS, posnExS, inpFunS, blankExS,
     blankUniqS, Sentence.Realize, Formula.realize_inf, Formula.realize_imp, Formula.realize_sup,
     realize_allOldF, realize_exOldF, realize_leF, realize_posnF, realize_inpF, realize_blankF,
@@ -679,8 +448,8 @@ noncomputable def maxPosOldF (x : γ) : runLang.Formula γ :=
 
 /-- The next position of the machine. -/
 noncomputable def succPosOldF (x y : γ) : runLang.Formula γ :=
-  posnF x ⊓ posnF y ⊓ leF x y ⊓ ∼(eqF x y) ⊓
-    allOldF (posnF vr0 ⟹ leF (up x) vr0 ⟹ leF vr0 (up y) ⟹ (eqF vr0 (up x) ⊔ eqF vr0 (up y)))
+  posnF x ⊓ posnF y ⊓ leF x y ⊓ ∼(eqC x y) ⊓
+    allOldF (posnF vr0 ⟹ leF (up x) vr0 ⟹ leF vr0 (up y) ⟹ (eqC vr0 (up x) ⊔ eqC vr0 (up y)))
 
 /-- A lowest time point. -/
 noncomputable def minTimeF (x : γ) : runLang.Formula γ :=
@@ -692,13 +461,13 @@ noncomputable def maxTimeF (x : γ) : runLang.Formula γ :=
 
 /-- The next time point. -/
 noncomputable def succTimeF (x y : γ) : runLang.Formula γ :=
-  timeF x ⊓ timeF y ⊓ tleF x y ⊓ ∼(eqF x y) ⊓
-    allNewF (timeF vr0 ⟹ tleF (up x) vr0 ⟹ tleF vr0 (up y) ⟹ (eqF vr0 (up x) ⊔ eqF vr0 (up y)))
+  timeF x ⊓ timeF y ⊓ tleF x y ⊓ ∼(eqC x y) ⊓
+    allNewF (timeF vr0 ⟹ tleF (up x) vr0 ⟹ tleF vr0 (up y) ⟹ (eqC vr0 (up x) ⊔ eqC vr0 (up y)))
 
 /-- The next page. -/
 noncomputable def succPageF (x y : γ) : runLang.Formula γ :=
-  pageF x ⊓ pageF y ⊓ pleF x y ⊓ ∼(eqF x y) ⊓
-    allNewF (pageF vr0 ⟹ pleF (up x) vr0 ⟹ pleF vr0 (up y) ⟹ (eqF vr0 (up x) ⊔ eqF vr0 (up y)))
+  pageF x ⊓ pageF y ⊓ pleF x y ⊓ ∼(eqC x y) ⊓
+    allNewF (pageF vr0 ⟹ pleF (up x) vr0 ⟹ pleF vr0 (up y) ⟹ (eqC vr0 (up x) ⊔ eqC vr0 (up y)))
 
 /-- The cell `p` initially holds `a`. -/
 noncomputable def initTapeF (p a : γ) : runLang.Formula γ :=
@@ -706,11 +475,11 @@ noncomputable def initTapeF (p a : γ) : runLang.Formula γ :=
 
 /-- The cell `(z', p')` is the next one after `(z, p)`. -/
 noncomputable def succCellF (z p z' p' : γ) : runLang.Formula γ :=
-  (eqF z' z ⊓ succPosOldF p p') ⊔ (succPageF z z' ⊓ maxPosOldF p ⊓ minPosOldF p')
+  (eqC z' z ⊓ succPosOldF p p') ⊔ (succPageF z z' ⊓ maxPosOldF p ⊓ minPosOldF p')
 
 @[simp]
 theorem realize_minPosOldF (x : γ) (v : γ → A ⊕ Fin m) :
-    @Formula.Realize runLang _ (certStr ρ) γ (minPosOldF x) v ↔
+    @Formula.Realize runLang _ (kStr ρ) γ (minPosOldF x) v ↔
       RelMap (L := Language.turing) tmPosn ![v x] ∧
         ∀ a : A, RelMap (L := Language.turing) tmPosn ![(Sum.inl a : A ⊕ Fin m)] →
           RelMap (L := Language.turing) tmLe ![v x, Sum.inl a] := by
@@ -719,7 +488,7 @@ theorem realize_minPosOldF (x : γ) (v : γ → A ⊕ Fin m) :
 
 @[simp]
 theorem realize_maxPosOldF (x : γ) (v : γ → A ⊕ Fin m) :
-    @Formula.Realize runLang _ (certStr ρ) γ (maxPosOldF x) v ↔
+    @Formula.Realize runLang _ (kStr ρ) γ (maxPosOldF x) v ↔
       RelMap (L := Language.turing) tmPosn ![v x] ∧
         ∀ a : A, RelMap (L := Language.turing) tmPosn ![(Sum.inl a : A ⊕ Fin m)] →
           RelMap (L := Language.turing) tmLe ![Sum.inl a, v x] := by
@@ -728,7 +497,7 @@ theorem realize_maxPosOldF (x : γ) (v : γ → A ⊕ Fin m) :
 
 @[simp]
 theorem realize_succPosOldF (x y : γ) (v : γ → A ⊕ Fin m) :
-    @Formula.Realize runLang _ (certStr ρ) γ (succPosOldF x y) v ↔
+    @Formula.Realize runLang _ (kStr ρ) γ (succPosOldF x y) v ↔
       RelMap (L := Language.turing) tmPosn ![v x] ∧ RelMap (L := Language.turing) tmPosn ![v y] ∧
         RelMap (L := Language.turing) tmLe ![v x, v y] ∧ v x ≠ v y ∧
         ∀ a : A, RelMap (L := Language.turing) tmPosn ![(Sum.inl a : A ⊕ Fin m)] →
@@ -741,7 +510,7 @@ theorem realize_succPosOldF (x y : γ) (v : γ → A ⊕ Fin m) :
 
 @[simp]
 theorem realize_minTimeF (x : γ) (v : γ → A ⊕ Fin m) :
-    @Formula.Realize runLang _ (certStr ρ) γ (minTimeF x) v ↔
+    @Formula.Realize runLang _ (kStr ρ) γ (minTimeF x) v ↔
       ρ RunIx.time ![v x] ∧
         ∀ j : Fin m, ρ RunIx.time ![Sum.inr j] → ρ RunIx.tle ![v x, Sum.inr j] := by
   simp only [minTimeF, Formula.realize_inf, Formula.realize_imp, realize_timeF, realize_tleF,
@@ -749,7 +518,7 @@ theorem realize_minTimeF (x : γ) (v : γ → A ⊕ Fin m) :
 
 @[simp]
 theorem realize_maxTimeF (x : γ) (v : γ → A ⊕ Fin m) :
-    @Formula.Realize runLang _ (certStr ρ) γ (maxTimeF x) v ↔
+    @Formula.Realize runLang _ (kStr ρ) γ (maxTimeF x) v ↔
       ρ RunIx.time ![v x] ∧
         ∀ j : Fin m, ρ RunIx.time ![Sum.inr j] → ρ RunIx.tle ![Sum.inr j, v x] := by
   simp only [maxTimeF, Formula.realize_inf, Formula.realize_imp, realize_timeF, realize_tleF,
@@ -757,7 +526,7 @@ theorem realize_maxTimeF (x : γ) (v : γ → A ⊕ Fin m) :
 
 @[simp]
 theorem realize_succTimeF (x y : γ) (v : γ → A ⊕ Fin m) :
-    @Formula.Realize runLang _ (certStr ρ) γ (succTimeF x y) v ↔
+    @Formula.Realize runLang _ (kStr ρ) γ (succTimeF x y) v ↔
       ρ RunIx.time ![v x] ∧ ρ RunIx.time ![v y] ∧ ρ RunIx.tle ![v x, v y] ∧ v x ≠ v y ∧
         ∀ j : Fin m, ρ RunIx.time ![Sum.inr j] → ρ RunIx.tle ![v x, Sum.inr j] →
           ρ RunIx.tle ![Sum.inr j, v y] → (Sum.inr j = v x ∨ Sum.inr j = v y) := by
@@ -767,7 +536,7 @@ theorem realize_succTimeF (x y : γ) (v : γ → A ⊕ Fin m) :
 
 @[simp]
 theorem realize_succPageF (x y : γ) (v : γ → A ⊕ Fin m) :
-    @Formula.Realize runLang _ (certStr ρ) γ (succPageF x y) v ↔
+    @Formula.Realize runLang _ (kStr ρ) γ (succPageF x y) v ↔
       ρ RunIx.page ![v x] ∧ ρ RunIx.page ![v y] ∧ ρ RunIx.ple ![v x, v y] ∧ v x ≠ v y ∧
         ∀ j : Fin m, ρ RunIx.page ![Sum.inr j] → ρ RunIx.ple ![v x, Sum.inr j] →
           ρ RunIx.ple ![Sum.inr j, v y] → (Sum.inr j = v x ∨ Sum.inr j = v y) := by
@@ -777,7 +546,7 @@ theorem realize_succPageF (x y : γ) (v : γ → A ⊕ Fin m) :
 
 @[simp]
 theorem realize_initTapeF (p a : γ) (v : γ → A ⊕ Fin m) :
-    @Formula.Realize runLang _ (certStr ρ) γ (initTapeF p a) v ↔
+    @Formula.Realize runLang _ (kStr ρ) γ (initTapeF p a) v ↔
       RelMap (L := Language.turing) tmInp ![v p, v a] ∨
         ((∀ b : A, ¬RelMap (L := Language.turing) tmInp ![v p, Sum.inl b]) ∧
           RelMap (L := Language.turing) tmBlank ![v a]) := by
@@ -786,11 +555,11 @@ theorem realize_initTapeF (p a : γ) (v : γ → A ⊕ Fin m) :
 
 @[simp]
 theorem realize_succCellF (z p z' p' : γ) (v : γ → A ⊕ Fin m) :
-    @Formula.Realize runLang _ (certStr ρ) γ (succCellF z p z' p') v ↔
-      (v z' = v z ∧ @Formula.Realize runLang _ (certStr ρ) γ (succPosOldF p p') v) ∨
-        (@Formula.Realize runLang _ (certStr ρ) γ (succPageF z z') v ∧
-          @Formula.Realize runLang _ (certStr ρ) γ (maxPosOldF p) v ∧
-          @Formula.Realize runLang _ (certStr ρ) γ (minPosOldF p') v) := by
+    @Formula.Realize runLang _ (kStr ρ) γ (succCellF z p z' p') v ↔
+      (v z' = v z ∧ @Formula.Realize runLang _ (kStr ρ) γ (succPosOldF p p') v) ∨
+        (@Formula.Realize runLang _ (kStr ρ) γ (succPageF z z') v ∧
+          @Formula.Realize runLang _ (kStr ρ) γ (maxPosOldF p) v ∧
+          @Formula.Realize runLang _ (kStr ρ) γ (minPosOldF p') v) := by
   simp only [succCellF, Formula.realize_sup, Formula.realize_inf, realize_eqF, and_assoc]
 
 /-! ### The certificate: the shape conditions
@@ -807,7 +576,7 @@ private noncomputable def tleLinS : runLang.Sentence :=
   allNewF (timeF vr0 ⟹ tleF vr0 vr0) ⊓
     (allNewF (allNewF (allNewF (timeF vr2 ⊓ timeF vr1 ⊓ timeF vr0 ⊓ tleF vr2 vr1 ⊓ tleF vr1 vr0 ⟹
       tleF vr2 vr0))) ⊓
-      (allNewF (allNewF (timeF vr1 ⊓ timeF vr0 ⊓ tleF vr1 vr0 ⊓ tleF vr0 vr1 ⟹ eqF vr1 vr0)) ⊓
+      (allNewF (allNewF (timeF vr1 ⊓ timeF vr0 ⊓ tleF vr1 vr0 ⊓ tleF vr0 vr1 ⟹ eqC vr1 vr0)) ⊓
         allNewF (allNewF (timeF vr1 ⊓ timeF vr0 ⟹ tleF vr1 vr0 ⊔ tleF vr0 vr1))))
 
 /-- There is a page. -/
@@ -818,7 +587,7 @@ private noncomputable def pleLinS : runLang.Sentence :=
   allNewF (pageF vr0 ⟹ pleF vr0 vr0) ⊓
     (allNewF (allNewF (allNewF (pageF vr2 ⊓ pageF vr1 ⊓ pageF vr0 ⊓ pleF vr2 vr1 ⊓ pleF vr1 vr0 ⟹
       pleF vr2 vr0))) ⊓
-      (allNewF (allNewF (pageF vr1 ⊓ pageF vr0 ⊓ pleF vr1 vr0 ⊓ pleF vr0 vr1 ⟹ eqF vr1 vr0)) ⊓
+      (allNewF (allNewF (pageF vr1 ⊓ pageF vr0 ⊓ pleF vr1 vr0 ⊓ pleF vr0 vr1 ⟹ eqC vr1 vr0)) ⊓
         allNewF (allNewF (pageF vr1 ⊓ pageF vr0 ⟹ pleF vr1 vr0 ⊔ pleF vr0 vr1))))
 
 /-- There is an input page. -/
@@ -829,14 +598,14 @@ private noncomputable def zeroPageS : runLang.Sentence := allNewF (zeroF vr0 ⟹
 
 /-- There is at most one input page. -/
 private noncomputable def zeroUniqS : runLang.Sentence :=
-  allNewF (allNewF (zeroF vr1 ⊓ zeroF vr0 ⟹ eqF vr1 vr0))
+  allNewF (allNewF (zeroF vr1 ⊓ zeroF vr0 ⟹ eqC vr1 vr0))
 
 /-- Every time point has a state. -/
 private noncomputable def stTotS : runLang.Sentence := allNewF (timeF vr0 ⟹ exOldF (stF vr1 vr0))
 
 /-- A time point has at most one state. -/
 private noncomputable def stFunS : runLang.Sentence :=
-  allNewF (allOldF (allOldF (stF vr2 vr1 ⊓ stF vr2 vr0 ⟹ eqF vr1 vr0)))
+  allNewF (allOldF (allOldF (stF vr2 vr1 ⊓ stF vr2 vr0 ⟹ eqC vr1 vr0)))
 
 /-- At every time point the head is on a page. -/
 private noncomputable def hdPTotS : runLang.Sentence :=
@@ -844,14 +613,14 @@ private noncomputable def hdPTotS : runLang.Sentence :=
 
 /-- The head is on at most one page. -/
 private noncomputable def hdPFunS : runLang.Sentence :=
-  allNewF (allNewF (allNewF (hdPF vr2 vr1 ⊓ hdPF vr2 vr0 ⟹ eqF vr1 vr0)))
+  allNewF (allNewF (allNewF (hdPF vr2 vr1 ⊓ hdPF vr2 vr0 ⟹ eqC vr1 vr0)))
 
 /-- At every time point the head is at a position. -/
 private noncomputable def hdCTotS : runLang.Sentence := allNewF (timeF vr0 ⟹ exOldF (hdCF vr1 vr0))
 
 /-- The head is at most at one position. -/
 private noncomputable def hdCFunS : runLang.Sentence :=
-  allNewF (allOldF (allOldF (hdCF vr2 vr1 ⊓ hdCF vr2 vr0 ⟹ eqF vr1 vr0)))
+  allNewF (allOldF (allOldF (hdCF vr2 vr1 ⊓ hdCF vr2 vr0 ⟹ eqC vr1 vr0)))
 
 /-- Every cell holds a symbol at every time point. -/
 private noncomputable def symTotS : runLang.Sentence :=
@@ -860,99 +629,99 @@ private noncomputable def symTotS : runLang.Sentence :=
 /-- A cell holds at most one symbol. -/
 private noncomputable def symFunS : runLang.Sentence :=
   allNewF (allNewF (allOldF (allOldF (allOldF
-    (symF vr4 vr3 vr2 vr1 ⊓ symF vr4 vr3 vr2 vr0 ⟹ eqF vr1 vr0)))))
+    (symF vr4 vr3 vr2 vr1 ⊓ symF vr4 vr3 vr2 vr0 ⟹ eqC vr1 vr0)))))
 
 section ShapeRealize
 
 variable (ρ)
 
 private theorem realize_timeExS :
-    @Sentence.Realize runLang (A ⊕ Fin m) (certStr ρ) timeExS ↔ ∃ t, (certRun ρ).Time t := by
+    @Sentence.Realize runLang (A ⊕ Fin m) (kStr ρ) timeExS ↔ ∃ t, (certRun ρ).Time t := by
   simp only [timeExS, Sentence.Realize, realize_exNewF, realize_timeF, Sum.elim_inr, certRun_time]
 
 private theorem realize_tleLinS :
-    @Sentence.Realize runLang (A ⊕ Fin m) (certStr ρ) tleLinS ↔
+    @Sentence.Realize runLang (A ⊕ Fin m) (kStr ρ) tleLinS ↔
       TMData.IsLinOrdOn (certRun ρ).TLe (certRun ρ).Time := by
   simp only [tleLinS, TMData.IsLinOrdOn, Sentence.Realize, Formula.realize_inf,
     Formula.realize_imp, Formula.realize_sup, realize_allNewF, realize_timeF, realize_tleF,
     realize_eqF, Sum.elim_inl, Sum.elim_inr, certRun_time, certRun_tle, Sum.inr.injEq, and_imp]
 
 private theorem realize_pageExS :
-    @Sentence.Realize runLang (A ⊕ Fin m) (certStr ρ) pageExS ↔ ∃ z, (certRun ρ).Page z := by
+    @Sentence.Realize runLang (A ⊕ Fin m) (kStr ρ) pageExS ↔ ∃ z, (certRun ρ).Page z := by
   simp only [pageExS, Sentence.Realize, realize_exNewF, realize_pageF, Sum.elim_inr, certRun_page]
 
 private theorem realize_pleLinS :
-    @Sentence.Realize runLang (A ⊕ Fin m) (certStr ρ) pleLinS ↔
+    @Sentence.Realize runLang (A ⊕ Fin m) (kStr ρ) pleLinS ↔
       TMData.IsLinOrdOn (certRun ρ).PLe (certRun ρ).Page := by
   simp only [pleLinS, TMData.IsLinOrdOn, Sentence.Realize, Formula.realize_inf,
     Formula.realize_imp, Formula.realize_sup, realize_allNewF, realize_pageF, realize_pleF,
     realize_eqF, Sum.elim_inl, Sum.elim_inr, certRun_page, certRun_ple, Sum.inr.injEq, and_imp]
 
 private theorem realize_zeroExS :
-    @Sentence.Realize runLang (A ⊕ Fin m) (certStr ρ) zeroExS ↔ ∃ z, (certRun ρ).Zero z := by
+    @Sentence.Realize runLang (A ⊕ Fin m) (kStr ρ) zeroExS ↔ ∃ z, (certRun ρ).Zero z := by
   simp only [zeroExS, Sentence.Realize, realize_exNewF, realize_zeroF, Sum.elim_inr, certRun_zero]
 
 private theorem realize_zeroPageS :
-    @Sentence.Realize runLang (A ⊕ Fin m) (certStr ρ) zeroPageS ↔
+    @Sentence.Realize runLang (A ⊕ Fin m) (kStr ρ) zeroPageS ↔
       ∀ z, (certRun ρ).Zero z → (certRun ρ).Page z := by
   simp only [zeroPageS, Sentence.Realize, Formula.realize_imp, realize_allNewF, realize_zeroF,
     realize_pageF, Sum.elim_inr, certRun_zero, certRun_page]
 
 private theorem realize_zeroUniqS :
-    @Sentence.Realize runLang (A ⊕ Fin m) (certStr ρ) zeroUniqS ↔
+    @Sentence.Realize runLang (A ⊕ Fin m) (kStr ρ) zeroUniqS ↔
       ∀ z z', (certRun ρ).Zero z → (certRun ρ).Zero z' → z = z' := by
   simp only [zeroUniqS, Sentence.Realize, Formula.realize_inf, Formula.realize_imp,
     realize_allNewF, realize_zeroF, realize_eqF, Sum.elim_inl, Sum.elim_inr, certRun_zero,
     Sum.inr.injEq, and_imp]
 
 private theorem realize_stTotS :
-    @Sentence.Realize runLang (A ⊕ Fin m) (certStr ρ) stTotS ↔
+    @Sentence.Realize runLang (A ⊕ Fin m) (kStr ρ) stTotS ↔
       ∀ t, (certRun ρ).Time t → ∃ q, (certRun ρ).St t q := by
   simp only [stTotS, Sentence.Realize, Formula.realize_imp, realize_allNewF, realize_exOldF,
     realize_timeF, realize_stF, Sum.elim_inl, Sum.elim_inr, certRun_time, certRun_st]
 
 private theorem realize_stFunS :
-    @Sentence.Realize runLang (A ⊕ Fin m) (certStr ρ) stFunS ↔
+    @Sentence.Realize runLang (A ⊕ Fin m) (kStr ρ) stFunS ↔
       ∀ t q q', (certRun ρ).St t q → (certRun ρ).St t q' → q = q' := by
   simp only [stFunS, Sentence.Realize, Formula.realize_inf, Formula.realize_imp, realize_allNewF,
     realize_allOldF, realize_stF, realize_eqF, Sum.elim_inl, Sum.elim_inr, certRun_st,
     Sum.inl.injEq, and_imp]
 
 private theorem realize_hdPTotS :
-    @Sentence.Realize runLang (A ⊕ Fin m) (certStr ρ) hdPTotS ↔
+    @Sentence.Realize runLang (A ⊕ Fin m) (kStr ρ) hdPTotS ↔
       ∀ t, (certRun ρ).Time t → ∃ z, (certRun ρ).Page z ∧ (certRun ρ).HdP t z := by
   simp only [hdPTotS, Sentence.Realize, Formula.realize_inf, Formula.realize_imp, realize_allNewF,
     realize_exNewF, realize_timeF, realize_pageF, realize_hdPF, Sum.elim_inl, Sum.elim_inr,
     certRun_time, certRun_page, certRun_hdP]
 
 private theorem realize_hdPFunS :
-    @Sentence.Realize runLang (A ⊕ Fin m) (certStr ρ) hdPFunS ↔
+    @Sentence.Realize runLang (A ⊕ Fin m) (kStr ρ) hdPFunS ↔
       ∀ t z z', (certRun ρ).HdP t z → (certRun ρ).HdP t z' → z = z' := by
   simp only [hdPFunS, Sentence.Realize, Formula.realize_inf, Formula.realize_imp, realize_allNewF,
     realize_hdPF, realize_eqF, Sum.elim_inl, Sum.elim_inr, certRun_hdP, Sum.inr.injEq, and_imp]
 
 private theorem realize_hdCTotS :
-    @Sentence.Realize runLang (A ⊕ Fin m) (certStr ρ) hdCTotS ↔
+    @Sentence.Realize runLang (A ⊕ Fin m) (kStr ρ) hdCTotS ↔
       ∀ t, (certRun ρ).Time t → ∃ p, (certRun ρ).HdC t p := by
   simp only [hdCTotS, Sentence.Realize, Formula.realize_imp, realize_allNewF, realize_exOldF,
     realize_timeF, realize_hdCF, Sum.elim_inl, Sum.elim_inr, certRun_time, certRun_hdC]
 
 private theorem realize_hdCFunS :
-    @Sentence.Realize runLang (A ⊕ Fin m) (certStr ρ) hdCFunS ↔
+    @Sentence.Realize runLang (A ⊕ Fin m) (kStr ρ) hdCFunS ↔
       ∀ t p p', (certRun ρ).HdC t p → (certRun ρ).HdC t p' → p = p' := by
   simp only [hdCFunS, Sentence.Realize, Formula.realize_inf, Formula.realize_imp, realize_allNewF,
     realize_allOldF, realize_hdCF, realize_eqF, Sum.elim_inl, Sum.elim_inr, certRun_hdC,
     Sum.inl.injEq, and_imp]
 
 private theorem realize_symTotS :
-    @Sentence.Realize runLang (A ⊕ Fin m) (certStr ρ) symTotS ↔
+    @Sentence.Realize runLang (A ⊕ Fin m) (kStr ρ) symTotS ↔
       ∀ t z p, (certRun ρ).Time t → (certRun ρ).Page z → ∃ a, (certRun ρ).Sym t z p a := by
   simp only [symTotS, Sentence.Realize, Formula.realize_inf, Formula.realize_imp, realize_allNewF,
     realize_allOldF, realize_exOldF, realize_timeF, realize_pageF, realize_symF, Sum.elim_inl,
     Sum.elim_inr, certRun_time, certRun_page, certRun_sym, and_imp]
 
 private theorem realize_symFunS :
-    @Sentence.Realize runLang (A ⊕ Fin m) (certStr ρ) symFunS ↔
+    @Sentence.Realize runLang (A ⊕ Fin m) (kStr ρ) symFunS ↔
       ∀ t z p a a', (certRun ρ).Sym t z p a → (certRun ρ).Sym t z p a' → a = a' := by
   simp only [symFunS, Sentence.Realize, Formula.realize_inf, Formula.realize_imp, realize_allNewF,
     realize_allOldF, realize_symF, realize_eqF, Sum.elim_inl, Sum.elim_inr, certRun_sym,
@@ -984,8 +753,8 @@ private noncomputable def stepS : runLang.Sentence :=
       symF vr7 vr3 vr2 vr1 ⊓ symF vr6 vr3 vr2 vr0 ⟹
       exOldF (trF vr0 ⊓ srcF vr0 vr6 ⊓ readF vr0 vr2 ⊓ dstF vr0 vr5 ⊓ writeF vr0 vr1 ⊓
         allNewF (allOldF (allOldF (allOldF (
-          pageF vr3 ⊓ ∼(eqF vr3 vr8 ⊓ eqF vr2 vr7) ⊓ symF vr12 vr3 vr2 vr1 ⊓
-            symF vr11 vr3 vr2 vr0 ⟹ eqF vr1 vr0)))) ⊓
+          pageF vr3 ⊓ ∼(eqC vr3 vr8 ⊓ eqC vr2 vr7) ⊓ symF vr12 vr3 vr2 vr1 ⊓
+            symF vr11 vr3 vr2 vr0 ⟹ eqC vr1 vr0)))) ⊓
         allNewF (allOldF (
           hdPF vr9 vr1 ⊓ hdCF vr9 vr0 ⟹
             (rightF vr2 ⊓ succCellF vr6 vr5 vr1 vr0) ⊔
@@ -1000,7 +769,7 @@ section RunRealize
 variable (ρ)
 
 private theorem realize_accS :
-    @Sentence.Realize runLang (A ⊕ Fin m) (certStr ρ) accS ↔
+    @Sentence.Realize runLang (A ⊕ Fin m) (kStr ρ) accS ↔
       ∀ t q, MaxPos (certRun ρ).TLe (certRun ρ).Time t → (certRun ρ).St t q →
         (tmData A).Acc q := by
   simp only [accS, MaxPos, tmData, TMAcc, Sentence.Realize, Formula.realize_inf,
@@ -1009,7 +778,7 @@ private theorem realize_accS :
     relMap_inl₁, and_imp]
 
 private theorem realize_initS :
-    @Sentence.Realize runLang (A ⊕ Fin m) (certStr ρ) initS ↔
+    @Sentence.Realize runLang (A ⊕ Fin m) (kStr ρ) initS ↔
       ∀ t q z p, MinPos (certRun ρ).TLe (certRun ρ).Time t → (certRun ρ).St t q →
         (certRun ρ).HdP t z → (certRun ρ).HdC t p →
         (tmData A).Start q ∧ (certRun ρ).Zero z ∧
@@ -1026,7 +795,7 @@ private theorem realize_initS :
     certRun_sym, relMap_inl₁, relMap_inl₂, and_imp, and_assoc]
 
 private theorem realize_stepS :
-    @Sentence.Realize runLang (A ⊕ Fin m) (certStr ρ) stepS ↔
+    @Sentence.Realize runLang (A ⊕ Fin m) (kStr ρ) stepS ↔
       ∀ t t' q q' z p a a', SuccPos (certRun ρ).TLe (certRun ρ).Time t t' →
         (certRun ρ).St t q → (certRun ρ).St t' q' → (certRun ρ).HdP t z → (certRun ρ).HdC t p →
         (certRun ρ).Sym t z p a → (certRun ρ).Sym t' z p a' →
@@ -1064,9 +833,9 @@ run of it. -/
 private noncomputable def kernelS : runLang.Sentence := wfS ⊓ certS
 
 private theorem realize_certS :
-    @Sentence.Realize runLang (A ⊕ Fin m) (certStr ρ) certS ↔
+    @Sentence.Realize runLang (A ⊕ Fin m) (kStr ρ) certS ↔
       TMData.RunRelOK (tmData A) (certRun ρ) := by
-  let : runLang.Structure (A ⊕ Fin m) := certStr ρ
+  let : runLang.Structure (A ⊕ Fin m) := kStr ρ
   simp only [certS, Sentence.Realize, Formula.realize_inf]
   constructor
   · rintro ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18⟩
@@ -1088,9 +857,9 @@ private theorem realize_certS :
       (realize_stepS ρ).mpr h.step, (realize_accS ρ).mpr h.acc⟩
 
 private theorem realize_kernelS :
-    @Sentence.Realize runLang (A ⊕ Fin m) (certStr ρ) kernelS ↔
+    @Sentence.Realize runLang (A ⊕ Fin m) (kStr ρ) kernelS ↔
       (tmData A).WellFormed ∧ TMData.RunRelOK (tmData A) (certRun ρ) := by
-  let : runLang.Structure (A ⊕ Fin m) := certStr ρ
+  let : runLang.Structure (A ⊕ Fin m) := kStr ρ
   simp only [kernelS, Sentence.Realize, Formula.realize_inf]
   exact and_congr realize_wfS realize_certS
 

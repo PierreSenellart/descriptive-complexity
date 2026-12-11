@@ -221,6 +221,12 @@ abbrev vr11 {γ : Type} :
       Unit) ⊕ Unit :=
   up vr10
 
+/-- The variable bound twelve quantifiers out. -/
+abbrev vr12 {γ : Type} :
+    ((((((((((((γ ⊕ Unit) ⊕ Unit) ⊕ Unit) ⊕ Unit) ⊕ Unit) ⊕ Unit) ⊕ Unit) ⊕ Unit) ⊕ Unit) ⊕
+      Unit) ⊕ Unit) ⊕ Unit) ⊕ Unit :=
+  up vr11
+
 /-- `∃ x, old x ∧ φ`: a quantifier over the elements of the instance. -/
 noncomputable def exOldF (φ : (kLang L B).Formula (γ ⊕ Unit)) : (kLang L B).Formula γ :=
   Formula.iExs Unit (oldF L B vr0 ⊓ φ)
