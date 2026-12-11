@@ -67,6 +67,7 @@ public import DescriptiveComplexity.UnambiguousWalk
 public import DescriptiveComplexity.TransitiveClosureUnamb
 public import DescriptiveComplexity.UnambLogSpace
 public import DescriptiveComplexity.Isolation
+public import DescriptiveComplexity.IsolationCode
 public import DescriptiveComplexity.HeadAutomaton
 public import DescriptiveComplexity.HeadProgram
 public import DescriptiveComplexity.HeadEval
@@ -1070,6 +1071,14 @@ development has no counterpart for.
   combinatorics, stated as a count of seeds: a pair of minimum-weight paths
   that part at the layer of greatest valuation rules out all but `2 ^ (ℓ - d)`
   seeds, `d` being the distance of the code.
+* `DescriptiveComplexity.IsolationCode` – **a code for the isolation theorem,
+  carried by the seed**: blocks of Toeplitz matrices over the two-element
+  field, a seed of `K · (μ + m)` bits giving each `m`-bit name a codeword of
+  `K · μ` bits. Counting shows that some seed gives a code of the distance the
+  isolation theorem needs (`DescriptiveComplexity.Isolation.exists_code`, a
+  Gilbert–Varshamov bound), so no explicit code is constructed;
+  `DescriptiveComplexity.Isolation.exists_code_minIsolating` is the two
+  existence statements together.
 * `DescriptiveComplexity.Problems.Game` – **GAME, alternating reachability**
   (`DescriptiveComplexity.GAME`), and `DescriptiveComplexity.game_mem_PTIME`.
   An AND/OR graph is a directed graph whose nodes are split between two players,
