@@ -820,4 +820,36 @@ theorem pfpDefinable_iff_sotcDefinable {L : Language.{0, 0}} [L.IsRelational]
     PFPDefinable P ↔ SOTCDefinable P :=
   (pfpDefinable_iff_mem_PSPACE P).trans (mem_PSPACE_iff P)
 
+section RelOrdered
+
+variable {L L' : Language.{0, 0}} [L.IsRelational] [L'.IsRelational]
+  {P : DecisionProblem L} {Q : DecisionProblem L'}
+
+/-- PSPACE membership pulls back along a relativized ordered first-order reduction.
+The FO(≤, PFP) characterization handles the definable output domain. -/
+theorem mem_PSPACE_of_relOrderedReduction (f : P ≤ʳᶠᵒ[≤] Q) (h : Q ∈ PSPACE) :
+    P ∈ PSPACE :=
+  mem_PSPACE_of_pfpDefinable
+    (PFPDefinable.of_relOrderedReduction f (pfpDefinable_of_mem_PSPACE h))
+
+/-- A problem is in PSPACE exactly when it reduces to a fixed PSPACE-complete problem by
+a relativized ordered first-order reduction. -/
+theorem mem_PSPACE_iff_le_of_complete (P : DecisionProblem L) {Q : DecisionProblem L'}
+    (hQ : PSPACE.Complete Q) : P ∈ PSPACE ↔ Nonempty (P ≤ʳᶠᵒ[≤] Q) :=
+  ⟨(hard_PSPACE_iff Q).mp hQ.hard P, fun ⟨f⟩ => mem_PSPACE_of_relOrderedReduction f hQ.mem⟩
+
+end RelOrdered
+
+/-- A problem is in PSPACE exactly when it reduces to deterministic space-bounded machine
+acceptance by a relativized ordered first-order reduction. -/
+theorem mem_PSPACE_iff_le_dtmAcceptSpace {L : Language.{0, 0}} [L.IsRelational]
+    (P : DecisionProblem L) : P ∈ PSPACE ↔ Nonempty (P ≤ʳᶠᵒ[≤] DTMAcceptSpace) :=
+  mem_PSPACE_iff_le_of_complete P dtmAcceptSpace_PSPACE_complete
+
+/-- A problem is in PSPACE exactly when it reduces to nondeterministic space-bounded machine
+acceptance by a relativized ordered first-order reduction. -/
+theorem mem_PSPACE_iff_le_ntmAcceptSpace {L : Language.{0, 0}} [L.IsRelational]
+    (P : DecisionProblem L) : P ∈ PSPACE ↔ Nonempty (P ≤ʳᶠᵒ[≤] NTMAcceptSpace) :=
+  mem_PSPACE_iff_le_of_complete P ntmAcceptSpace_PSPACE_complete
+
 end DescriptiveComplexity

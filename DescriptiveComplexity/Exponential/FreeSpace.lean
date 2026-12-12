@@ -7,7 +7,6 @@ module
 
 public import DescriptiveComplexity.Exponential.FreeCopy
 import DescriptiveComplexity.FixedPointPartialMachine
-import DescriptiveComplexity.FixedPointStepRel
 import DescriptiveComplexity.PSpaceHierarchy
 public import DescriptiveComplexity.Exponential.Classes
 import Mathlib.Tactic.FinCases
@@ -40,7 +39,7 @@ Three closure properties of `DescriptiveComplexity.SOTCDefinable` do the work:
 * **restricting to a definable part**: reading the inner problem inside the
   guessed copy is a *relativized* ordered reduction to it, and membership is
   closed under those
-  (`DescriptiveComplexity.PFPDefinable.of_relOrderedReduction`).
+  (`DescriptiveComplexity.mem_PSPACE_of_relOrderedReduction`).
 -/
 
 @[expose] public section
@@ -325,9 +324,7 @@ noncomputable def effReduction (Q : DecisionProblem X.E) : X.effProblem Q ≤ʳ�
 /-- **The inner problem read in the marked part stays in polynomial space.** -/
 private theorem mem_PSPACE_effProblem {Q : DecisionProblem X.E} (hQ : Q ∈ PSPACE) :
     X.effProblem Q ∈ PSPACE :=
-  (pfpDefinable_iff_mem_PSPACE _).mp
-    (PFPDefinable.of_relOrderedReduction (X.effReduction Q)
-      ((pfpDefinable_iff_mem_PSPACE Q).mpr hQ))
+  mem_PSPACE_of_relOrderedReduction (X.effReduction Q) hQ
 
 /-! ### The guessed copy is a copy: the first-order guard -/
 
