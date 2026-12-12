@@ -16,16 +16,14 @@ first-order reduction from a known hard problem. No machine model is needed
 for any of them, and a witness together with a reduction is a `Complete`
 theorem. All declarations live in the `DescriptiveComplexity` namespace.
 
-Complexity theory is essentially absent from general-purpose proof assistant
-libraries because
-its classical proofs are anchored to a machine model under resource bounds,
-and such models resist mechanization: even once Cook–Levin is proved against
-one, each further completeness result needs a proof that its reduction runs
-within bounded resources. Descriptive complexity sidesteps this. Most
-classical hardness reductions are first-order expressible, and a first-order
-reduction is a Karp reduction, strictly weaker than the general one, so
-hardness proved through it is the stronger statement; and it needs only
-first-order logic, which Mathlib already has.
+It is an alternative to formalizations built on machine models, such as
+[cslib-frontier](#related-projects), for two uses. The first is proving
+membership, hardness, and completeness with logic: a first-order reduction is
+a Karp reduction, strictly weaker than the general one, so hardness proved
+through it is the stronger statement, it needs no order unless the gadget
+does, and the catalog has complete problems for classes where the machine
+libraries have none. The second is descriptive complexity as a subject: the
+logics of the classes, capture theorems, and inexpressibility.
 
 ## Three layers
 
@@ -466,10 +464,7 @@ and what is trusted at the end.
   and, for a counting problem, `ProbabilisticQueries.lean`. The shortest
   instance of the same loop is `DescriptiveComplexity/Problems/SubgraphIso.lean`
   with its `SubgraphIso/Encoding.lean`.
-* **Planned work**: `ROADMAP.md` – locality theorems and 0-1 laws for the
-  inexpressibility track, the graph-isomorphism degree, MaxSNP and the
-  W-hierarchy, finer reduction notions, and further complete problems for
-  PTIME, PSPACE and the exponential classes.
+* **Planned work**: `ROADMAP.md`.
 
 ## Lax archive
 
