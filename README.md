@@ -20,10 +20,9 @@ It is an alternative to formalizations built on machine models, such as
 [cslib-frontier](#related-projects), for two uses. The first is proving
 membership, hardness, and completeness with logic: a first-order reduction is
 a Karp reduction, strictly weaker than the general one, so hardness proved
-through it is the stronger statement, it needs no order unless the gadget
-does, and the catalog has complete problems for classes where the machine
-libraries have none. The second is descriptive complexity as a subject: the
-logics of the classes, capture theorems, and inexpressibility.
+through it is the stronger statement, and it needs no order unless the gadget
+does. The second is descriptive complexity itself: the logics of the
+classes, capture theorems, and inexpressibility.
 
 ## Three layers
 
