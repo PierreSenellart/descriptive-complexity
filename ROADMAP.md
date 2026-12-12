@@ -17,8 +17,9 @@ Beyond Karp's 21:
   Exact Cover; local gadgets, probably ordered.
 - **3-Partition** [L]: strongly NP-complete, so the unary representation
   suffices and the hardness claim is honest; the classical source for
-  packing/scheduling reductions. Warning: the 3DM → 3-Partition reduction is
-  arithmetic-heavy; check FO-expressibility carefully before committing.
+  packing/scheduling reductions. The 3DM → 3-Partition reduction is
+  arithmetic-heavy, and its FO-expressibility is to be checked before anything
+  is built.
 - **Bin Packing** [M after 3-Partition]: the standard downstream of
   3-Partition.
 
@@ -47,9 +48,10 @@ machine bridges.
   with the shape its textbook reduction takes here:
   - **GEN** [M] – is `t` in the closure of `S ⊆ X` under a binary operation?
     Vocabulary: a ternary `∘`, a unary `S`, a marked target. Membership is a
-    direct LFP. Do **not** take the book's `UNIT → GEN` step (Thm 4.93), whose
-    universe is “all subclauses”, exponential in the clause width; reduce from
-    HORN-SAT with binary bodies instead, where `x ∧ y → z` *is* `x ∘ y = z`, so
+    direct LFP. The book's `UNIT → GEN` step (Thm 4.93) is unusable, its
+    universe being “all subclauses”, exponential in the clause width; the
+    reduction is from HORN-SAT with binary bodies, where `x ∧ y → z` *is*
+    `x ∘ y = z`, so
     GEN is nearly the syntactic image of the Horn closure.
   - **UNIT** (unit resolution derives the empty clause) [M]: Tseitin clauses
     per gate of a CVP instance (Thm 4.92), order-free; the node machinery of
@@ -59,8 +61,9 @@ machine bridges.
     (Thm 4.90, from NOR-CVP) needs a *topological* order of the gates, which the
     library's CVP carries no trace of – reduce from HORN-SAT's propagation
     order or from an ordered CVP variant instead.
-  - CFGMEM (context-free membership, Thm 4.94) needs the grammar-and-word layer
-    ruled out below; skip.
+  - CFGMEM (context-free membership, Thm 4.94) is left out: it needs a
+    grammar-and-word layer the library does not have (see the problems left
+    out, below).
 - **PSPACE, downstream of QSAT** [L, gadget-heavy]: the game problems
   (Generalized Geography…), the only PSPACE entries still missing.
 - **Succinct problems, drawn out of the wide machine** [L each]: the classical
@@ -74,13 +77,12 @@ machine bridges.
   route (§3), so each succinct problem is its own drawing.
   - **Succinct GAME** [L]: `GAME` is complete for PTIME already
     (`game_PTIME_complete`), and its succinct form is the classical
-    EXPTIME-complete game problem. Bibliography to fetch from DBLP when the item
-    is built – nothing from memory, nothing from a search snippet:
-    `veith1997formulas` (Veith, *Languages represented by Boolean formulas*,
-    IPL 1997), `gottlob1999succinctness` (Gottlob, Leone, Veith, *Succinctness
-    as a source of complexity in logical formalisms*, APAL 97, 1999) and
-    `balcazar1992succinct` (Balcázar, Lozano, Torán, *The complexity of
-    algorithmic problems on succinct instances*, 1992, a survey).
+    EXPTIME-complete game problem. References, none with a bibliography entry
+    yet: Veith, *Languages represented by Boolean formulas* (IPL, 1997);
+    Gottlob, Leone, and Veith, *Succinctness as a source of complexity in
+    logical formalisms* (APAL 97, 1999); and the survey of Balcázar, Lozano,
+    and Torán, *The complexity of algorithmic problems on succinct instances*
+    (1992).
 - **EPR's hardness** [XL, low confidence]: `∃*∀*` satisfiability is
   NEXPTIME-hard ([Lewis 1980][lewis1980complexity]). The problem, its
   small-model property and its membership are built (`Problems/Epr/`); what is
@@ -98,7 +100,7 @@ machine bridges.
   conjunctions and no single clause is that, whereas “agree above `k`” and “all
   ones below `k`” are forced upward by implications of fixed width, and upward
   is the direction the reduction needs.
-- **Ruled out for these classes, and why** – do not re-propose: Datalog combined
+- **Left out for these classes, and why**: Datalog combined
   complexity (EXPTIME) is too domain-specific for a catalog meant to read as
   general complexity theory; regular-expression inequivalence with squaring
   (EXPSPACE, Meyer–Stockmeyer) needs an automata-and-regex layer that does not
@@ -137,11 +139,9 @@ machine bridges.
   cross-problem dependency ever grates, the node machinery is generic and
   belongs at top level. Beside it: `blockSym` / `repAssign` /
   `altAssign_qbfBlocks` in `Problems/Qbf/Membership.lean` are the monadic
-  special case of `SecondOrderReplicate.lean` and should be folded into it –
-  noticed while building the PH bridge, left alone because it touches a working
-  file and bought that bridge nothing.
-- **Composing an expansion with an interpretation, the outer way** [settled –
-  do not reopen]: `DescriptiveComplexity.ExpExpansion.pullOrdered` composes an
+  special case of `SecondOrderReplicate.lean` and should be folded into it.
+- **Composing an expansion with an interpretation, the outer way** [not
+  planned]: `DescriptiveComplexity.ExpExpansion.pullOrdered` composes an
   interpretation *before* an expansion (`A ↦ X.Map (I.Map A)`) and is what makes
   `ComplexityClass.exp` a class. The **other** order – an interpretation applied
   to an expanded structure, `A ↦ J.MapRel (X.Map A)` – is what a complete
@@ -160,15 +160,14 @@ machine bridges.
   attached ([Veith 1998][veith1998succinct] states the upgrade theorem for
   *projection* reductions) – though quantifier-freeness alone suffices here,
   projections being a strictly stronger property this framework does not need.
-  The order on the expanded universe, the translation lemma and the gate
-  `PSPACE = NL.exp` are **built**. Restricting *hardness* to match is
-  nevertheless **abandoned**, and the reason is structural rather than
-  incidental: every hardness discharge in this library is a Tseitin-style
+  The order on the expanded universe, the translation lemma, and the equality
+  `PSPACE = NL.exp` exist. Restricting *hardness* to match is not planned, and
+  the reason is structural: every hardness discharge in this library is a Tseitin-style
   translation of a *logic* into the problem's vocabulary, so its defining
   formulas inherit that logic's quantifiers – `hornInterp`'s `guardF` relabels
-  an arbitrary carried `L.Formula`, and no engineering removes it. So do not
-  build `compQF`, `HardQF`, or the generic succinctness theorem. The honest
-  framing: in the literature SAT is complete under first-order projections
+  an arbitrary carried `L.Formula`, and no engineering removes it. So neither
+  a quantifier-free composition, nor a hardness notion restricted to it, nor
+  the generic succinctness theorem is planned. In the literature SAT is complete under first-order projections
   because Cook–Levin is a **machine** simulation, each output bit one cell of a
   tableau at an address computed from the position alone; this library
   discharges from logics and is machine-free by design, which is what costs it
@@ -179,9 +178,9 @@ machine bridges.
   still computable within polynomial space, so `PSPACE.expΣ = EXPSPACE` and the
   outer composition exists unconditionally *there* – succinct QSAT becomes
   EXPSPACE-complete and the Tseitin discharge above applies, at EXPSPACE and
-  nowhere else. §2 reaches the classes without it, so build it only if the
-  succinct family is wanted for its own sake. **Never widen `ExpExpansion`
-  itself**: `PTIME.exp = EXPTIME` depends on the defining sentences being
+  nowhere else. §2 reaches the classes without it, so it is worth building
+  only if the succinct family is wanted for its own sake. **`ExpExpansion`
+  itself cannot be widened this way**: `PTIME.exp = EXPTIME` depends on the defining sentences being
   first-order, a `Σₖ`-described instance not being readable in polynomial time,
   so the relaxation is a *second* notion beside the first and not a
   generalization of it.
@@ -191,12 +190,12 @@ machine bridges.
   *deterministically* – Savitch, or the determinization of the QSAT walk, one
   exponential up.
 - **What is left of the BIT layer** [L]: the arithmetic vocabulary and the class
-  it defines are **built** (`Arithmetic.lean`, `ArithmeticDefinable.lean`,
+  it defines exist (`Arithmetic.lean`, `ArithmeticDefinable.lean`,
   `ArithmeticFixedPoint.lean`, `Problems/Parity.lean`: `AC0Definable`,
   `FO(≤) ⊊ AC⁰`, `AC⁰ ⊆ PTIME`, PARITY in LOGSPACE and not in FO(≤)). `+` and
   `×` are primitive rather than BIT; either choice faces the same closure
   obligation below, schoolbook base-`n` digits for them, base conversion for BIT.
-  The sharp bound `AC⁰ ⊆ LOGSPACE` is **built** as well
+  The sharp bound `AC⁰ ⊆ LOGSPACE` is proved as well
   (`HeadArith.lean`, `HeadEvalArith.lean`: `plusP` and `timesP` decide the two
   numeric predicates with heads, and `evalArithP` evaluates a sentence over
   them, computing the arithmetic atoms where `HeadEval.evalP` reads its
@@ -236,8 +235,8 @@ machine bridges.
     `log n`-bit indices – cheap for a machine, dear for a formula, which is
     what recommends the bit-side route below.
 
-    Two routes, priced against each other from the code at ≈ 4 000–7 000 lines
-    each; a wash on size, so the decision is risk shape.
+    Two routes, each estimated at ≈ 4 000–7 000 lines; the sizes being
+    comparable, the choice is one of risk.
     - *FO side*, with `×`: addition by carry-lookahead on `d` base-`n` digits in
       the truncated `PLUS` (`no_plus_iff_card_le` is exactly `x + y ≥ n`),
       multiplication schoolbook, whose double-width digit product needs a
@@ -246,11 +245,10 @@ machine bridges.
       invent ([Schweikardt 2005][schweikardt2005arithmetic] Thm. 3.4, proved in
       an appendix precisely because she knows of no complete published one), but
       it also wants a semantic layer for `2d`-digit vectors – values with no
-      `orank` meaning – that the library does not have. Before transcribing,
-      check whether `FO(+, Squares) = FO(+, ×)` (Thm. 3.2(f), “not so
-      difficult”) lets `arithExtend` define only tuple *squaring*, the product
-      following by polarization: half a day, large payoff, if it survives
-      truncated arithmetic on tuples.
+      `orank` meaning – that the library does not have. An open shortcut:
+      `FO(+, Squares) = FO(+, ×)` (Thm. 3.2(f), “not so difficult”) may let
+      `arithExtend` define only tuple *squaring*, the product following by
+      polarization, if that survives truncated arithmetic on tuples.
     - *Bit side*, **preferred**: prove closure for `LTDecidable` at the machine
       level and transport it along `ac0Definable_iff_ltDecidable`. Carry every
       target register in two representations – its `d` source components, and
@@ -263,12 +261,12 @@ machine bridges.
       `d` rounds of “accumulator times `n` plus a digit” – the exact shape of
       `LogTime/BitSum/Times.lean`'s column sum at `d`-fold width, certificates
       widening from one element to a constant family. Preferred because every
-      hard piece re-instantiates an in-house device whose estimate-vs-actual is
-      calibrated, because it consumes the machine model just built, and because
+      hard piece is a new instance of a device the library has, of known cost,
+      because it uses the machine model, and because
       its `d`-chunk element families are the “big number as a family of
       elements” layer FO(COUNT) / TC⁰ would want anyway.
 
-    Two unknowns to burn down first, half a day each: fields tiled across a
+    Two unknowns to settle first: fields tiled across a
     *family* of elements, the one variation of the packing devices never
     exercised (write `LogTime/BitSum/Sizes.lean`'s arithmetic at width `d`,
     check it at `d = 2` on paper), and whether Horner's `d` dependent steps
@@ -281,11 +279,11 @@ machine bridges.
     than merely incomplete is `arithExtendLEquiv`, the proof that the formulas
     realize the **canonical** arithmetic of that order: “the formula obviously
     says addition” is not an argument, and `ordExtendLEquiv` is the template.
-    Note what class-hood does *not* gate: a problem reducing to an AC⁰ problem
-    is already in PTIME – indeed in LOGSPACE, by that class's own closure – so
-    build it for a consumer and not before. Until then AC⁰ gets **no row** in
-    the README's class table, every row there being a `ComplexityClass` closed
-    under `≤ᶠᵒ`; the row lands in the same commit as the closure.
+    Nothing waits on class-hood: a problem reducing to an AC⁰ problem is
+    already in PTIME – indeed in LOGSPACE, by that class's own closure – so it
+    is worth building only for a consumer. Until then AC⁰ has no row in the
+    README's class table, every row there being a `ComplexityClass` closed
+    under `≤ᶠᵒ`.
 - **Quantifier-free projections** [L]: the finest reduction notion (DC uses them
   for almost all completeness results); SAT complete under first-order
   projections.
@@ -308,12 +306,12 @@ machine bridges.
   computed by a deterministic head program, hence every sentence over it is
   `DTCDefinable`. `evalArithP` is the `Lx = Language.arith` instance and
   `HeadEval.evalP` the empty one, so `FO(COUNT) ⊆ LOGSPACE` becomes an instance
-  rather than a second evaluator. Generalize `evalArithP`, **not** `evalP` (its
-  four-way atom split already has the shape, and editing a module 100+ files
-  depend on is the trap), keep the arithmetic instance definitionally what it is
-  so `ac0Definable_mem_LOGSPACE` need not be reproved, and plan for the full
-  downstream rebuild rather than discovering it: `HeadCapture`, `HeadCaptureDet`
-  and every consumer of `Runs` re-elaborate.
+  rather than a second evaluator. The definition to generalize is `evalArithP`,
+  not `evalP`: its four-way atom split already has the shape, and more than a
+  hundred files depend on the module of `evalP`. The arithmetic instance should
+  stay definitionally what it is, so that `ac0Definable_mem_LOGSPACE` need not
+  be reproved; `HeadCapture`, `HeadCaptureDet`, and every consumer of `Runs`
+  are rebuilt in any case.
 - **Relativized reductions – the class field** [S–M]: membership closure under
   `≤ʳᶠᵒ[≤]` holds for the classes that have it stated (`SecondOrderRelPull.lean`
   for the hierarchy levels, `FixedPointStepRel.lean` for the fixed-point logics,
@@ -342,6 +340,7 @@ machine bridges.
   odd one out: its witness is a guess rather than an iteration, so the NP
   argument is the one to copy, with `SecondOrderNewPull.lean` in place of
   `SecondOrderRelPull.lean`.
+
 ## 4. Capture and structural theorems (DC's greatest hits)
 
 Three pieces built for Abiteboul–Vianu are the ones to reach for in any capture
@@ -392,13 +391,13 @@ X”), and the two formula compilers along a definable quotient
   and `A := ⟨π₀⟩` contradicts. Steps 1 and 3 need **compiling the logic** – a
   Gödel numbering of the syntax as finite structures, a definable satisfaction
   predicate written as an SO-Horn program over the expansion with its
-  correctness theorem, and surjectivity of the encoding. Two notes for whoever
-  picks it up: that evaluator would *also* discharge the machine bridge's
+  correctness theorem, and surjectivity of the encoding. Two remarks: that
+  evaluator would *also* discharge the machine bridge's
   simulator and the AC⁰ item of §3, so its cost is shared across three items;
   and the same diagonal separates PSPACE from EXPSPACE verbatim (SO(TC) for
   SO-Horn, `PSPACE = coPSPACE`), so one construction yields two separations.
-  Bibliography when built: `hartmanis1965computational` (Hartmanis, Stearns,
-  1965), for the classical time hierarchy this is the descriptive form of.
+  The statement is the descriptive form of the classical time hierarchy
+  theorem (Hartmanis and Stearns, 1965), which has no bibliography entry yet.
 
 ## 5. Inexpressibility toolkit (unconditional results)
 
@@ -435,7 +434,7 @@ non-reducibility, impossible in the machine world.
   `MOD_q ∉ AC⁰[p]` for coprime `p, q`, hence the strict chain
   `AC⁰ ⊊ AC⁰[p] ⊊ TC⁰` (Cor 4.35), which is the separation the FO(COUNT) item
   of §3 would want, mirroring `exists_ac0Definable_not_foDefinable` one level
-  up. Do not confuse PARITY with EVEN, the parity of the *universe*, which
+  up. PARITY is not EVEN, the parity of the *universe*, which
   **is** AC⁰ (`even_ac0Definable`) and is what separates `FO(≤)` from AC⁰.
 - **`FO(≤, +) ⊊ FO(≤, +, ×)`** [L]: classically true, and *not* out of reach in
   the way PARITY is – primality of the universe is definable in the latter and
@@ -443,7 +442,7 @@ non-reducibility, impossible in the machine world.
   ([Schweikardt 2005][schweikardt2005arithmetic] §3.2, which also collects the
   sources for `FO(<) ⊊ FO(+)`). That is a quantifier-elimination argument rather
   than a switching lemma, but Presburger quantifier elimination is not in the
-  library either; re-price only against a concrete plan for it.
+  library either, so the estimate holds only once there is a plan for it.
 - Not a defect, an open question worth flagging as one: **expect no complete
   problem for AC⁰**. The library's reductions are `FO(≤)`, strictly *weaker*
   than AC⁰ reductions – that strictness is
@@ -606,7 +605,7 @@ around a class: CSP templates, and the W-hierarchy, which is a degree as well.
   Isomorphism (multiplication tables, one ternary relation), both below GI with
   the converse open – though `GA ≤ᶠᵒ GI` is not free, the classical reduction
   being genuinely clever.
-  **Caution for the docstrings**: classical GI-completeness is stated under
+  **A caveat**: classical GI-completeness is stated under
   polynomial-time reductions, so no result here may be cited, only re-proved;
   under `≤ᶠᵒ` the degree is finer, which makes each statement *stronger* than
   the literature's, and some classically GI-complete problems will not survive.
@@ -664,18 +663,19 @@ around a class: CSP templates, and the W-hierarchy, which is a degree as well.
   bounded-parameter subgraph problems. W[2] is a separate decision: defining
   it by Σ₂,₁ model checking costs the same, but Dominating Set's completeness
   is the long reduction of Downey–Fellows–Regan [L].
-  **Out of reach, to be written as such**: fixed-parameter tractability
+  **Out of reach**: fixed-parameter tractability
   itself – the polynomial's degree must not depend on the parameter, which no
   family of formulas indexed by it controls, so “Vertex Cover is in FPT” needs
   a machine bridge or a bounded-variable fragment, and a literature check –
   and uniformity: without a computable family of interpretations the classes
   are the nonuniform variants. Mathlib's encodable formulas and the
   `Nat.Partrec.Code` machinery of the RE layer could express computability,
-  at the price of concrete tag types and encodable symbols throughout; start
-  without it and document the gap as the README does for the by-inspection
-  claims. Check the exact statements of Flum–Grohe, *Describing parameterized
-  complexity classes* (2003), and of Downey–Fellows–Regan before fixing the
-  definitions; neither paper has a bibliography entry yet.
+  at the price of concrete tag types and encodable symbols throughout; a first
+  version would do without it, the gap being documented as the README does for
+  the by-inspection claims. The definitions are to be checked against the
+  exact statements of Flum–Grohe, *Describing parameterized complexity
+  classes* (2003), and of Downey–Fellows–Regan; neither paper has a
+  bibliography entry yet.
 - **The negative half is §5.** A degree structure is only worth building if
   non-reducibility is provable, and Ehrenfeucht–Fraïssé games are exactly that.
   The two together give an *unconditional* degree structure at the FO level,
@@ -692,8 +692,7 @@ of “approximation hardness”: “no PTAS unless P = NP” rests on the PCP th
 and APX as the closure of MaxSNP under PTAS-reductions
 (Khanna–Motwani–Sudan–Vazirani 1998) is a machine statement; neither is in
 reach, and nothing below may be presented as either. None of these papers has
-a bibliography entry yet; fetch them from DBLP before the first file is
-written.
+a bibliography entry yet.
 
 What exists already: a solution is an assignment to an `SOBlock`, with its
 isomorphism transport `SOBlock.mapAssign`; the objective of a MaxSNP problem
@@ -779,8 +778,8 @@ and the Kolaitis–Thakur levels are a layer on top of it.
   stronger than Karp, and every textbook L-reduction has one. No separate
   record for AP-, PTAS- or strict reductions: every reduction in view proves
   these two inequalities, and the ratio-transfer form is a lemma about them.
-  Add a second record when a reduction appears that cannot be stated this
-  way.
+  A second record is warranted only when a reduction appears that cannot be
+  stated this way.
 - **The transfer theorem** [M–L]: for a minimization problem, a feasible `y`
   within ratio `ρ` of `OPT_B` reads back to a source solution of cost at most
   `OPT_A + β (ρ − 1) (α · OPT_A + c)` – stated additively, with the ratio
@@ -888,17 +887,10 @@ so a class relative to an oracle needs no machine.
   (`Counting/TruthTableCatalog.lean`), and FP is closed under `≤ᵗᵗ`
   (`Counting/TruthTableFP.lean`). The closure is the one-query part of
   `FP^#P`. It is where the reductions that call their target several times
-  live, and where a function outside `#P` (a Shapley value, a probability) is
-  complete.
+  live.
   * *Solving a linear system* (exact elimination with entries of polynomially
     many digits, in QFO(LFP)) comes last, on demand: it is what makes “the
     matrix is invertible, so solve” a legal step of a hardness proof.
-  * *A rational value* is a scaled integer: a `CountingProblem` being a
-    natural number, a Shapley value over `n` facts is stated as `n!` times the
-    value, which is a sum of counts with factorial weights. The published
-    statements leave the representation implicit. Probabilities given in the
-    input, which have no denominator fixed by the instance, are left for the
-    problem that needs them.
   * *The class of machines*, `FP^#P` itself, asks queries that depend on
     earlier answers (Turing reductions, to be written `≤ᵀ`); that one query
     suffices is not a known fact, so reaching it needs the oracle under a
@@ -938,8 +930,8 @@ so a class relative to an oracle needs no machine.
   relation. The strict inclusions are the content: each is witnessed by a
   catalog problem (`#3DNF` in `#Σ₁`, `#3SAT` in `#Π₁`, `#DNF` in `#Σ₂`,
   Hamilton cycles needing `#Π₂`), and each separation is an inexpressibility
-  argument on kernels, so price them with §5 and state first the inclusions
-  and the memberships. Their theorem that every problem of `#Σ₁` has a
+  argument on kernels, so they belong with §5, after the inclusions and the
+  memberships. Their theorem that every problem of `#Σ₁` has a
   randomized approximation scheme is out of scope, there being no randomness.
 - **TotP** [M]: the problems of `#P` whose decision version is easy and that
   are self-reducible; equivalently the number of leaves, minus one, of a
@@ -990,7 +982,7 @@ so a class relative to an oracle needs no machine.
   Reingold, and Spielman 1995), by approximating the sign function with a
   rational function of low degree. `DP ⊆ PP` does not need it
   (`DP_subset_PP` compares two counts directly), and nothing else in the
-  library needs the tool; do it for the result or not at all.
+  library needs the tool, so it would be proved for its own sake.
 - **`Mod_k P` in general** [M]: `Mod_p P ⊆ Mod_k P` for `p` dividing `k` is
   `modP_subset_modP_of_dvd`. The rest of the picture – `Mod_{p^e} P = Mod_p P`,
   closure of `Mod_p P` under complement and intersection for `p` prime – needs
@@ -1011,8 +1003,8 @@ so a class relative to an oracle needs no machine.
   diagram has one arrow. The descriptive route is to iterate the exponential
   expansion that gives NEXPTIME and EXPSPACE (`Exponential/`), an expansion of
   an expansion being a set of sets of tuples, i.e., third-order quantification;
-  the union over `k` is ELEMENTARY. Price the composition of two expansions
-  first: `Exponential/` composes an expansion with an interpretation in one
+  the union over `k` is ELEMENTARY. The composition of two expansions is the
+  part to estimate first: `Exponential/` composes an expansion with an interpretation in one
   order only.
 - **The arithmetical hierarchy** [M–L]: `Σ⁰₂` and `Π⁰₂` above RE and co-RE, by
   alternating a universal quantifier over invented values with the existential
@@ -1064,18 +1056,18 @@ provable rather than merely reasonable.
   surface): **quantifier-free / projection / dimension tracking through
   composition** (§3's reduction-notion refinements), which upgrades catalog
   statements to the DC-faithful “complete under qfps”, and **Spectra** (§4).
-  The lesson 3-DNF-TAUT taught about the first of these: a discharge that needs
+  On the first of these, 3-DNF-TAUT shows that a discharge that needs
   an *image* invariant the `≤ᶠᵒ` interface hides does not force a general
   invariant-tracking layer, because building the reduction from the complement
-  side keeps the promise in hand where it is proved. Reach for tracking when a
-  second consumer appears, not before.
+  side keeps the promise in hand where it is proved. Tracking becomes
+  worthwhile when a second consumer appears.
 
 **Deferred, and deliberately so:**
 
-- Catalog growth (§1), as opportunistic filler. Check
-  FO-expressibility of the 3DM → 3-Partition arithmetic *before* committing: it
-  is the one item with a real chance of being unbuildable.
-- FO(LFP) ⊆ NP directly: correctly parked, it buys no new statement.
+- Catalog growth (§1), as occasional additions. The FO-expressibility of the
+  3DM → 3-Partition arithmetic is to be checked first: it is the one item with
+  a real chance of being unbuildable.
+- FO(LFP) ⊆ NP directly: it buys no new statement.
   Relativized membership closure has two consumers (§3), so it moves up as
   soon as either is wanted.
 - Of the BIT / AC⁰ / PARITY chain, only the far end: **PARITY ∉ AC⁰** (§5),
@@ -1089,7 +1081,6 @@ provable rather than merely reasonable.
   inhabits a class that is empty: the three exponential classes have complete
   problems already. `PTIME ≠ EXPTIME` (§4) is deferred harder still, being
   research-level and sharing its evaluator with two other items.
-
 - The classes of §10, none of them urgent. The cheapest with content are the
   hierarchy inside `#P` (inclusions and memberships before separations) and
   `R` of FP; the complement classes are an afternoon; the logarithmic-space
