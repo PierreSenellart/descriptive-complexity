@@ -85,6 +85,7 @@ public import DescriptiveComplexity.HeadBit
 public import DescriptiveComplexity.HeadEvalBit
 public import DescriptiveComplexity.Iterate
 public import DescriptiveComplexity.FixedPoint
+public import DescriptiveComplexity.FixedPointDirect
 public import DescriptiveComplexity.OrderWalk
 public import DescriptiveComplexity.FixedPointHorn
 public import DescriptiveComplexity.FixedPointStep
@@ -490,6 +491,12 @@ they change nothing that reads the declarations they produce.
   construction (`DescriptiveComplexity.LFPDefinable.compl`) – the one thing the Horn
   fragment cannot do head-on – and every SO-Horn definition transports into it
   (`DescriptiveComplexity.SigmaSOHornDefinable.lfpDefinable`).
+
+* `DescriptiveComplexity.FixedPointDirect` – an existential second-order
+  certificate for FO(LFP): guess a closed set of tagged atoms and a strict
+  derivation order, and check the original output at the certified least fixed
+  point (`DescriptiveComplexity.LFPDefinable.mem_NP`). This route avoids the Horn
+  translation altogether.
 
 * `DescriptiveComplexity.FixedPointHorn` – the converse translation, the hard half of
   Grädel's equivalence: every FO(LFP) definition compiles back into the Horn

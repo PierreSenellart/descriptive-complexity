@@ -128,12 +128,6 @@ machine bridges.
   files shares the same helpers, the helpers are an internal API and should
   become public in a module of their own, which also shrinks the private
   oleans a module loads.
-- **FO(LFP) ⊆ NP, directly** [M]: by guessing the fixed point and the derivation
-  order and checking both first-order against the certificate interface
-  (`derives_eq_of_closed_of_wf`). No new mathematics – the inclusion already
-  follows by composing the FO(LFP) → SO-Horn translation with the Horn discharge
-  – but the direct `Σ₁` definition would be textbook-faithful; the work is
-  formula building, made tedious by the varying arities of a block's atoms.
 - **Housekeeping in the shared machinery** [S]:
   `Problems/FinSat/Nodes.lean` imports `Sat/Tseitin.lean` for `NodeAt`, so if that
   cross-problem dependency ever grates, the node machinery is generic and
