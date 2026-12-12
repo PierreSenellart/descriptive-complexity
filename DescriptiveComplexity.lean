@@ -147,6 +147,8 @@ public import DescriptiveComplexity.Counting.TruthTableOneCall
 public import DescriptiveComplexity.Counting.TruthTableCatalog
 public import DescriptiveComplexity.Counting.TruthTableParam
 public import DescriptiveComplexity.Counting.TruthTableFP
+public import DescriptiveComplexity.Counting.Solve.TruthTable
+public import DescriptiveComplexity.Defines
 public import DescriptiveComplexity.Counting.KernelPair
 public import DescriptiveComplexity.Counting.DecisionClasses
 public import DescriptiveComplexity.Counting.UpperBounds
@@ -2655,7 +2657,18 @@ pulled relations hold only of points of the domain
   queries being two-level relations with the arcs on top and blocks of
   interchangeable points below, whose linear extensions number the cycle
   covers times a unit modulo a prime
-  (`DescriptiveComplexity.leCount_coverRel_modEq`). A one-call reduction is
+  (`DescriptiveComplexity.leCount_coverRel_modEq`). A round may also end by
+  **solving a linear system**, which is interpolation
+  (`DescriptiveComplexity.TruthTableStep.nonempty_of_solve`, in
+  `DescriptiveComplexity.Counting.Solve.TruthTable`): when the answers give
+  the right-hand side of a nonsingular system `a · X = y` indexed by tuples,
+  its matrix given by a term, the post-processing may read a weighted sum of
+  the solution. Gauss–Jordan elimination modulo a prime coded by a tuple is
+  two inflationary sweeps over the indices
+  (`DescriptiveComplexity.Solve.exists_solver`); every pivot is found exactly
+  at the primes not dividing the determinant, and Chinese remaindering over
+  those of an interval recovers the sum
+  (`DescriptiveComplexity.Solve.eval_solveT`). A one-call reduction is
   a round with one query when the answers have polynomially many digits
   (`DescriptiveComplexity.OneCallReduction.truthTableReducible`), which holds of
   `#P` (`DescriptiveComplexity.SharpPDefinable.polyDigits`) and is kept by
