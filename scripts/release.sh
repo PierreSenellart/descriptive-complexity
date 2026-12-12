@@ -257,7 +257,9 @@ cmd_prepare() {
   # The Reservoir form carries a `~` range rather than a tag, in both syntaxes.
   sed -i "s|^version = \"~$old\"|version = \"~$version\"|" README.md
   sed -i "s|descriptive-complexity\" @ \"~$old\"|descriptive-complexity\" @ \"~$version\"|" README.md
-  # Newest release first, directly under the table header.
+  # The table lists the latest release for each pin: an earlier release on the
+  # same pin leaves it, then the new one goes first, under the table header.
+  sed -i "/^| \`v[0-9.]*\` | \`${pin//./\\.}\` | /d" README.md
   sed -i "/^| --- | --- | --- |$/a | \`v$version\` | \`$pin\` | \`leanprover/lean4:$pin\` |" README.md
   # Badge tracks the pin; shields.io wants a literal hyphen doubled.
   sed -i "s|/badge/Mathlib-[^)]*-blue|/badge/Mathlib-${pin//-/--}-blue|" README.md

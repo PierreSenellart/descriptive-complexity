@@ -78,10 +78,11 @@ A truth-table reduction of this library is a polynomial-time truth-table
 reduction, hence a polynomial-time Turing reduction: a problem hard for `#P`
 here is `#P`-hard under Turing reductions, as the literature states it. The
 closure of `#P` corresponds to the functions computed in polynomial time from
-parallel queries to `#P`, which are those computed with one query, the answers
-to several questions being packed in one number; it is contained in the
-`FP^#P` of machines and is not claimed to equal it, a machine asking queries
-that depend on earlier answers.
+parallel queries to `#P`. Classically these are the functions computed with
+one query, the answers to several questions being packed in one number, a
+fact the library does not prove; the closure is contained in the `FP^#P` of
+machines and is not claimed to equal it, a machine asking queries that depend
+on earlier answers.
 -/
 
 @[expose] public section
@@ -344,10 +345,10 @@ truth-table reductions
 hence under parsimonious ones.
 
 For `#P` it corresponds to the functions computed in polynomial time from
-parallel queries to a problem of `#P`, i.e., with one query. It is contained
-in the `FP^#P` of machines and does not bear that name: a machine asks queries
-that may depend on earlier answers, and the equality of the two classes is not
-claimed. -/
+parallel queries to a problem of `#P`; classically that is one query, which
+is not proved here. It is contained in the `FP^#P` of machines and does not
+bear that name: a machine asks queries that may depend on earlier answers, and
+the equality of the two classes is not claimed. -/
 noncomputable def truthTableClosure (K : CountingClass) : CountingClass :=
   .ofMem (fun C => K.TruthTableMem C)
     (fun f h => .of_truthTable f.truthTableReducible h)

@@ -2665,9 +2665,9 @@ pulled relations hold only of points of the domain
   polynomial-time truth-table reduction, hence a Turing reduction, so the
   hardness proved here implies the `#P`-hardness under Turing reductions of
   the literature. The closure of `#P` corresponds to the functions computed
-  from parallel queries to `#P`, equivalently with one query; it is contained
-  in the `FP^#P` of machines, whose queries may depend on earlier answers,
-  and is not claimed to equal it.
+  from parallel queries to `#P`, classically those computed with one query;
+  it is contained in the `FP^#P` of machines, whose queries may depend on
+  earlier answers, and is not claimed to equal it.
 * **Subtractive reductions**, `C ≤ˢ D` (`DescriptiveComplexity.SubtractiveReducible`,
   in `DescriptiveComplexity.Counting.Subtractive`), are the notion of
   [Durand, Hermann, Kolaitis 2005][durand2005subtractive] under which `#P` *is*

@@ -885,8 +885,8 @@ so a class relative to an oracle needs no machine.
   `Counting/TruthTableOneCall.lean` and `Counting/Digits/Arith*.lean`; the
   problems complete for `#P` with one call are complete for it under `≤ᵗᵗ`
   (`Counting/TruthTableCatalog.lean`), and FP is closed under `≤ᵗᵗ`
-  (`Counting/TruthTableFP.lean`). The closure is the one-query part of
-  `FP^#P`. It is where the reductions that call their target several times
+  (`Counting/TruthTableFP.lean`). The closure is, classically, the one-query
+  part of `FP^#P`. It is where the reductions that call their target several times
   live.
   * *Solving a linear system* (exact elimination with entries of polynomially
     many digits, in QFO(LFP)) comes last, on demand: it is what makes “the

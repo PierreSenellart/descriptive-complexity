@@ -43,14 +43,10 @@ first-order logic, which Mathlib already has.
   structures back, so that hardness can be restricted to non-junk instances.
 * **Complexity classes.** A class is built from a membership predicate by
   `ComplexityClass.ofMem`, against a proof that membership travels backward
-  along reductions: a pullback lemma of the class's logic, one per logic,
-  turning a relation variable over the output universe into a block of
-  relation variables over the input, one per assignment of tags. The rewriting
-  is atom by atom, so it preserves the Horn and Krom fragments: PTIME and NL
-  close without leaving their logics. Hardness is then cofinality, and
-  completeness the pair of a witness and a reduction. The degree `below Q₀` of
-  a fixed problem is a class too, which expresses “GI-complete” without any
-  logic.
+  along reductions, which is a pullback lemma of the class's logic. Hardness
+  is then cofinality, and completeness the pair of a witness and a reduction.
+  The degree `below Q₀` of a fixed problem is a class too, which expresses
+  “GI-complete” without any logic.
 * **Machines.** Machine models are theorems here, not definitions (see the
   table below). No machine is a Lean type: a machine is data in an instance of
   an acceptance problem, and its budget is a count of universe elements, the
@@ -77,33 +73,26 @@ first-order logic, which Mathlib already has.
   deterministic) polynomial-time Turing machine (`mem_NP_iff_le_ntmAccept`,
   `mem_PTIME_iff_le_dtmAccept`); the other classes are matched against their
   machines in the table below.
-* String encodings, for NP and PTIME: over a vocabulary with finitely many
-  symbols, a problem is in the library's NP (resp. PTIME) exactly when the
-  language of the binary encodings of its yes-instances has certificates checked
-  (resp. is decided) by a polynomial-time Mathlib `Turing.FinTM2`
-  (`Strings.mem_NP_iff_languageInNP`, `Strings.mem_PTIME_iff_inP`). The logical
-  half is proved here outright (`Strings.mem_NP_iff_definable`,
-  `Strings.mem_PTIME_iff_definable`), against the definitions of Szymon
-  Toruńczyk's Lax entries for Fagin's theorem and the Immerman–Vardi theorem,
-  whose capture theorems are hypotheses of the machine half.
+* String encodings, for NP and PTIME: a problem is in the library's NP (resp.
+  PTIME) exactly when the binary encodings of its yes-instances have
+  certificates checked (resp. are decided) by a polynomial-time Mathlib
+  `Turing.FinTM2` (`Strings.mem_NP_iff_languageInNP`,
+  `Strings.mem_PTIME_iff_inP`), the capture theorems of Szymon Toruńczyk's
+  Lax entries for Fagin's theorem and the Immerman–Vardi theorem being
+  hypotheses.
 * Counting: `#P` as the number of witnesses of an ∃SO sentence, with #SAT
   *parsimoniously* complete for it (`sharpSat_sharpP_parsimoniousComplete`), a
-  stronger statement than the Turing completeness of the literature; under
-  one-call reductions, the permanent (`sharpCycleCover_sharpP_oneCallComplete`,
-  Valiant's theorem) and query evaluation over probabilistic databases; these
-  problems are complete for #P under truth-table reductions, which call their
-  target several times, in parallel, (`OneCallComplete.truthTableComplete`).
-  Counting the linear extensions of a partial order, which no parsimonious
-  reduction is expected to reach, is complete under these reductions
-  (`sharpLinearExtensions_sharpP_truthTableComplete`, the theorem of
-  Brightwell and Winkler), by a reduction from the permanent.
-  FP is
-  defined by the quantitative logic of Arenas, Muñoz and Riveros, with its own
-  complete problems, and is inside `#P` (`FP_subset_sharpP`). Both classes have
-  their machine bridge. Above them is FPSPACE, defined by second-order sums
-  and products over a partial fixed point; PSPACE is exactly its nonzero
-  problems (`mem_PSPACE_iff_exists_FPSPACE_support`), as PTIME is for FP and
-  NP for `#P`.
+  stronger statement than the Turing completeness of the literature. Problems
+  that no parsimonious reduction is expected to reach are complete under
+  weaker reductions: the permanent with one call to the target
+  (`sharpCycleCover_sharpP_oneCallComplete`, Valiant's theorem), and counting
+  the linear extensions of a partial order with polynomially many parallel
+  calls (`sharpLinearExtensions_sharpP_truthTableComplete`, the theorem of
+  Brightwell and Winkler). FP is defined by the quantitative logic of Arenas,
+  Muñoz, and Riveros, and FPSPACE by second-order sums and products over a
+  partial fixed point, with FP ⊆ `#P` ⊆ FPSPACE; PTIME, NP, and PSPACE are
+  exactly the nonzero problems of the three
+  (`mem_PSPACE_iff_exists_FPSPACE_support` and its siblings).
 * Lower bounds, none of them conditional on a complexity assumption:
   Ehrenfeucht–Fraïssé games on finite structures, and the inexpressibility of
   EVEN even when the sentence is given a linear order (`even_not_foDefinable`),
@@ -254,7 +243,7 @@ Here a problem attaches a number to each instance. Completeness is under
 | Class | Logical characterization | Machine model | Problems proved complete |
 | --- | --- | --- | --- |
 | **FP** | QFO(LFP): sums and products of polynomial-time conditions; equivalently, binary digits computed by a least fixed point | deterministic polynomial-time Turing machine writing a number | the number written by a circuit · by unit propagation on a Horn formula · by such a machine |
-| **#P** | the number of witnesses of an ∃SO sentence, equivalently a term of ΣQSO(FO) | nondeterministic polynomial-time Turing machine, counting its accepting runs | **SAT-family:** #SAT · #3SAT · #1-in-SAT<br>**Solutions of the threshold size:** #Clique · #Independent Set · #Vertex Cover · #Set Packing · #Set Cover · #Hitting Set · #Dominating Set · #Feedback Vertex Set · #Feedback Arc Set · #Steiner Tree<br>**Others:** #Exact Cover · #Knapsack · #0-1 Integer Programming · #Hamilton Circuit (directed & undirected) · counting the accepting runs of such a machine<br>**Under weaker reductions:** #DNF · #2SAT · #HORN-SAT · #Monotone-2SAT · #NAE-SAT · #Set Splitting · #3-Colorability · counting all independent sets or vertex covers · #BIS · #PP2DNF · the permanent (#Cycle Cover) · counting linear extensions, also in height two |
+| **#P** | the number of witnesses of an ∃SO sentence, equivalently a term of ΣQSO(FO) | nondeterministic polynomial-time Turing machine, counting its accepting runs | **SAT-family:** #SAT · #3SAT · #1-in-SAT<br>**Solutions of the threshold size:** #Clique · #Independent Set · #Vertex Cover · #Set Packing · #Set Cover · #Hitting Set · #Dominating Set · #Feedback Vertex Set · #Feedback Arc Set · #Steiner Tree<br>**Others:** #Exact Cover · #Knapsack · #0-1 Integer Programming · #Hamilton Circuit (directed & undirected) · counting the accepting runs of such a machine<br>**Under weaker reductions:** the problems of the next row |
 | **#P under ≤ᵗᵗ** | the closure of #P under first-order truth-table reductions: parallel first-order queries with parameters, the answers post-processed in QFO(LFP); contained in FP^#P | — | #DNF · #2SAT · #HORN-SAT · #Monotone-2SAT · #NAE-SAT · #Set Splitting · #3-Colorability · counting all independent sets or vertex covers · #BIS · #PP2DNF · the permanent (#Cycle Cover) · counting linear extensions, also in height two |
 | **FPSPACE** | QSO(PFP): second-order sums and products over a partial fixed point | — | — |
 
@@ -355,19 +344,16 @@ The library does not depend on any axioms apart from standard Lean ones:
 ## Use as a dependency
 
 Lake builds a single Mathlib per workspace, so pick the release whose Mathlib
-pin is the *same* as your project's, not merely a compatible one.
+pin is the *same* as your project's, not merely a compatible one. The table
+lists the latest release for each pin.
 
 | DescriptiveComplexity | Mathlib | Toolchain |
 | --- | --- | --- |
 | `v1.5.0` | `v4.36.0` | `leanprover/lean4:v4.36.0` |
 | `v1.4.1` | `v4.35.0` | `leanprover/lean4:v4.35.0` |
-| `v1.4.0` | `v4.35.0` | `leanprover/lean4:v4.35.0` |
 | `v1.3.0` | `v4.34.0` | `leanprover/lean4:v4.34.0` |
 | `v1.2.2` | `v4.33.0` | `leanprover/lean4:v4.33.0` |
-| `v1.2.1` | `v4.33.0` | `leanprover/lean4:v4.33.0` |
-| `v1.2.0` | `v4.33.0` | `leanprover/lean4:v4.33.0` |
 | `v1.1.0` | `v4.33.0-rc1` | `leanprover/lean4:v4.33.0-rc1` |
-| `v1.0.0` | `v4.33.0-rc1` | `leanprover/lean4:v4.33.0-rc1` |
 | `master` | latest pin, moves | see `lean-toolchain` |
 
 Version numbers are the library's own and follow [semantic
@@ -415,17 +401,10 @@ builds. Then `import DescriptiveComplexity` brings in the whole library; import
 individual modules (for instance `DescriptiveComplexity.Problems.Sat`) to keep
 build times down.
 
-The library is written for Lean's module system. Importing a module gives its
-public interface: the vocabularies, the problem semantics, the classes, the
-reductions and interpretations, and the completeness, membership and hardness
-theorems, which is also exactly what the API documentation shows. Its public
-definitions are exposed, so a client can unfold them. The lemmas and gadget
-formulas behind the theorems are private to their files, and nothing outside the
-library can name them; the library's own modules reach them with `import all`,
-which Lake permits within one package only. A module re-exports (with
-`public import`) only what its own statements need, so importing a single
-problem module brings what that module's theorems are about and not the rest of
-the library.
+The library is written for Lean's module system: importing a module gives its
+public interface (the vocabularies, the problems, the classes, the reductions,
+and the theorems), with public definitions exposed; the lemmas and gadget
+formulas behind the theorems are private to their files.
 
 ## From a paper to a checked theorem
 
@@ -466,19 +445,12 @@ and what is trusted at the end.
   – the `DescriptiveComplexity` module page is a part-by-part map of the library,
   and every declaration is documented on its own page. Rebuilt from `master` on
   every push.
-* **Tutorials**: `DescriptiveComplexity/Examples/ConjunctiveQueries.lean` and
-  `DescriptiveComplexity/Examples/GraphCrawling.lean`, worked examples read top
-  to bottom, each walking through a new problem domain in the order a user meets
-  it (concrete problem → encoding → vocabulary and semantics → faithfulness →
-  membership → hardness → completeness). The shortest instance of the same
-  loop is `DescriptiveComplexity/Problems/SubgraphIso.lean` with its
-  `SubgraphIso/Encoding.lean`: a catalog problem, then its concrete encoding
-  and a decoder with no well-formedness condition.
-  A third one, `DescriptiveComplexity/Examples/ProbabilisticQueries.lean`, does
-  the same for a counting problem, query evaluation over probabilistic
-  databases, ending with a concrete database type, its computed weighted
-  count, its faithful encoding and a decoder, and closing on a query of the
-  easy side, in FP.
+* **Tutorials**: three worked examples under `DescriptiveComplexity/Examples/`,
+  read top to bottom, each taking a new problem from its concrete instances to
+  a completeness theorem: `ConjunctiveQueries.lean`, `GraphCrawling.lean`,
+  and, for a counting problem, `ProbabilisticQueries.lean`. The shortest
+  instance of the same loop is `DescriptiveComplexity/Problems/SubgraphIso.lean`
+  with its `SubgraphIso/Encoding.lean`.
 * **Planned work**: `ROADMAP.md` – locality theorems and 0-1 laws for the
   inexpressibility track, the graph-isomorphism degree, MaxSNP and the
   W-hierarchy, finer reduction notions, and further complete problems for
@@ -494,28 +466,28 @@ statements use. Each submission is frozen at one library version on the
 archive's Lean environment of the time; the commit it was registered from
 carries the submission's id as a tag.
 
-| Submission | Statements | Library | Environment |
+| Submission | Contents | Library | Environment |
 | --- | --- | --- | --- |
-| [lax-904597](https://laxarchive.org/lax-904597/) | The Cook–Levin theorem ([`CookLevin`](https://laxarchive.org/lax-904597/Lax904597.CookLevin.html)), its machine form ([`MachineForm`](https://laxarchive.org/lax-904597/Lax904597.MachineForm.html)), the closure laws of NP ([`NPClass`](https://laxarchive.org/lax-904597/Lax904597.NPClass.html)); concepts for decision problems, first-order interpretations and reductions, second-order definability, complexity classes with cofinal hardness, SAT and machine acceptance | `v1.2.2` | Lean `v4.33.0` |
-| [lax-799700](https://laxarchive.org/lax-799700/) | A catalog of thirty NP-complete problems, one concept module per family with the problem, its invariance, its characterization and its NP-completeness as statements: Karp's twenty-one (SAT in the core), 3SAT, NAE-SAT, NAE-3SAT, 1-in-SAT, Independent Set, Dominating Set, Subgraph Isomorphism, Set Splitting, the edge-weighted Steiner tree, 3-colorability and `k`-colorability ([the module list](https://laxarchive.org/lax-799700/)); the proofs assume the core's statements, so the archive's proof network is the reduction tree | `v1.2.2` | Lean `v4.33.0` |
-| [lax-117614](https://laxarchive.org/lax-117614/) | Graph crawling is NP-complete ([`GraphCrawlingNPComplete`](https://laxarchive.org/lax-117614/Lax117614.GraphCrawlingNPComplete.html)), Proposition 4 of the EDBT 2026 paper, whose extended version is carried and marked; the packaged instances, their faithful and size-honest encoding, the decoder, and NP-completeness on well-formed websites ([`CrawlDecoding`](https://laxarchive.org/lax-117614/Lax117614.CrawlDecoding.html)) | `v1.2.2` | Lean `v4.33.0` |
-| [lax-624099](https://laxarchive.org/lax-624099/) | RE as the class definable with value invention; FINSAT, CODEHALT, HALT and PCP RE-complete ([`FinsatREComplete`](https://laxarchive.org/lax-624099/Lax624099.FinsatREComplete.html) and siblings); RE as Mathlib's recursive enumerability ([`REIsRecursivelyEnumerable`](https://laxarchive.org/lax-624099/Lax624099.REIsRecursivelyEnumerable.html)); RE-hard problems undecidable, Trakhtenbrot's theorem ([`Trakhtenbrot`](https://laxarchive.org/lax-624099/Lax624099.Trakhtenbrot.html)), the halting problems and PCP undecidable, RE ≠ co-RE, NP ⊆ RE; 26 concepts, one per statement | `v1.2.2` | Lean `v4.33.0` |
-| [lax-420092](https://laxarchive.org/lax-420092/) | Boolean conjunctive query evaluation and containment are NP-complete ([`EvaluationNPComplete`](https://laxarchive.org/lax-420092/Lax420092.EvaluationNPComplete.html), [`ContainmentNPComplete`](https://laxarchive.org/lax-420092/Lax420092.ContainmentNPComplete.html)), the Chandra–Merlin theorem ([`ChandraMerlin`](https://laxarchive.org/lax-420092/Lax420092.ChandraMerlin.html)), the reductions between the two problems, the faithful encoding of packaged instances, the decoder and completeness on well-formed instances; 12 concepts, one per statement | `v1.2.2` | Lean `v4.33.0` |
-| [lax-485149](https://laxarchive.org/lax-485149/) | NL as the class definable in the Krom fragment and L as the class definable in FO(DTC); the Immerman–Szelepcsényi theorem for FO(TC) ([`ImmermanSzelepcsenyi`](https://laxarchive.org/lax-485149/Lax485149.ImmermanSzelepcsenyi.html)), NL = FO(TC) ([`NLIsTransitiveClosure`](https://laxarchive.org/lax-485149/Lax485149.NLIsTransitiveClosure.html)), NL = coNL ([`NLEqCoNL`](https://laxarchive.org/lax-485149/Lax485149.NLEqCoNL.html)), L = coL, L ⊆ NL ⊆ NP; REACH, UNREACH and 2SAT NL-complete ([`ReachNLComplete`](https://laxarchive.org/lax-485149/Lax485149.ReachNLComplete.html) and siblings), REACHd and UNREACHd L-complete; NL and L as acceptance by two-way multihead automata ([`NLByAutomata`](https://laxarchive.org/lax-485149/Lax485149.NLByAutomata.html), [`LByAutomata`](https://laxarchive.org/lax-485149/Lax485149.LByAutomata.html)); 34 concepts, one per statement | `v1.2.2` | Lean `v4.33.0` |
-| [lax-535992](https://laxarchive.org/lax-535992/) | PTIME as the class definable in the Horn fragment; SO-Horn = FO(LFP) and the Immerman–Vardi theorem ([`ImmermanVardi`](https://laxarchive.org/lax-535992/Lax535992.ImmermanVardi.html)), FO(LFP) closed under complement, PTIME = coPTIME, FO(≤, IFP) = PTIME ([`InflationaryIsLeastFixedPoint`](https://laxarchive.org/lax-535992/Lax535992.InflationaryIsLeastFixedPoint.html)); HORN-SAT, CVP and GAME PTIME-complete ([`HornSatPTIMEComplete`](https://laxarchive.org/lax-535992/Lax535992.HornSatPTIMEComplete.html) and siblings), deterministic machine acceptance PTIME-complete with PTIME as reducibility to it ([`DeterministicMachinePTIMEComplete`](https://laxarchive.org/lax-535992/Lax535992.DeterministicMachinePTIMEComplete.html)); PTIME ⊆ NP, L ⊆ NL ⊆ PTIME; 24 concepts, one per statement | `v1.2.2` | Lean `v4.33.0` |
-| [lax-564036](https://laxarchive.org/lax-564036/) | The polynomial hierarchy as logically defined levels, with PTIME and coPTIME at level 0, coNP, PH and DP; Πₖ = co-Σₖ ([`HierarchyDuality`](https://laxarchive.org/lax-564036/Lax564036.HierarchyDuality.html)), the levels nested ([`HierarchyInclusions`](https://laxarchive.org/lax-564036/Lax564036.HierarchyInclusions.html)), PTIME ⊆ coNP ([`PolynomialTimeInHierarchy`](https://laxarchive.org/lax-564036/Lax564036.PolynomialTimeInHierarchy.html)), NP ∪ coNP ⊆ DP ⊆ Σ₂ ∩ Π₂; TAUT, 3-DNF-TAUT and 3-UNSAT coNP-complete, SAT-UNSAT DP-complete, QBF with k blocks complete for each level ([`QbfComplete`](https://laxarchive.org/lax-564036/Lax564036.QbfComplete.html)); each level by alternating Turing machines ([`AlternatingMachineComplete`](https://laxarchive.org/lax-564036/Lax564036.AlternatingMachineComplete.html)); 23 concepts, one per statement | `v1.2.2` | Lean `v4.33.0` |
-| [lax-895169](https://laxarchive.org/lax-895169/) | AC⁰ as definability in FO(≤, +, ×); FO(≤, +, ×) = FO(≤, +, BIT) ([`ACZeroIsBitLogic`](https://laxarchive.org/lax-895169/Lax895169.ACZeroIsBitLogic.html)), AC⁰ as the logarithmic-time hierarchy ([`ACZeroIsLogTime`](https://laxarchive.org/lax-895169/Lax895169.ACZeroIsLogTime.html)), closure under complement, FO(≤) ⊆ AC⁰, AC⁰ ⊆ L ⊆ NL ([`ACZeroInLogSpace`](https://laxarchive.org/lax-895169/Lax895169.ACZeroInLogSpace.html)) and AC⁰ ⊆ PTIME through FO(LFP) and FO(≤, IFP) ([`ACZeroInPTIME`](https://laxarchive.org/lax-895169/Lax895169.ACZeroInPTIME.html)); 11 concepts, one per statement | `v1.2.2` | Lean `v4.33.0` |
-| [lax-134656](https://laxarchive.org/lax-134656/) | PSPACE as definability in SO(TC), which needs no order ([`TransitiveClosureWithoutOrder`](https://laxarchive.org/lax-134656/Lax134656.TransitiveClosureWithoutOrder.html)); FO(≤, PFP) = SO(TC) = PSPACE ([`PartialFixedPointCapture`](https://laxarchive.org/lax-134656/Lax134656.PartialFixedPointCapture.html)), PSPACE = coPSPACE ([`PSPACEEqCoPSPACE`](https://laxarchive.org/lax-134656/Lax134656.PSPACEEqCoPSPACE.html)), PH ⊆ PSPACE ([`HierarchyInPSPACE`](https://laxarchive.org/lax-134656/Lax134656.HierarchyInPSPACE.html)), FO(IFP) ⊆ FO(PFP); QSAT and SUCCINCT-REACH PSPACE-complete ([`QsatPSPACEComplete`](https://laxarchive.org/lax-134656/Lax134656.QsatPSPACEComplete.html) and [`SuccinctReachPSPACEComplete`](https://laxarchive.org/lax-134656/Lax134656.SuccinctReachPSPACEComplete.html)), PSPACE by Turing machines in bounded space, deterministic or not ([`SpaceMachinesPSPACEComplete`](https://laxarchive.org/lax-134656/Lax134656.SpaceMachinesPSPACEComplete.html)); the Abiteboul–Vianu theorem, on ordered structures and without an order ([`AbiteboulVianu`](https://laxarchive.org/lax-134656/Lax134656.AbiteboulVianu.html)); 22 concepts | `v1.2.2` | Lean `v4.33.0` |
-| [lax-604544](https://laxarchive.org/lax-604544/) | The degree of a problem, completeness for a degree as mutual reducibility ([`DegreeOfAProblem`](https://laxarchive.org/lax-604544/Lax604544.DegreeOfAProblem.html)); NP, coNP, PTIME, NL, and RE as the degrees of their complete problems ([`ClassesAsDegrees`](https://laxarchive.org/lax-604544/Lax604544.ClassesAsDegrees.html)); Graph, Digraph, and DAG Isomorphism in NP ([`IsomorphismInNP`](https://laxarchive.org/lax-604544/Lax604544.IsomorphismInNP.html)) and GI-complete ([`GraphIsomorphismDegree`](https://laxarchive.org/lax-604544/Lax604544.GraphIsomorphismDegree.html)); 10 concepts | `v1.2.2` | Lean `v4.33.0` |
-| [lax-366625](https://laxarchive.org/lax-366625/) | Counting problems and parsimonious reductions; #P by witness counting and #P = ΣQSO(FO) ([`SharpPAsQuantitativeLogic`](https://laxarchive.org/lax-366625/Lax366625.SharpPAsQuantitativeLogic.html)), FP by QFO(LFP) and by binary digits ([`FPByDigits`](https://laxarchive.org/lax-366625/Lax366625.FPByDigits.html)), both closed under parsimonious reductions; #SAT parsimoniously #P-complete ([`SharpSatComplete`](https://laxarchive.org/lax-366625/Lax366625.SharpSatComplete.html)), #P as reducibility to counting accepting runs ([`CountingRunsComplete`](https://laxarchive.org/lax-366625/Lax366625.CountingRunsComplete.html)), NP as the supports of #P ([`SharpPAndNP`](https://laxarchive.org/lax-366625/Lax366625.SharpPAndNP.html)); the numbers written by a circuit, by unit propagation, and by a deterministic machine FP-complete ([`FPComplete`](https://laxarchive.org/lax-366625/Lax366625.FPComplete.html)); 22 concepts | `backport-lean-4.33` | Lean `v4.33.0` |
-| [lax-945089](https://laxarchive.org/lax-945089/) | Separations without complexity-theoretic assumptions: Ehrenfeucht–Fraïssé games and their method ([`EhrenfeuchtMethodology`](https://laxarchive.org/lax-945089/Lax945089.EhrenfeuchtMethodology.html)), games on sets and on linear orders, pebble games and the invariance of k-variable formulas and inductions ([`PebbleInvariance`](https://laxarchive.org/lax-945089/Lax945089.PebbleInvariance.html)); EVEN not first-order definable, with or without order ([`EvenNotFirstOrder`](https://laxarchive.org/lax-945089/Lax945089.EvenNotFirstOrder.html)), FO(≤) ⊊ FO(DTC) ⊆ FO(TC) ([`FirstOrderBelowTransitiveClosure`](https://laxarchive.org/lax-945089/Lax945089.FirstOrderBelowTransitiveClosure.html)), FO(≤) ⊊ AC⁰ ([`FirstOrderBelowACZero`](https://laxarchive.org/lax-945089/Lax945089.FirstOrderBelowACZero.html)), order-free FO(IFP) misses PTIME ([`OrderFreeInductionMissesPTIME`](https://laxarchive.org/lax-945089/Lax945089.OrderFreeInductionMissesPTIME.html)), PARITY in L and not first-order, first-order reductions strictly weaker than FO(DTC) reductions ([`ReductionsBelowLogSpace`](https://laxarchive.org/lax-945089/Lax945089.ReductionsBelowLogSpace.html)); 18 concepts | `v1.2.2` | Lean `v4.33.0` |
-| [lax-280166](https://laxarchive.org/lax-280166/) | Seventeen parsimoniously #P-complete problems, each counting the solutions of an NP-catalog problem at exactly the threshold size, with its support: #3SAT, #1-in-SAT, #Exact Cover, #Knapsack, #0-1 Integer Programming, #Clique, #Independent Set, #Vertex Cover, #Set Packing, #Set Cover, #Hitting Set, #Dominating Set, #Feedback Vertex Set, #Feedback Arc Set, #Steiner Tree, #Directed Hamilton Circuit, and #Hamilton Circuit ([`CliqueComplete`](https://laxarchive.org/lax-280166/Lax280166.CliqueComplete.html) and siblings); the proofs follow the reduction tree rooted at #SAT; 33 concepts | `backport-lean-4.33` | Lean `v4.33.0` |
-| [lax-175070](https://laxarchive.org/lax-175070/) | ⊕P, Mod_k P, PP, C₌P, and UP as properties of witness counts ([`CountDefinability`](https://laxarchive.org/lax-175070/Lax175070.CountDefinability.html)); UP ⊆ NP, UP ⊆ ⊕P, NP ⊆ PP, coNP ⊆ PP ([`CountClassInclusions`](https://laxarchive.org/lax-175070/Lax175070.CountClassInclusions.html)), ⊕P and PP closed under complement ([`CountClassComplements`](https://laxarchive.org/lax-175070/Lax175070.CountClassComplements.html)); ⊕SAT and Mod_k-SAT complete, with the transfer from parsimonious #P-completeness and the machine characterizations ([`ParitySatComplete`](https://laxarchive.org/lax-175070/Lax175070.ParitySatComplete.html)); SelMajSAT PP-complete and SelEqSAT C₌P-complete ([`SelectedSatComplete`](https://laxarchive.org/lax-175070/Lax175070.SelectedSatComplete.html)); 8 concepts | `backport-lean-4.33` | Lean `v4.33.0` |
-| [lax-859101](https://laxarchive.org/lax-859101/) | One-call reductions (a relativized interpretation and a post-processing term) and the one-call closure of a class; strong subtractive reductions and subtractive reducibility; one-call reductions compose ([`OneCallClosure`](https://laxarchive.org/lax-859101/Lax859101.OneCallClosure.html)), #P closed under subtractive reductions ([`SubtractiveClosure`](https://laxarchive.org/lax-859101/Lax859101.SubtractiveClosure.html)); #DNF #P-complete both ways ([`DnfComplete`](https://laxarchive.org/lax-859101/Lax859101.DnfComplete.html)); #NAE-SAT, #Set Splitting, #3-Colorability, all independent sets and vertex covers, #2SAT, #HORN-SAT, #Monotone-2SAT, #BIS, and #PP2DNF one-call #P-complete ([`RestrictedSatComplete`](https://laxarchive.org/lax-859101/Lax859101.RestrictedSatComplete.html) and siblings), the proofs following the reduction tree; 20 concepts | `backport-lean-4.33` | Lean `v4.33.0` |
-| [lax-480241](https://laxarchive.org/lax-480241/) | The exponential classes as logically defined classes, through exponential expansions ([`Expansions`](https://laxarchive.org/lax-480241/Lax480241.Expansions.html)): EXPTIME and EXPSPACE by second-order least and partial fixed points, NEXPTIME as NP read one exponential up ([`ExponentialClasses`](https://laxarchive.org/lax-480241/Lax480241.ExponentialClasses.html)); EXPTIME = PTIME and EXPSPACE = PSPACE read one exponential up, with or without order ([`ExponentialCaptures`](https://laxarchive.org/lax-480241/Lax480241.ExponentialCaptures.html)); EXPTIME = coEXPTIME and EXPSPACE = coEXPSPACE ([`ExponentialComplements`](https://laxarchive.org/lax-480241/Lax480241.ExponentialComplements.html)); PTIME ⊆ PSPACE ⊆ EXPTIME ⊆ NEXPTIME ⊆ EXPSPACE, NP ⊆ NEXPTIME, and PH ⊆ EXPTIME ([`ExponentialInclusions`](https://laxarchive.org/lax-480241/Lax480241.ExponentialInclusions.html)); acceptance by alternating machines in bounded space EXPTIME-complete, i.e., APSPACE = EXPTIME ([`APSPACEIsEXPTIME`](https://laxarchive.org/lax-480241/Lax480241.APSPACEIsEXPTIME.html)); 10 concepts | `v1.2.2` | Lean `v4.33.0` |
-| [lax-794877](https://laxarchive.org/lax-794877/) | Probabilistic query evaluation over tuple-independent databases: possible worlds and the probability of a query, an instance with 2^k worlds ([`WorldCount`](https://laxarchive.org/lax-794877/Lax794877.WorldCount.html)); counting worlds in #P ([`WorldsInSharpP`](https://laxarchive.org/lax-794877/Lax794877.WorldsInSharpP.html)) and the probability as a ratio of two #P numbers ([`ProbabilityRatio`](https://laxarchive.org/lax-794877/Lax794877.ProbabilityRatio.html)); the probability of h₀ #P-hard under one-call reductions, from #PP2DNF ([`H0Complete`](https://laxarchive.org/lax-794877/Lax794877.H0Complete.html)); the probability of ∃x y, R(x) ∧ S(x, y) in FP ([`HierarchicalQueryInFP`](https://laxarchive.org/lax-794877/Lax794877.HierarchicalQueryInFP.html)); a concrete database and its probability ([`ExampleDatabaseProbability`](https://laxarchive.org/lax-794877/Lax794877.ExampleDatabaseProbability.html)); 11 concepts | `backport-lean-4.33` | Lean `v4.33.0` |
-| [lax-822549](https://laxarchive.org/lax-822549/) | Wide machines, whose tape cells and time steps are the subsets of the instance ([`WideMachines`](https://laxarchive.org/lax-822549/Lax822549.WideMachines.html)); wide acceptance in NEXPTIME, NEXPTIME-complete with a regular input channel, and EXPSPACE-complete in space, deterministic or not ([`WideMachinesComplete`](https://laxarchive.org/lax-822549/Lax822549.WideMachinesComplete.html)); square tiling of side 2^n NEXPTIME-complete and corridor tiling of width 2^n EXPSPACE-complete ([`TilingsComplete`](https://laxarchive.org/lax-822549/Lax822549.TilingsComplete.html)); 6 concepts | `v1.2.2` | Lean `v4.33.0` |
-| [lax-832283](https://laxarchive.org/lax-832283/) | NP and PTIME against the definitions of the Lax entries for Fagin's theorem and the Immerman–Vardi theorem, with no capture theorem assumed, fixed points that nest, negate, and carry parameters included ([`LogicalBridge`](https://laxarchive.org/lax-832283/Lax832283.LogicalBridge.html)); from those two theorems, NP and PTIME as the textbook classes on binary encodings, by certificates checked or a language decided by a polynomial-time Mathlib machine, with SAT and HORN-SAT as examples ([`MachineBridge`](https://laxarchive.org/lax-832283/Lax832283.MachineBridge.html)); 3 concepts | `backport-lean-4.33` | Lean `v4.33.0` |
+| [lax-904597](https://laxarchive.org/lax-904597/) | The Cook–Levin theorem, its machine form, and the closure laws of NP | `v1.2.2` | Lean `v4.33.0` |
+| [lax-799700](https://laxarchive.org/lax-799700/) | Thirty NP-complete problems, Karp's twenty-one among them | `v1.2.2` | Lean `v4.33.0` |
+| [lax-117614](https://laxarchive.org/lax-117614/) | Graph crawling is NP-complete (EDBT 2026, Proposition 4) | `v1.2.2` | Lean `v4.33.0` |
+| [lax-624099](https://laxarchive.org/lax-624099/) | RE by value invention; FINSAT, CODEHALT, HALT, and PCP RE-complete; undecidability | `v1.2.2` | Lean `v4.33.0` |
+| [lax-420092](https://laxarchive.org/lax-420092/) | Conjunctive query evaluation and containment NP-complete; the Chandra–Merlin theorem | `v1.2.2` | Lean `v4.33.0` |
+| [lax-485149](https://laxarchive.org/lax-485149/) | NL and L: the Immerman–Szelepcsényi theorem, NL = FO(TC), complete problems, multihead automata | `v1.2.2` | Lean `v4.33.0` |
+| [lax-535992](https://laxarchive.org/lax-535992/) | PTIME: SO-Horn = FO(LFP), the Immerman–Vardi theorem, complete problems | `v1.2.2` | Lean `v4.33.0` |
+| [lax-564036](https://laxarchive.org/lax-564036/) | The polynomial hierarchy, coNP, and DP, with QBF and alternating machines | `v1.2.2` | Lean `v4.33.0` |
+| [lax-895169](https://laxarchive.org/lax-895169/) | AC⁰ as FO(≤, +, ×) = FO(≤, BIT) and as the logarithmic-time hierarchy, inside L | `v1.2.2` | Lean `v4.33.0` |
+| [lax-134656](https://laxarchive.org/lax-134656/) | PSPACE: SO(TC) = FO(≤, PFP), complete problems, the Abiteboul–Vianu theorem | `v1.2.2` | Lean `v4.33.0` |
+| [lax-604544](https://laxarchive.org/lax-604544/) | The degree of a problem; the classes as degrees; the GI degree | `v1.2.2` | Lean `v4.33.0` |
+| [lax-366625](https://laxarchive.org/lax-366625/) | #P and FP by logics; #SAT parsimoniously #P-complete; FP-complete problems | `backport-lean-4.33` | Lean `v4.33.0` |
+| [lax-945089](https://laxarchive.org/lax-945089/) | Separations without assumptions: Ehrenfeucht–Fraïssé and pebble games, EVEN, PARITY | `v1.2.2` | Lean `v4.33.0` |
+| [lax-280166](https://laxarchive.org/lax-280166/) | Seventeen parsimoniously #P-complete problems | `backport-lean-4.33` | Lean `v4.33.0` |
+| [lax-175070](https://laxarchive.org/lax-175070/) | ⊕P, Mod_k P, PP, C₌P, and UP, with their inclusions and complete problems | `backport-lean-4.33` | Lean `v4.33.0` |
+| [lax-859101](https://laxarchive.org/lax-859101/) | One-call and subtractive reductions; #DNF and ten more problems #P-complete under them | `backport-lean-4.33` | Lean `v4.33.0` |
+| [lax-480241](https://laxarchive.org/lax-480241/) | The exponential classes through exponential expansions; APSPACE = EXPTIME | `v1.2.2` | Lean `v4.33.0` |
+| [lax-794877](https://laxarchive.org/lax-794877/) | Probabilistic query evaluation: #P-hard for h₀, in FP for a hierarchical query | `backport-lean-4.33` | Lean `v4.33.0` |
+| [lax-822549](https://laxarchive.org/lax-822549/) | Wide machines and tilings, NEXPTIME- and EXPSPACE-complete | `v1.2.2` | Lean `v4.33.0` |
+| [lax-832283](https://laxarchive.org/lax-832283/) | NP and PTIME against the Lax entries for Fagin's and the Immerman–Vardi theorems, and on binary encodings | `backport-lean-4.33` | Lean `v4.33.0` |
 
 A submission building on these notions can require the concept package of
 the earlier one instead of restating them. The submissions live under `lax/`
