@@ -997,17 +997,6 @@ class accepts. What remains:
   covering of all random strings by polynomially many shifts. The shifts are
   XORs of assignments, definable first-order, so the statement lands in the
   existing hierarchy; it is the theorem that justifies the layer.
-- **Polynomial identity testing** [L]: the canonical member of coRP not
-  known to be in PTIME, and the use the classes are wanted for (structural
-  equivalence of probabilistic XML documents, outside the library, rests on
-  it). Mathlib has Schwartz–Zippel (`Algebra/MvPolynomial/SchwartzZippel.lean`)
-  and Bertrand's postulate for a prime `p` of the right size. Two pieces are
-  new: random bits read as elements of `ZMod p` are not uniform, but a counting
-  argument bounds the error by `(d/p)·(1 + p/2^m)^k`, at most `e·d/p` once
-  `2^m ≥ p·k`; and the verifier, i.e., evaluating the polynomial modulo `p` as
-  an SO-Horn program, which is where the cost is. Which representation of the
-  polynomial the problem takes (arithmetic circuits, or sums of products) is
-  the first decision.
 - **Further down the operator line, deferred**: `AM = BP·NP`, and Toda's
   theorem `PH ⊆ BP·⊕P` (then `PH ⊆ P^PP`, which needs the oracle classes
   above). The operator form makes both statable at no extra cost; each proof
@@ -1068,9 +1057,8 @@ provable rather than merely reasonable.
 
 **Next, in this order:**
 
-1. **Randomized classes, continued** (§10) [L]: polynomial identity testing,
-   the member of coRP that a formalization outside the library needs, then
-   amplification for `BP·` and Sipser–Gács–Lautemann.
+1. **Randomized classes, continued** (§10) [L]: amplification for `BP·`, then
+   Sipser–Gács–Lautemann.
 2. **Locality (Hanf, Gaifman)** (§5) [L]: with the two games in place, the
    next substantial piece of the inexpressibility track, and the one that
    gives connectivity and acyclicity without bespoke strategies. The 0-1 laws

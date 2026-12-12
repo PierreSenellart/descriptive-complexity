@@ -9,6 +9,7 @@ public import DescriptiveComplexity.Randomized.Defs
 public import DescriptiveComplexity.Randomized.Inclusions
 public import DescriptiveComplexity.Randomized.Amplify
 public import DescriptiveComplexity.Randomized.Counting
+public import DescriptiveComplexity.Randomized.PIT
 
 /-!
 # Randomized classes
@@ -24,4 +25,6 @@ deterministic class: a random string is an assignment of a second-order block.
   `RP ⊆ BPP`.
 * `DescriptiveComplexity.Randomized.Counting` – acceptance counts of PTIME
   problems are witness counts, and `BPP ⊆ PP`.
+* `DescriptiveComplexity.Randomized.PIT` – arithmetic circuit identity
+  testing is in coRP.
 -/

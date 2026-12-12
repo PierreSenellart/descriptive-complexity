@@ -3034,8 +3034,12 @@ pulled relations hold only of points of the domain
   `BPP ⊆ PP` (`DescriptiveComplexity.BPP_subset_PP`), the acceptance count of a
   problem of PTIME being a witness count, by the unique certificate of a least
   fixed point (`DescriptiveComplexity.exists_witnessCount_eq_acceptCount`). No
-  complete problem is known for these classes; they are here for their
-  inclusions.
+  complete problem is known for these classes. Arithmetic circuit identity
+  testing (`DescriptiveComplexity.ACIT`) is in coRP
+  (`DescriptiveComplexity.ACIT_mem_coRP`): the circuit is evaluated at a random
+  point modulo random numbers, the Schwartz–Zippel lemma and a count of primes
+  bounding the error, and the verifier is an inflationary induction computing
+  each residue digit by digit.
 * **Possible worlds** (`DescriptiveComplexity.Counting.PossibleWorlds`): for a
   finite relational schema, an instance holds certain facts and uncertain ones,
   a possible world keeps the first and some of the second, and

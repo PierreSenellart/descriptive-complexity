@@ -267,7 +267,8 @@ the class of the problems asking whether a count is nonzero.
 
 The randomized classes RP, coRP, ZPP and BPP are defined as well, a random
 string being a guessed relation that a polynomial-time problem reads, with
-the inclusions drawn above. No complete problem is known for any of them.
+the inclusions drawn above. No complete problem is known for any of them;
+arithmetic circuit identity testing is proved to be in coRP.
 
 ## Scope
 
