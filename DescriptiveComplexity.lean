@@ -26,6 +26,7 @@ public import DescriptiveComplexity.SecondOrderParam
 public import DescriptiveComplexity.SecondOrderMerge
 public import DescriptiveComplexity.SecondOrderHorn
 public import DescriptiveComplexity.SecondOrderHornPull
+public import DescriptiveComplexity.SecondOrderHornBoolean
 public import DescriptiveComplexity.ClauseDischarge
 public import DescriptiveComplexity.SecondOrderKrom
 public import DescriptiveComplexity.SecondOrderKromPull
@@ -158,6 +159,7 @@ public import DescriptiveComplexity.MarkWalk
 public import DescriptiveComplexity.StageComparison
 public import DescriptiveComplexity.Counting.UnitWeights
 public import DescriptiveComplexity.Counting.WeightedWorlds
+public import DescriptiveComplexity.Randomized
 public import DescriptiveComplexity.Permanent.Basic
 public import DescriptiveComplexity.Permanent.Minor
 public import DescriptiveComplexity.Permanent.Attach
@@ -502,7 +504,11 @@ they change nothing that reads the declarations they produce.
   (`DescriptiveComplexity.lfpDefinable_iff_mem_PTIME`); SO-Horn definability
   is closed under complement (`DescriptiveComplexity.SigmaSOHornDefinable.compl`), and
   level 0 of the hierarchy collapses: `PiP 0 = SigmaP 0`
-  (`DescriptiveComplexity.piP_zero_eq`), polynomial time closed under complement. The
+  (`DescriptiveComplexity.piP_zero_eq`), polynomial time closed under complement.
+  With intersection, which is two Horn programs side by side on a merged block
+  (`DescriptiveComplexity.SecondOrderHornBoolean`,
+  `DescriptiveComplexity.inf_mem_PTIME`), it is closed under union as well
+  (`DescriptiveComplexity.sup_mem_PTIME`). The
   order-walking machinery shared with the HORN-SAT program lives in
   `DescriptiveComplexity.OrderWalk`.
 
@@ -3006,6 +3012,29 @@ pulled relations hold only of points of the domain
   (`DescriptiveComplexity.PairSel.pairTseitinInterp`). `UP` has no known
   complete problem, and the question does not relativize
   ([Hartmanis, Hemachandra 1988][hartmanis1988complexity]); it is here for its
+  inclusions.
+* **Randomized classes** (`DescriptiveComplexity.Randomized`): RP, coRP, ZPP
+  and BPP, as operators on a deterministic class (Schöning's form of Gill's
+  classes, [Gill 1977][gill1977computational]). The random string is an
+  assignment of a second-order block, the machine a problem of the class over
+  the ordered expansion by it, and the class asks a relation between the
+  **acceptance count** (`DescriptiveComplexity.acceptCount`) and the number of
+  all assignments (`DescriptiveComplexity.probClass`): `R·𝒞`
+  (`DescriptiveComplexity.ComplexityClass.oneSided`) with one-sided error,
+  `BP·𝒞` (`DescriptiveComplexity.ComplexityClass.boundedError`) with bounded
+  error, `RP = R·PTIME`, `BPP = BP·PTIME`, `ZPP = RP ∩ coRP`. Closure under
+  reductions pulls the block back through the interpretation
+  (`DescriptiveComplexity.acceptCount_map`). Inclusions:
+  `PTIME ⊆ ZPP ⊆ RP ⊆ NP` and `coRP ⊆ coNP`, an accepted assignment being an NP
+  certificate (`DescriptiveComplexity.ComplexityClass.oneSided_subset_NP`);
+  BPP closed under complement (`DescriptiveComplexity.compl_mem_BPP`);
+  `RP ⊆ BPP` and `coRP ⊆ BPP`, by two independent runs, which square the
+  number of rejecting assignments
+  (`DescriptiveComplexity.ComplexityClass.oneSided_subset_boundedError`); and
+  `BPP ⊆ PP` (`DescriptiveComplexity.BPP_subset_PP`), the acceptance count of a
+  problem of PTIME being a witness count, by the unique certificate of a least
+  fixed point (`DescriptiveComplexity.exists_witnessCount_eq_acceptCount`). No
+  complete problem is known for these classes; they are here for their
   inclusions.
 * **Possible worlds** (`DescriptiveComplexity.Counting.PossibleWorlds`): for a
   finite relational schema, an instance holds certain facts and uncertain ones,

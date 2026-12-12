@@ -976,45 +976,18 @@ so a class relative to an oracle needs no machine.
 
 **Randomized classes**
 
-A probabilistic machine is a deterministic one reading a random string, so a
-randomized class is an operator on a deterministic one: the random string is
-an assignment of a second-order block, and the class asks what fraction of the
-assignments a problem of the underlying class accepts. That is Schöning's
-operator form (“Probabilistic complexity classes and lowness”, 1989), and
-randomized logics of this shape are studied by Eickmeyer and Grohe; the
-classes are Gill's ([Gill 1977][gill1977computational]).
+RP, coRP, ZPP and BPP are defined as operators on a deterministic class
+(`Randomized/`): the random string is an assignment of a second-order block,
+and a class asks what fraction of the assignments a problem of the underlying
+class accepts. What remains:
 
-- **The operators, RP, coRP, ZPP, and BPP** [M]: for a `ComplexityClass` `𝒞`,
-  `P ∈ R·𝒞` when there are a block `B` and a problem `Q` over `L.sum B.lang`
-  in `𝒞` such that, on every nonempty finite structure, the number of
-  assignments `ρ` of `B` with `Q (A, ρ)` is either zero or at least half of
-  all the assignments, and `P A` holds exactly when it is nonzero; `BP·𝒞` is
-  the same with the thresholds one third and two thirds. Then
-  `RP = R·PTIME`, `coRP` its complement, `ZPP = RP ∩ coRP`, and
-  `BPP = BP·PTIME`. Two traps decide the shape. The denominator has to be the
-  number of assignments of the *same* block: two unrelated witness counts, as
-  in `countClass`, let the second one be `1`, and the class is then NP. And
-  `Q` cannot be first-order over the block, as the kernel of NP is: the
-  tableau of the verifier would be more guessed bits, changing the
-  denominator. With `Q` in PTIME instead, the definition is faithful with no
-  amplification, by Immerman–Vardi. Closure under `≤ᶠᵒ` is the pullback of
-  `Q` along the interpretation extended to the block, whose assignments
-  correspond bijectively to those of the target; under a relativized
-  reduction the tuples outside the domain are free bits multiplying both
-  counts by one power of two, so the one new lemma is that a projection with
-  uniform fibers preserves the fraction. Hardness is cofinal, as everywhere;
-  no complete problem is known for these classes (see the last item). The
-  inclusions that come with the definitions [S]: `PTIME ⊆ ZPP ⊆ RP ⊆ NP`,
-  `coRP ⊆ coNP`, `RP ⊆ BPP`, and `BPP` closed under complement.
-- **Amplification for `R·𝒞`** [M]: any fraction `1/q(n)` in place of one half,
-  and back, by taking polynomially many copies of the block on an extra index
-  coordinate. The number of rejecting assignments of the product is a power,
-  so this is counting, with no probability theory.
-- **`BPP ⊆ PP`** [M]: the number of accepting assignments of a PTIME `Q` is a
-  witness count once each `ρ` comes with exactly one certificate, which the
-  stage comparison of a least fixed point supplies (`StageComparison.lean`);
-  the thresholds are then a comparison of two counts by
-  `countClass_subset_of_poly`, the total being the count of the kernel `⊤`.
+- **Amplification for `R·𝒞` beyond a constant** [M]: two independent runs are
+  built (`DecisionProblem.twice`), and iterating them reaches any constant error.
+  An error `2^(-q(n))` needs polynomially many runs, on an extra index
+  coordinate of the block: a problem asking whether *some* value of a
+  first-order tuple accepts, so the class has to be closed under a first-order
+  existential, which FO(LFP) is. The number of rejecting assignments is a
+  power, so this is counting, with no probability theory.
 - **Amplification for `BP·𝒞`** [L]: majority vote over polynomially many
   copies, with a Chernoff bound on the tail. Mathlib has Hoeffding's
   inequality (`Probability/Moments/SubGaussian.lean`); the cost is the bridge
@@ -1095,11 +1068,9 @@ provable rather than merely reasonable.
 
 **Next, in this order:**
 
-1. **Randomized classes** (§10) [M, then L]: the `R·` and `BP·` operators,
-   RP, coRP, ZPP and BPP with their closure and easy inclusions, then
-   amplification for `R·` and `BPP ⊆ PP`. Wanted for formalizing a coRP
-   membership outside the library; polynomial identity testing is the member
-   that use needs, and Sipser–Gács–Lautemann the theorem to aim at afterwards.
+1. **Randomized classes, continued** (§10) [L]: polynomial identity testing,
+   the member of coRP that a formalization outside the library needs, then
+   amplification for `BP·` and Sipser–Gács–Lautemann.
 2. **Locality (Hanf, Gaifman)** (§5) [L]: with the two games in place, the
    next substantial piece of the inexpressibility track, and the one that
    gives connectivity and acyclicity without bespoke strategies. The 0-1 laws

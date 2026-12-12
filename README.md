@@ -140,6 +140,10 @@ flowchart BT
   ModP["<b>Mod<sub>k</sub>P</b>, k ≥ 3<br/>∃SO, number of witnesses<br/>not a multiple of k"]
   PP["<b>PP</b> = coPP<br/>two ∃SO sentences,<br/>more witnesses of the first"]
   CeqP["<b>C₌P</b><br/>two ∃SO sentences,<br/>as many witnesses of each"]
+  ZPP["<b>ZPP</b><br/>RP ∩ coRP"]
+  RP["<b>RP</b><br/>SO-Horn(≤) over a random relation,<br/>one-sided error"]
+  coRP["<b>coRP</b><br/>complement of RP"]
+  BPP["<b>BPP</b> = coBPP<br/>SO-Horn(≤) over a random relation,<br/>bounded error"]
   PSPACE["<b>PSPACE</b> = NPSPACE = coPSPACE<br/>SO(TC) = FO(≤, PFP)"]
   EXP["<b>EXPTIME</b> = coEXPTIME<br/>SO(LFP)"]
   NEXP["<b>NEXPTIME</b><br/>∃SO[new, exp]"]
@@ -176,6 +180,12 @@ flowchart BT
   DP --> PP
   SharpPT(["<b>#P under ≤ᵗᵗ</b><br/>closure under FO truth-table reductions"])
   SharpP --> SharpPT
+  P --> ZPP
+  ZPP --> RP & coRP
+  RP --> NP
+  coRP --> coNP
+  RP & coRP --> BPP
+  BPP --> PP
   linkStyle 30,31,32,34 stroke:#9a7b1f,color:#9a7b1f
   classDef fo fill:#cfe2f3,stroke:#3d6a99,color:#000
   classDef so fill:#d9ead3,stroke:#4f7a43,color:#000
@@ -184,7 +194,7 @@ flowchart BT
   classDef inv fill:#d9d2e9,stroke:#5f4b8b,color:#000
   class AC0,L,NL,P fo
   class NP,coNP,DP,Sk,Pk,PH so
-  class UP,ParP,ModP,PP,CeqP,FP,SharpP,SharpPT,FPSPACE cnt
+  class UP,ParP,ModP,PP,CeqP,ZPP,RP,coRP,BPP,FP,SharpP,SharpPT,FPSPACE cnt
   class PSPACE,EXP,EXPSPACE op
   class NEXP,coNEXP,R,RE,coRE inv
   style AC0 stroke-dasharray: 5 5
@@ -192,8 +202,8 @@ flowchart BT
 
 The colors follow the kind of logic: first-order logic over an order, with
 arithmetic or an operator (blue); second-order quantifier prefixes (green);
-counting, of the witnesses of second-order sentences or by a quantitative
-logic (yellow); second-order logic with an operator (orange); and value
+counting, of the witnesses of second-order sentences, of the random relations
+a polynomial-time problem accepts, or by a quantitative logic (yellow); second-order logic with an operator (orange); and value
 invention, i.e., second-order quantification over new elements (purple).
 The rounded classes are classes of counting problems, so no inclusion
 relates them to the others, only to each other: a line in the color of the
@@ -254,6 +264,10 @@ Mod_k-SAT, and for PP and C₌P the comparison of the models of a CNF formula
 by the value of a selected variable). NP and coNP are classes of the same
 kind, for a nonzero and a zero count, and PTIME is to FP what NP is to #P:
 the class of the problems asking whether a count is nonzero.
+
+The randomized classes RP, coRP, ZPP and BPP are defined as well, a random
+string being a guessed relation that a polynomial-time problem reads, with
+the inclusions drawn above. No complete problem is known for any of them.
 
 ## Scope
 
