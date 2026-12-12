@@ -62,16 +62,12 @@ The notion is also closed under (ordered) first-order reductions
 (`DescriptiveComplexity.LFPDefinable.of_orderedReduction`), so it is class-worthy in the
 sense of `DescriptiveComplexity.ComplexityClass`.
 
-A second consumer of the stage theory is not formalized: a `Σ₁` definition,
-giving `FO(LFP) ⊆ NP` directly, would *guess* a fixed point together with a
-well-founded derivation order and check both first-order. The semantic key is
-provided here – `DescriptiveComplexity.derives_eq_of_closed_of_wf` says that a relation
-*closed* under the rules and *well-foundedly derivable* is exactly the least
-fixed point, `DescriptiveComplexity.derives_step_of_depth` supplies the witnessing
-order from the stages, and `DescriptiveComplexity.LFPDef.holds_iff_of_certificate`
-packages this; the formulas themselves are not built. (The inclusion itself
-follows by composing the translation with the Horn membership of
-`DescriptiveComplexity.Problems.HornSat`.)
+A second consumer of the stage theory is the direct existential
+second-order certificate in `DescriptiveComplexity.FixedPointDirect`. It guesses
+a fixed point and a derivation order and checks both first-order. The semantic
+key provided here, `DescriptiveComplexity.derives_eq_of_closed_of_wf`, says
+that a closed and well-foundedly derivable assignment is the least fixed point;
+`DescriptiveComplexity.derives_step_of_depth` supplies the witnessing order.
 
 ## The fixed point
 
@@ -152,9 +148,9 @@ end Derives
 Putting FO(LFP) back into the Horn fragment, and certifying a fixed point in
 `Σ₁`, both need the same thing: a way to say
 “this relation *is* the least fixed point” that a *positive* formalism can
-test. Closure alone is not enough (anything larger is closed too); what pins
-the least fixed point down is closure together with *well-founded
-derivability* – every element derived by a rule from strictly earlier
+test. A strictly larger assignment may still be closed. What pins the least
+fixed point down is closure together with *well-founded derivability* – every element
+derived by a rule from strictly earlier
 elements. That is `DescriptiveComplexity.derives_eq_of_closed_of_wf` below, and the
 stages provide the witnessing order. -/
 
@@ -327,7 +323,7 @@ all of whose atoms are derived from strictly `≺`-earlier ones, for a
 well-founded `≺`, *is* the least fixed point.
 
 This is what makes the least fixed point testable by a positive formalism:
-it is the shape a `Σ₁` certificate for FO(LFP) would check. (The translation
+it is the shape checked by the direct `Σ₁` certificate for FO(LFP). (The translation
 back into the Horn fragment, `DescriptiveComplexity.FixedPointHorn`, instead walks the
 stages directly, through their stabilization
 `DescriptiveComplexity.derivesIn_iff_derives_of_card_le` below.) -/
@@ -484,8 +480,8 @@ is closed under the rules and every one of its atoms is derived from
 `≺`-earlier ones, for a well-founded `≺`, then reading the output at `ρ` gives
 the value of the definition.
 
-This is the interface a `Σ₁` definition of an FO(LFP) definable problem would
-consume: guess `ρ` and `≺` and check these conditions first-order, `≺` coming
+This is the interface consumed by the direct `Σ₁` definition: guess
+`ρ` and `≺` and check these conditions first-order, `≺` coming
 from the stages (`DescriptiveComplexity.derives_step_of_depth`). The translation into
 the Horn fragment (`DescriptiveComplexity.FixedPointHorn`) instead derives the stages
 themselves. -/

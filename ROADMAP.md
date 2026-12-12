@@ -26,7 +26,7 @@ machine-based formalizations, not a competitor of them.
   literature (polynomial interpolation over oracle answers). A rational value,
   such as a Shapley value or a probability, is stated as an integer: the value
   times a fixed definable denominator. First consumer: the counting problems
-  of [Provan and Ball 1983][provan1983complexity].
+  of Provan and Ball (1983).
 - **Adaptive reductions, the oracle under a binder** [L]: queries mentioning
   the relation a fixed point builds (`Δ₂ᵖ`, adaptive counting reductions `≤ᵀ`)
   or a guessed relation (`NP^NP = Σ₂ᵖ`). New syntax in each logic.
@@ -59,7 +59,7 @@ machine-based formalizations, not a competitor of them.
 
 - **PTIME**: **Datalog** (fixed program) [M], nearly the image of the
   IFP/Horn capture; Monotone, NAND, and NOR CVP [M], by dual-rail doubling
-  ([Vollmer 1999][vollmer1999introduction] Thm 4.87–4.88); GEN [M], from
+  (Vollmer 1999, Thm 4.87–4.88); GEN [M], from
   HORN-SAT with binary bodies; UNIT [M], Tseitin clauses of CVP; LFMIS [M–L],
   from an ordered source.
 - **NP**: X3C [M–L]; 3-Partition [L], whose arithmetic must first be checked
@@ -67,7 +67,7 @@ machine-based formalizations, not a competitor of them.
 - **PSPACE**: Generalized Geography and the game problems [L].
 - **EXPTIME**: succinct GAME [L], drawn out of the wide machine as the tilings
   were.
-- **NEXPTIME**: EPR's hardness [XL] ([Lewis 1980][lewis1980complexity]),
+- **NEXPTIME**: EPR's hardness [XL] (Lewis 1980),
   from a machine rather than a tiling, coordinates as bit-vectors indexed by
   the instance, increments through auxiliary relations.
 - **The GI degree** [M each]: an entry is a gadget and an `IsoReflecting`
@@ -86,14 +86,14 @@ machine-based formalizations, not a competitor of them.
   reduction provably without an order-free counterpart, separating `≤ᶠᵒ` from
   `≤ᶠᵒ[≤]`.
 - **FO(COUNT)** [L]: TC⁰ as `FO[MAJ; <, BIT]`, ACC⁰ beside it
-  ([Vollmer 1999][vollmer1999introduction] Cor 4.77). In LOGSPACE through a
+  (Vollmer 1999, Cor 4.77). In LOGSPACE through a
   substitution lemma generalizing `evalArithP`, of which it is an instance.
 - **PARITY ∉ AC⁰** [XL]: by the polynomial method
-  ([Vollmer 1999][vollmer1999introduction] §3.3), against a non-uniform circuit
+  (Vollmer 1999, §3.3), against a non-uniform circuit
   model with the easy compilation of `AC0Definable` into it. Gives
   `AC⁰ ⊊ LOGSPACE`, and `AC⁰ ⊊ AC⁰[p] ⊊ TC⁰` with FO(COUNT).
 - **`FO(≤, +) ⊊ FO(≤, +, ×)`** [L]: primality of the universe, by
-  semilinearity ([Schweikardt 2005][schweikardt2005arithmetic] §3.2); needs
+  semilinearity (Schweikardt 2005, §3.2); needs
   Presburger quantifier elimination.
 - **AC⁰ as a `ComplexityClass`** [XL, only for a consumer]: closure under
   `≤ᶠᵒ` needs the arithmetic of `n^d` defined from that of `n`.
@@ -148,8 +148,8 @@ machine-based formalizations, not a competitor of them.
   base, and hardness discharges inherit their logic's quantifiers.
 - **Complete problems for AC⁰, RP, or BPP**: none expected under `≤ᶠᵒ[≤]`;
   for RP and BPP only promise versions have them.
-- **FO(LFP) ⊆ NP directly**, definable approximation, and the strictness of
-  the Kolaitis–Thakur hierarchy.
+- Definable approximation and the strictness of the Kolaitis–Thakur
+  hierarchy.
 - **Domain layers** (query languages, automata, Datalog combined complexity)
   and problems needing one (context-free membership, regular expressions,
   Petri nets, board games). Individual problems of standing are welcome.
