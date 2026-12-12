@@ -120,12 +120,14 @@ public import DescriptiveComplexity.Counting.Digits.Div
 public import DescriptiveComplexity.Counting.Digits.Arith
 public import DescriptiveComplexity.Counting.Digits.ArithFP
 public import DescriptiveComplexity.Counting.Digits.Stack
+public import DescriptiveComplexity.Counting.Digits.NumTerm
 public import DescriptiveComplexity.Counting.Independence
 public import DescriptiveComplexity.Counting.WeightedFacts
 public import DescriptiveComplexity.Counting.QuantitativeBinders
 public import DescriptiveComplexity.Counting.WeightedTerms
 public import DescriptiveComplexity.Problems.HornSat.Number
 public import DescriptiveComplexity.Problems.HornSat.NumberHardness
+public import DescriptiveComplexity.Problems.LinearExtensions
 public import DescriptiveComplexity.Problems.MachineNumber
 public import DescriptiveComplexity.Counting.Quantitative
 public import DescriptiveComplexity.Counting.QuantitativePull
@@ -233,6 +235,7 @@ public import DescriptiveComplexity.OccurrenceFormulas
 public import DescriptiveComplexity.OccurrenceSlack
 public import DescriptiveComplexity.OccurrenceVar
 public import DescriptiveComplexity.Numbers
+public import DescriptiveComplexity.Numbers.Primes
 public import DescriptiveComplexity.Diophantine
 public import DescriptiveComplexity.Machines
 public import DescriptiveComplexity.IsoGadget
@@ -2613,9 +2616,34 @@ pulled relations hold only of points of the domain
   closed term over the vocabulary of the answers is the post-processing of a
   round (`DescriptiveComplexity.TruthTableStep.nonempty_of_aterm`), e.g., the
   sum of the answers over the parameters
-  (`DescriptiveComplexity.truthTableReducible_of_sum`). A one-call reduction
-  is a round with
-  one query when the answers have polynomially many digits
+  (`DescriptiveComplexity.truthTableReducible_of_sum`). For the
+  post-processings that compute modulo several primes, numbers are coded by
+  tuples (`DescriptiveComplexity.ATerm.codeVal`, in
+  `DescriptiveComplexity.Counting.Digits.NumTerm`), primality is a term
+  (`DescriptiveComplexity.ATerm.primeT`), and so is Chinese remaindering over
+  a definable set of primes (`DescriptiveComplexity.ATerm.crtT`,
+  `DescriptiveComplexity.ATerm.eval_crtT`), whose product is bounded below
+  by `DescriptiveComplexity.two_pow_lt_prod_primes`
+  (`DescriptiveComplexity.ATerm.eval_crtT_primeInT`). A first reduction built
+  this way, with one query for each prime of an interval, takes the number of
+  linear extensions of a relation
+  (`DescriptiveComplexity.SharpLinearExtensions`) to that of a relation of
+  height two (`DescriptiveComplexity.SharpHeightTwoLinearExtensions`):
+  `DescriptiveComplexity.sharpLinearExtensions_truthTable_heightTwo`, in
+  `DescriptiveComplexity.Problems.LinearExtensions.HeightTwo`, after
+  [Dittmer and Pak 2020][dittmer2020counting]. Both problems are
+  **truth-table complete for `#P`**
+  (`DescriptiveComplexity.sharpLinearExtensions_sharpP_truthTableComplete`,
+  `DescriptiveComplexity.sharpHeightTwoLinearExtensions_sharpP_truthTableComplete`,
+  in `DescriptiveComplexity.Problems.LinearExtensions`), the theorem
+  of [Brightwell and Winkler 1991][brightwell1991counting], for which no
+  parsimonious reduction is expected: the permanent reduces to them
+  (`DescriptiveComplexity.sharpCycleCover_truthTable_of_countsLinExt`), the
+  queries being two-level relations with the arcs on top and blocks of
+  interchangeable points below, whose linear extensions number the cycle
+  covers times a unit modulo a prime
+  (`DescriptiveComplexity.leCount_coverRel_modEq`). A one-call reduction is
+  a round with one query when the answers have polynomially many digits
   (`DescriptiveComplexity.OneCallReduction.truthTableReducible`), which holds of
   `#P` (`DescriptiveComplexity.SharpPDefinable.polyDigits`) and is kept by
   post-processing (`DescriptiveComplexity.OneCallReduction.polyDigits`). Hence

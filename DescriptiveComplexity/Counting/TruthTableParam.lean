@@ -119,6 +119,31 @@ theorem Formula.realize_unparam (p : Fin k → A) (v : α → A)
     φ.unparam.Realize (Sum.elim v p) ↔ φ.Realize v :=
   BoundedFormula.realize_unparam p v default φ
 
+/-- **Reading the parameters as variables**: a formula with `k` more free
+variables, as a formula over the vocabulary with marks in which these
+variables denote the parameters. The converse of
+`FirstOrder.Language.Formula.unparam`, for writing a query. -/
+noncomputable def Formula.atParams (φ : M.Formula (α ⊕ Fin k)) :
+    (M.sum (paramLang k)).Formula α :=
+  Formula.iExs (Fin k)
+    (Formula.iInf (fun j : Fin k =>
+        Relations.formula (Sum.inr (ParamRel.mark j) : (M.sum (paramLang k)).Relations 1)
+          fun _ => Term.var (Sum.inr j)) ⊓
+      LHom.sumInl.onFormula φ)
+
+theorem Formula.realize_atParams (p : Fin k → A) (v : α → A) (φ : M.Formula (α ⊕ Fin k)) :
+    letI := paramStructure p
+    φ.atParams.Realize v ↔ φ.Realize (Sum.elim v p) := by
+  let := paramStructure p
+  simp only [Formula.atParams, Formula.realize_iExs, Formula.realize_inf, Formula.realize_iInf,
+    LHom.realize_onFormula]
+  constructor
+  · rintro ⟨q, hq, hφ⟩
+    have : q = p := funext fun j => hq j
+    rwa [this] at hφ
+  · intro hφ
+    exact ⟨p, fun j => rfl, hφ⟩
+
 end FirstOrder.Language
 
 namespace DescriptiveComplexity
