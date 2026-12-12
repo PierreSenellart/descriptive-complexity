@@ -5,13 +5,13 @@ Authors: Pierre Senellart
 -/
 module
 
-public import DescriptiveComplexity.Counting.TuringOneCall
-public import DescriptiveComplexity.Counting.TuringParam
+public import DescriptiveComplexity.Counting.TruthTableOneCall
+public import DescriptiveComplexity.Counting.TruthTableParam
 public import DescriptiveComplexity.Counting.Digits.Stack
 public import DescriptiveComplexity.Problems.CircuitNumber
 import DescriptiveComplexity.Syntax
 import Mathlib.SetTheory.Cardinal.NatCard
-import all DescriptiveComplexity.Counting.TuringOneCall
+import all DescriptiveComplexity.Counting.TruthTableOneCall
 import all DescriptiveComplexity.Counting.Digits.NormalForm
 import all DescriptiveComplexity.Counting.Digits.SetArith
 import all DescriptiveComplexity.Counting.Digits.Formulas
@@ -21,17 +21,17 @@ import all DescriptiveComplexity.Counting.Digits.ArithFP
 import Mathlib.Algebra.BigOperators.Finprod
 
 /-!
-# FP is closed under Turing reductions
+# FP is closed under truth-table reductions
 
-`DescriptiveComplexity.mem_FP_of_turing`: a counting problem that reduces to a
-problem of FP by a Turing reduction (`DescriptiveComplexity.TuringReducible`)
+`DescriptiveComplexity.mem_FP_of_truthTable`: a counting problem that reduces to a
+problem of FP by a truth-table reduction (`DescriptiveComplexity.TruthTableReducible`)
 is in FP. This is what certifies the reductions as polynomial-time ones.
 
 ## The proof
 
-A round of queries (`DescriptiveComplexity.TuringStep`) to a problem `D` of FP
+A round of queries (`DescriptiveComplexity.TruthTableStep`) to a problem `D` of FP
 is turned into one definition in QFO(LFP), stratum by stratum
-(`DescriptiveComplexity.TuringStep.mem_FP`).
+(`DescriptiveComplexity.TruthTableStep.mem_FP`).
 
 * **Each query is a problem of FP.** The value of `D` at the instance a query
   defines is a counting problem over the vocabulary with the parameters, once
@@ -601,7 +601,7 @@ variable {L L' : Language.{0, 0}} [L.IsRelational] [L'.IsRelational] {C : Counti
   {D : CountingProblem L'}
 
 /-- **A problem that asks a round of queries to a problem of FP is in FP.** -/
-theorem TuringStep.mem_FP (s : TuringStep C D) (hD : D ∈ FP) : C ∈ FP := by
+theorem TruthTableStep.mem_FP (s : TruthTableStep C D) (hD : D ∈ FP) : C ∈ FP := by
   have := s.ιFinite
   have := s.tagFinite
   have hne : ∀ i, Nonempty (s.Tag i) := fun i => by
@@ -621,18 +621,18 @@ theorem TuringStep.mem_FP (s : TuringStep C D) (hD : D ∈ FP) : C ∈ FP := by
     exact (hd i A (s.dom_nonempty A i p)).symm
   rw [heq]
 
-/-- **FP is closed under Turing reductions**: a counting problem that reduces
+/-- **FP is closed under truth-table reductions**: a counting problem that reduces
 to a problem of FP by rounds of queries and parsimonious reductions is in
 FP. -/
-theorem mem_FP_of_turing (h : C ≤ᵀ D) (hD : D ∈ FP) : C ∈ FP := by
+theorem mem_FP_of_truthTable (h : C ≤ᵗᵗ D) (hD : D ∈ FP) : C ∈ FP := by
   induction h with
   | refl _ => exact hD
   | step f _ ih => exact f.mem_FP (ih hD)
   | parsimonious f _ ih => exact mem_FP_of_relOrderedParsimonious f (ih hD)
 
-/-- The closure of FP under Turing reductions is FP. -/
-theorem turingMem_FP_iff : FP.TuringMem C ↔ C ∈ FP :=
-  ⟨fun ⟨_, _, _, hE, h⟩ => mem_FP_of_turing h hE, CountingClass.TuringMem.of_mem⟩
+/-- The closure of FP under truth-table reductions is FP. -/
+theorem truthTableMem_FP_iff : FP.TruthTableMem C ↔ C ∈ FP :=
+  ⟨fun ⟨_, _, _, hE, h⟩ => mem_FP_of_truthTable h hE, CountingClass.TruthTableMem.of_mem⟩
 
 end Closure
 

@@ -5,13 +5,13 @@ Authors: Pierre Senellart
 -/
 module
 
-public import DescriptiveComplexity.Counting.Turing
+public import DescriptiveComplexity.Counting.TruthTable
 public import DescriptiveComplexity.FixedPoint
 
 /-!
 # Parameters of a fixed point as arguments of its relations
 
-A query of a Turing reduction (`DescriptiveComplexity.Turing`) is asked at a
+A query of a truth-table reduction (`DescriptiveComplexity.Counting.TruthTable`) is asked at a
 tuple of parameters, which the formulas see as `k` unary marks, each holding
 of one element (`DescriptiveComplexity.paramLang`,
 `DescriptiveComplexity.paramStructure`). This file trades the marks for

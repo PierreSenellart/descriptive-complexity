@@ -91,8 +91,8 @@ first-order logic, which Mathlib already has.
   stronger statement than the Turing completeness of the literature; under
   one-call reductions, the permanent (`sharpCycleCover_sharpP_oneCallComplete`,
   Valiant's theorem) and query evaluation over probabilistic databases; these
-  problems are complete for FP^#P, the closure of #P under reductions that
-  call their target several times (`OneCallComplete.turingComplete_fpSharpP`).
+  problems are complete for #P under truth-table reductions, which call their
+  target several times, in parallel, (`OneCallComplete.truthTableComplete`).
   FP is
   defined by the quantitative logic of Arenas, Muñoz and Riveros, with its own
   complete problems, and is inside `#P` (`FP_subset_sharpP`). Both classes have
@@ -181,8 +181,8 @@ flowchart BT
   SharpP --> FPSPACE
   FPSPACE -- "count ≠ 0" --- PSPACE
   DP --> PP
-  FPSharpP(["<b>FP^#P</b><br/>#P closed under FO Turing reductions"])
-  SharpP --> FPSharpP
+  SharpPT(["<b>#P under ≤ᵗᵗ</b><br/>closure under FO truth-table reductions"])
+  SharpP --> SharpPT
   linkStyle 30,31,32,34 stroke:#9a7b1f,color:#9a7b1f
   classDef fo fill:#cfe2f3,stroke:#3d6a99,color:#000
   classDef so fill:#d9ead3,stroke:#4f7a43,color:#000
@@ -191,7 +191,7 @@ flowchart BT
   classDef inv fill:#d9d2e9,stroke:#5f4b8b,color:#000
   class AC0,L,NL,P fo
   class NP,coNP,DP,Sk,Pk,PH so
-  class UP,ParP,ModP,PP,CeqP,FP,SharpP,FPSharpP,FPSPACE cnt
+  class UP,ParP,ModP,PP,CeqP,FP,SharpP,SharpPT,FPSPACE cnt
   class PSPACE,EXP,EXPSPACE op
   class NEXP,coNEXP,R,RE,coRE inv
   style AC0 stroke-dasharray: 5 5
@@ -251,7 +251,7 @@ Here a problem attaches a number to each instance. Completeness is under
 | --- | --- | --- | --- |
 | **FP** | QFO(LFP): sums and products of polynomial-time conditions; equivalently, binary digits computed by a least fixed point | deterministic polynomial-time Turing machine writing a number | the number written by a circuit · by unit propagation on a Horn formula · by such a machine |
 | **#P** | the number of witnesses of an ∃SO sentence, equivalently a term of ΣQSO(FO) | nondeterministic polynomial-time Turing machine, counting its accepting runs | **SAT-family:** #SAT · #3SAT · #1-in-SAT<br>**Solutions of the threshold size:** #Clique · #Independent Set · #Vertex Cover · #Set Packing · #Set Cover · #Hitting Set · #Dominating Set · #Feedback Vertex Set · #Feedback Arc Set · #Steiner Tree<br>**Others:** #Exact Cover · #Knapsack · #0-1 Integer Programming · #Hamilton Circuit (directed & undirected) · counting the accepting runs of such a machine<br>**Under weaker reductions:** #DNF · #2SAT · #HORN-SAT · #Monotone-2SAT · #NAE-SAT · #Set Splitting · #3-Colorability · counting all independent sets or vertex covers · #BIS · #PP2DNF · the permanent (#Cycle Cover) |
-| **FP^#P** | the closure of #P under first-order Turing reductions: rounds of first-order queries with parameters, the answers post-processed in QFO(LFP) | — | #DNF · #2SAT · #HORN-SAT · #Monotone-2SAT · #NAE-SAT · #Set Splitting · #3-Colorability · counting all independent sets or vertex covers · #BIS · #PP2DNF · the permanent (#Cycle Cover) |
+| **#P under ≤ᵗᵗ** | the closure of #P under first-order truth-table reductions: parallel first-order queries with parameters, the answers post-processed in QFO(LFP); contained in FP^#P | — | #DNF · #2SAT · #HORN-SAT · #Monotone-2SAT · #NAE-SAT · #Set Splitting · #3-Colorability · counting all independent sets or vertex covers · #BIS · #PP2DNF · the permanent (#Cycle Cover) |
 | **FPSPACE** | QSO(PFP): second-order sums and products over a partial fixed point | — | — |
 
 The decision classes defined by a property of such a count, ⊕P, Mod_k P, PP,

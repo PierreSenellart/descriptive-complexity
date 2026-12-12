@@ -11,15 +11,19 @@ public import DescriptiveComplexity.Counting.Relativized
 public import DescriptiveComplexity.OrderWalk
 
 /-!
-# Counting reductions with several oracle calls, and the class `FP^#P`
+# Truth-table reductions between counting problems
 
 A parsimonious, a subtractive or a one-call reduction asks its target a bounded
 number of questions. The reductions of this file ask **polynomially many**, one
 for each tuple of parameters, and combine the answers by a function of FP.
+Every question is drawn from the instance before any answer is read, which is
+what a polynomial-time *truth-table* reduction is
+([Ladner, Lynch, and Selman 1975][ladner1975comparison]), as opposed to a
+Turing reduction, whose queries may depend on earlier answers.
 
 ## One step
 
-A `DescriptiveComplexity.TuringStep C D` consists of
+A `DescriptiveComplexity.TruthTableStep C D` consists of
 
 * **query families**: relativized ordered first-order interpretations with `k`
   *parameters*, so that each tuple `p̄` of `k` elements of the instance defines
@@ -52,24 +56,32 @@ is a polynomial-time reduction with *parallel* queries.
 
 ## Reducibility
 
-`DescriptiveComplexity.TuringReducible C D`, notation `C ≤ᵀ D`, is a finite
-chain of steps and of relativized ordered parsimonious reductions. Chains
-concatenate, so the relation is transitive
-(`DescriptiveComplexity.TuringReducible.trans`), and a chain of `r` steps is a
-reduction with `r` rounds of queries, each round depending on the answers to
-the rounds before it.
+`DescriptiveComplexity.TruthTableReducible C D`, notation `C ≤ᵗᵗ D`, is a
+finite chain of steps and of relativized ordered parsimonious reductions.
+Chains concatenate, so the relation is transitive
+(`DescriptiveComplexity.TruthTableReducible.trans`). A chain is a composition
+and not a sequence of rounds addressed to one oracle: the questions a step
+asks are drawn from the instances the steps before it drew, hence from the
+input alone, and no question depends on an answer.
 
-## The class
+## The closure of a class
 
-`DescriptiveComplexity.FPSharpP` is the class of the counting problems that
-reduce in this sense to a problem of `#P`. Unlike `#P`, it is closed under the
-reductions that define it
-(`DescriptiveComplexity.CountingClass.fpSharpP_mem_of_turing`), so that
-`DescriptiveComplexity.CountingClass.TuringHard` and
-`DescriptiveComplexity.CountingClass.TuringComplete` are an honest notion of
-completeness for it; and a problem is hard for it exactly when it is hard for
-`#P` (`DescriptiveComplexity.CountingClass.turingHard_fpSharpP_iff`), which is
-the “`#P`-hard under Turing reductions” of the literature.
+`DescriptiveComplexity.CountingClass.truthTableClosure` is the class of the
+counting problems that reduce in this sense to a problem of a given class.
+Unlike `#P`, it is closed under the reductions that define it
+(`DescriptiveComplexity.CountingClass.truthTableClosure_mem_of_truthTable`),
+and a problem is hard, or complete, for it exactly when it is so for the class
+(`DescriptiveComplexity.CountingClass.truthTableHard_truthTableClosure_iff`,
+`DescriptiveComplexity.CountingClass.truthTableComplete_truthTableClosure_iff`).
+
+A truth-table reduction of this library is a polynomial-time truth-table
+reduction, hence a polynomial-time Turing reduction: a problem hard for `#P`
+here is `#P`-hard under Turing reductions, as the literature states it. The
+closure of `#P` corresponds to the functions computed in polynomial time from
+parallel queries to `#P`, which are those computed with one query, the answers
+to several questions being packed in one number; it is contained in the
+`FP^#P` of machines and is not claimed to equal it, a machine asking queries
+that depend on earlier answers.
 -/
 
 @[expose] public section
@@ -152,7 +164,7 @@ noncomputable def oracleAnswer [L'.IsRelational] (D : CountingProblem L') {k : �
 `D`, at instances defined first-order from the input and a tuple of
 parameters, and a definition in QFO(LFP) computing the count of `C` from the
 input and the binary digits of the answers. -/
-structure TuringStep [L.IsRelational] [L'.IsRelational] (C : CountingProblem L)
+structure TruthTableStep [L.IsRelational] [L'.IsRelational] (C : CountingProblem L)
     (D : CountingProblem L') where
   /-- The query families. -/
   ι : Type
@@ -189,9 +201,9 @@ structure TuringStep [L.IsRelational] [L'.IsRelational] (C : CountingProblem L)
 
 /-- Replacing the source of a step by a counting problem with the same values
 on finite structures. -/
-def TuringStep.congrSource [L.IsRelational] [L'.IsRelational] {C C' : CountingProblem L}
+def TruthTableStep.congrSource [L.IsRelational] [L'.IsRelational] {C C' : CountingProblem L}
     {D : CountingProblem L'} (h : ∀ (A : Type) [L.Structure A] [Finite A], C A = C' A)
-    (f : TuringStep C D) : TuringStep C' D :=
+    (f : TruthTableStep C D) : TruthTableStep C' D :=
   letI := f.ιFinite
   letI := f.tagFinite
   { ι := f.ι
@@ -207,157 +219,176 @@ def TuringStep.congrSource [L.IsRelational] [L'.IsRelational] {C C' : CountingPr
 
 /-! ### Reducibility -/
 
-/-- **Turing reducibility of counting problems**, `C ≤ᵀ D`: a finite chain of
-rounds of queries (`DescriptiveComplexity.TuringStep`) and of relativized
-ordered parsimonious reductions. -/
-inductive TuringReducible : ∀ {L L' : Language.{0, 0}} [L.IsRelational] [L'.IsRelational],
+/-- **Truth-table reducibility of counting problems**, `C ≤ᵗᵗ D`: a finite
+chain of rounds of queries (`DescriptiveComplexity.TruthTableStep`) and of
+relativized ordered parsimonious reductions. -/
+inductive TruthTableReducible : ∀ {L L' : Language.{0, 0}} [L.IsRelational] [L'.IsRelational],
     CountingProblem L → CountingProblem L' → Prop
   /-- The empty chain. -/
   | refl {L : Language.{0, 0}} [L.IsRelational] (C : CountingProblem L) :
-      TuringReducible C C
+      TruthTableReducible C C
   /-- A round of queries, then a chain. -/
   | step {L₁ L₂ L₃ : Language.{0, 0}} [L₁.IsRelational] [L₂.IsRelational]
       [L₃.IsRelational] {C : CountingProblem L₁} {D : CountingProblem L₂}
-      {E : CountingProblem L₃} (f : TuringStep C D)
-      (h : TuringReducible D E) : TuringReducible C E
+      {E : CountingProblem L₃} (f : TruthTableStep C D)
+      (h : TruthTableReducible D E) : TruthTableReducible C E
   /-- A parsimonious step, then a chain. -/
   | parsimonious {L₁ L₂ L₃ : Language.{0, 0}} [L₁.IsRelational] [L₂.IsRelational]
       [L₃.IsRelational] {C : CountingProblem L₁} {D : CountingProblem L₂}
       {E : CountingProblem L₃} (f : C ≤ʳᵖ[≤] D)
-      (h : TuringReducible D E) : TuringReducible C E
+      (h : TruthTableReducible D E) : TruthTableReducible C E
 
 @[inherit_doc]
-scoped notation:50 C:51 " ≤ᵀ " D:51 => TuringReducible C D
+scoped notation:50 C:51 " ≤ᵗᵗ " D:51 => TruthTableReducible C D
 
 section Reducible
 
 variable {L₁ L₂ L₃ : Language.{0, 0}} [L₁.IsRelational] [L₂.IsRelational] [L₃.IsRelational]
 variable {C : CountingProblem L₁} {D : CountingProblem L₂} {E : CountingProblem L₃}
 
-/-- A round of queries is a Turing reduction. -/
-theorem TuringStep.turingReducible (f : TuringStep C D) : C ≤ᵀ D :=
+/-- A round of queries is a truth-table reduction. -/
+theorem TruthTableStep.truthTableReducible (f : TruthTableStep C D) : C ≤ᵗᵗ D :=
   .step f (.refl D)
 
-/-- A relativized parsimonious reduction is a Turing reduction. -/
-theorem RelOrderedParsimoniousReduction.turingReducible (f : C ≤ʳᵖ[≤] D) : C ≤ᵀ D :=
+/-- A relativized parsimonious reduction is a truth-table reduction. -/
+theorem RelOrderedParsimoniousReduction.truthTableReducible (f : C ≤ʳᵖ[≤] D) : C ≤ᵗᵗ D :=
   .parsimonious f (.refl D)
 
-/-- An ordered parsimonious reduction is a Turing reduction. -/
-theorem OrderedParsimoniousReduction.turingReducible (f : C ≤ᵖ[≤] D) : C ≤ᵀ D :=
-  f.toRel.turingReducible
+/-- An ordered parsimonious reduction is a truth-table reduction. -/
+theorem OrderedParsimoniousReduction.truthTableReducible (f : C ≤ᵖ[≤] D) : C ≤ᵗᵗ D :=
+  f.toRel.truthTableReducible
 
-/-- A parsimonious reduction is a Turing reduction. -/
-theorem ParsimoniousReduction.turingReducible (f : C ≤ᵖ D) : C ≤ᵀ D :=
-  f.toOrdered.turingReducible
+/-- A parsimonious reduction is a truth-table reduction. -/
+theorem ParsimoniousReduction.truthTableReducible (f : C ≤ᵖ D) : C ≤ᵗᵗ D :=
+  f.toOrdered.truthTableReducible
 
-/-- **Turing reducibility is transitive**: chains concatenate. -/
-theorem TuringReducible.trans (h₁ : C ≤ᵀ D) (h₂ : D ≤ᵀ E) : C ≤ᵀ E := by
+/-- **Truth-table reducibility is transitive**: chains concatenate. -/
+theorem TruthTableReducible.trans (h₁ : C ≤ᵗᵗ D) (h₂ : D ≤ᵗᵗ E) : C ≤ᵗᵗ E := by
   induction h₁ with
   | refl _ => exact h₂
   | step f _ ih => exact .step f (ih h₂)
   | parsimonious f _ ih => exact .parsimonious f (ih h₂)
 
-/-- Replacing the source of a Turing reduction by a counting problem with the
+/-- Replacing the source of a truth-table reduction by a counting problem with the
 same values on finite structures. -/
-theorem TuringReducible.congrSource {C' : CountingProblem L₁}
-    (h : ∀ (A : Type) [L₁.Structure A] [Finite A], C A = C' A) (g : C ≤ᵀ D) : C' ≤ᵀ D :=
-  ((ParsimoniousReduction.refl C).toOrdered.toRel.congrSource h).turingReducible.trans g
+theorem TruthTableReducible.congrSource {C' : CountingProblem L₁}
+    (h : ∀ (A : Type) [L₁.Structure A] [Finite A], C A = C' A) (g : C ≤ᵗᵗ D) : C' ≤ᵗᵗ D :=
+  ((ParsimoniousReduction.refl C).toOrdered.toRel.congrSource h).truthTableReducible.trans g
 
 end Reducible
 
-/-! ### Hardness, completeness, and the class `FP^#P` -/
+/-! ### Hardness, completeness, and the closure of a class -/
 
 namespace CountingClass
 
 variable (K : CountingClass) {L L' : Language.{0, 0}} [L.IsRelational] [L'.IsRelational]
 
-/-- A counting problem is in the **Turing closure** of a class when it Turing
+/-- A counting problem is in the **truth-table closure** of a class when it truth-table
 reduces to a problem of the class. -/
-def TuringMem (C : CountingProblem L) : Prop :=
-  ∃ (L'' : Language.{0, 0}) (_ : L''.IsRelational) (D : CountingProblem L''), D ∈ K ∧ C ≤ᵀ D
+def TruthTableMem (C : CountingProblem L) : Prop :=
+  ∃ (L'' : Language.{0, 0}) (_ : L''.IsRelational) (D : CountingProblem L''), D ∈ K ∧ C ≤ᵗᵗ D
 
-/-- A counting problem is **Turing hard** for a class when every problem of
-the class Turing reduces to it. -/
-def TuringHard (C : CountingProblem L) : Prop :=
-  ∀ {L'' : Language.{0, 0}} [L''.IsRelational] (D : CountingProblem L''), D ∈ K → D ≤ᵀ C
+/-- A counting problem is **truth-table hard** for a class when every problem of
+the class truth-table reduces to it. -/
+def TruthTableHard (C : CountingProblem L) : Prop :=
+  ∀ {L'' : Language.{0, 0}} [L''.IsRelational] (D : CountingProblem L''), D ∈ K → D ≤ᵗᵗ C
 
-/-- A counting problem is **Turing complete** for a class when it is in the
-Turing closure of the class and Turing hard for it. -/
-def TuringComplete (C : CountingProblem L) : Prop :=
-  K.TuringMem C ∧ K.TuringHard C
+/-- A counting problem is **truth-table complete** for a class when it is in the
+truth-table closure of the class and truth-table hard for it. -/
+def TruthTableComplete (C : CountingProblem L) : Prop :=
+  K.TruthTableMem C ∧ K.TruthTableHard C
 
 variable {K}
 
-/-- A problem of a class is in its Turing closure. -/
-theorem TuringMem.of_mem {C : CountingProblem L} (h : C ∈ K) : K.TuringMem C :=
+/-- A problem of a class is in its truth-table closure. -/
+theorem TruthTableMem.of_mem {C : CountingProblem L} (h : C ∈ K) : K.TruthTableMem C :=
   ⟨L, inferInstance, C, h, .refl C⟩
 
-/-- **The Turing closure is closed under Turing reductions.** -/
-theorem TuringMem.of_turing {C : CountingProblem L} {D : CountingProblem L'} (f : C ≤ᵀ D)
-    (h : K.TuringMem D) : K.TuringMem C := by
+/-- **The truth-table closure is closed under truth-table reductions.** -/
+theorem TruthTableMem.of_truthTable {C : CountingProblem L} {D : CountingProblem L'} (f : C ≤ᵗᵗ D)
+    (h : K.TruthTableMem D) : K.TruthTableMem C := by
   obtain ⟨L'', _, E, hE, g⟩ := h
   exact ⟨L'', inferInstance, E, hE, f.trans g⟩
 
-/-- Turing hardness travels forward along Turing reductions. -/
-theorem TuringHard.of_turing {C : CountingProblem L} {D : CountingProblem L'} (f : C ≤ᵀ D)
-    (h : K.TuringHard C) : K.TuringHard D :=
+/-- Truth-table hardness travels forward along truth-table reductions. -/
+theorem TruthTableHard.of_truthTable {C : CountingProblem L} {D : CountingProblem L'} (f : C ≤ᵗᵗ D)
+    (h : K.TruthTableHard C) : K.TruthTableHard D :=
   fun E hE => (h E hE).trans f
 
-/-- A parsimoniously hard problem is Turing hard. -/
-theorem TuringHard.of_parsimoniousHard {C : CountingProblem L}
+/-- A parsimoniously hard problem is truth-table hard. -/
+theorem TruthTableHard.of_parsimoniousHard {C : CountingProblem L}
     (h : ∀ {L'' : Language.{0, 0}} [L''.IsRelational] (D : CountingProblem L''),
-      D ∈ K → Nonempty (D ≤ʳᵖ[≤] C)) : K.TuringHard C :=
-  fun D hD => (h D hD).some.turingReducible
+      D ∈ K → Nonempty (D ≤ʳᵖ[≤] C)) : K.TruthTableHard C :=
+  fun D hD => (h D hD).some.truthTableReducible
 
-/-- A problem Turing hard for a class is Turing hard for its Turing closure:
+/-- A problem truth-table hard for a class is truth-table hard for its truth-table closure:
 the two notions of hardness coincide. -/
-theorem turingHard_iff_closure {C : CountingProblem L} :
-    K.TuringHard C ↔
+theorem truthTableHard_iff_closure {C : CountingProblem L} :
+    K.TruthTableHard C ↔
       ∀ {L'' : Language.{0, 0}} [L''.IsRelational] (D : CountingProblem L''),
-        K.TuringMem D → D ≤ᵀ C := by
+        K.TruthTableMem D → D ≤ᵗᵗ C := by
   refine ⟨fun h L'' _ D hD => ?_, fun h L'' _ D hD => h D (.of_mem hD)⟩
   obtain ⟨L₀, _, E, hE, g⟩ := hD
   exact g.trans (h E hE)
 
 end CountingClass
 
-/-- **The class `FP^#P`**: the counting problems computable in polynomial time
-with an oracle for a problem of `#P`, i.e., the Turing closure of `#P`. It is
-closed under Turing reductions
-(`DescriptiveComplexity.CountingClass.fpSharpP_mem_of_turing`), hence under
-parsimonious ones. -/
-noncomputable def FPSharpP : CountingClass :=
-  .ofMem (fun C => SharpP.TuringMem C)
-    (fun f h => .of_turing f.turingReducible h)
-    (fun h => ⟨.of_turing (.congrSource h (.refl _)),
-      .of_turing (.congrSource (fun A _ _ => (h A).symm) (.refl _))⟩)
-
 namespace CountingClass
 
 variable {L L' : Language.{0, 0}} [L.IsRelational] [L'.IsRelational]
 
-/-- Membership in `FP^#P`, unfolded. -/
-theorem mem_fpSharpP_iff (C : CountingProblem L) : C ∈ FPSharpP ↔ SharpP.TuringMem C :=
+/-- **The truth-table closure of a class**, as a class: the counting problems
+that truth-table reduce to a problem of the class. It is closed under
+truth-table reductions
+(`DescriptiveComplexity.CountingClass.truthTableClosure_mem_of_truthTable`),
+hence under parsimonious ones.
+
+For `#P` it corresponds to the functions computed in polynomial time from
+parallel queries to a problem of `#P`, i.e., with one query. It is contained
+in the `FP^#P` of machines and does not bear that name: a machine asks queries
+that may depend on earlier answers, and the equality of the two classes is not
+claimed. -/
+noncomputable def truthTableClosure (K : CountingClass) : CountingClass :=
+  .ofMem (fun C => K.TruthTableMem C)
+    (fun f h => .of_truthTable f.truthTableReducible h)
+    (fun h => ⟨.of_truthTable (.congrSource h (.refl _)),
+      .of_truthTable (.congrSource (fun A _ _ => (h A).symm) (.refl _))⟩)
+
+variable {K : CountingClass}
+
+/-- Membership in the truth-table closure, unfolded. -/
+theorem mem_truthTableClosure_iff (C : CountingProblem L) :
+    C ∈ K.truthTableClosure ↔ K.TruthTableMem C :=
   Iff.rfl
 
-/-- `#P` is included in `FP^#P`. -/
-theorem sharpP_subset_fpSharpP : SharpP ⊆ FPSharpP :=
-  fun _ _ _ h => TuringMem.of_mem h
+/-- A class is included in its truth-table closure. -/
+theorem subset_truthTableClosure : K ⊆ K.truthTableClosure :=
+  fun _ _ _ h => TruthTableMem.of_mem h
 
-/-- **`FP^#P` is closed under Turing reductions.** -/
-theorem fpSharpP_mem_of_turing {C : CountingProblem L} {D : CountingProblem L'} (f : C ≤ᵀ D)
-    (h : D ∈ FPSharpP) : C ∈ FPSharpP :=
-  TuringMem.of_turing f h
+/-- **The truth-table closure is closed under truth-table reductions.** -/
+theorem truthTableClosure_mem_of_truthTable {C : CountingProblem L} {D : CountingProblem L'}
+    (f : C ≤ᵗᵗ D) (h : D ∈ K.truthTableClosure) : C ∈ K.truthTableClosure :=
+  TruthTableMem.of_truthTable f h
 
-/-- **Hardness for `FP^#P` is hardness for `#P`**, under Turing reductions. -/
-theorem turingHard_fpSharpP_iff (C : CountingProblem L) :
-    FPSharpP.TuringHard C ↔ SharpP.TuringHard C :=
-  turingHard_iff_closure.symm
+/-- **Hardness for the truth-table closure is hardness for the class**, under
+truth-table reductions. -/
+theorem truthTableHard_truthTableClosure_iff (C : CountingProblem L) :
+    K.truthTableClosure.TruthTableHard C ↔ K.TruthTableHard C :=
+  truthTableHard_iff_closure.symm
 
-/-- A problem parsimoniously hard for `#P` is Turing hard for `FP^#P`. -/
-theorem turingHard_fpSharpP_of_parsimoniousHard {C : CountingProblem L}
-    (h : SharpP.ParsimoniousHard C) : FPSharpP.TuringHard C :=
-  (turingHard_fpSharpP_iff C).mpr (TuringHard.of_parsimoniousHard fun D hD => h D hD)
+/-- **Completeness for the truth-table closure is completeness for the class**,
+under truth-table reductions. -/
+theorem truthTableComplete_truthTableClosure_iff (C : CountingProblem L) :
+    K.truthTableClosure.TruthTableComplete C ↔ K.TruthTableComplete C :=
+  ⟨fun h => ⟨by
+      obtain ⟨L₀, _, E, hE, g⟩ := h.1
+      exact .of_truthTable g hE, (truthTableHard_truthTableClosure_iff C).mp h.2⟩,
+    fun h => ⟨.of_mem h.1, (truthTableHard_truthTableClosure_iff C).mpr h.2⟩⟩
+
+/-- A problem parsimoniously hard for `#P` is truth-table hard for it. -/
+theorem truthTableHard_sharpP_of_parsimoniousHard {C : CountingProblem L}
+    (h : SharpP.ParsimoniousHard C) : SharpP.TruthTableHard C :=
+  TruthTableHard.of_parsimoniousHard fun D hD => h D hD
 
 end CountingClass
 

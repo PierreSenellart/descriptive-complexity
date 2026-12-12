@@ -878,31 +878,31 @@ certificate of a least fixed point (`StageComparison.lean`).
 An oracle call is a question asked at an instance the input defines first-order,
 so a class relative to an oracle needs no machine.
 
-- **`FP^#P`, what remains** [M each, the last one L]: the class, its Turing
-  reductions (`C ≤ᵀ D`, rounds of first-order queries whose answers are added
-  to the vocabulary as digit relations, post-processed in QFO(LFP)) and the
-  arithmetic terms that write a post-processing without a fixed point are in
-  `Counting/Turing.lean`, `Counting/TuringOneCall.lean` and
-  `Counting/Digits/Arith*.lean`, and the problems complete for `#P` with one
-  call are complete for it (`Counting/TuringCatalog.lean`); FP is closed
-  under `≤ᵀ` (`Counting/TuringFP.lean`). It is the most
-  useful oracle class, being
-  closed under the reductions that call their target several times, and where
-  a function outside `#P` (a Shapley value, a probability) is complete.
-  * *Indexed terms with an oracle atom*: an `ATerm` over the vocabulary of the
-    answers already is one, the atom being a formula; what is missing is the
-    reading of an answer *with parameters* as a term (`oracleT` has none), so
-    that a proof whose post-processing has a closed form – a Lagrange
-    interpolant read at a power of two, an inverse matrix given by binomials –
-    writes a term and no fixed point.
+- **The truth-table closure of `#P`, what remains** [M each, the last one
+  L]: the closure, its reductions (`C ≤ᵗᵗ D`, parallel first-order queries
+  whose answers are added to the vocabulary as digit relations, post-processed
+  in QFO(LFP)) and the arithmetic terms that write a post-processing without a
+  fixed point are in `Counting/TruthTable.lean`,
+  `Counting/TruthTableOneCall.lean` and `Counting/Digits/Arith*.lean`; the
+  problems complete for `#P` with one call are complete for it under `≤ᵗᵗ`
+  (`Counting/TruthTableCatalog.lean`), and FP is closed under `≤ᵗᵗ`
+  (`Counting/TruthTableFP.lean`). The closure is the one-query part of
+  `FP^#P`. It is where the reductions that call their target several times
+  live, and where a function outside `#P` (a Shapley value, a probability) is
+  complete.
   * *Solving a linear system* (exact elimination with entries of polynomially
     many digits, in QFO(LFP)) comes last, on demand: it is what makes “the
     matrix is invertible, so solve” a legal step of a hardness proof.
-  * To settle at the source before the docstrings say it: that `FP^#P` is
-    already reached with one query, which is what makes the absence of queries
-    under the fixed point harmless for the class; and the convention for a
-    rational value, a `CountingProblem` being a natural number (a scaled
-    integer, or a numerator and a denominator).
+  * *A rational value* is a scaled integer: a `CountingProblem` being a
+    natural number, a Shapley value over `n` facts is stated as `n!` times the
+    value, which is a sum of counts with factorial weights. The published
+    statements leave the representation implicit. Probabilities given in the
+    input, which have no denominator fixed by the instance, are left for the
+    problem that needs them.
+  * *The class of machines*, `FP^#P` itself, asks queries that depend on
+    earlier answers (Turing reductions, to be written `≤ᵀ`); that one query
+    suffices is not a known fact, so reaching it needs the oracle under a
+    binder, below.
 - **The same expansion for decision problems** [M]: `P` is in `𝒞` relative to
   `Q` when `P A ↔ P' (A + answers)` for first-order query families and a `P'`
   of `𝒞`, for any `ComplexityClass`. It gives P with parallel NP queries

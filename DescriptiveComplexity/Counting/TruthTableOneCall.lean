@@ -5,7 +5,7 @@ Authors: Pierre Senellart
 -/
 module
 
-public import DescriptiveComplexity.Counting.Turing
+public import DescriptiveComplexity.Counting.TruthTable
 public import DescriptiveComplexity.Counting.Reduction
 public import DescriptiveComplexity.Counting.PostArith
 public import DescriptiveComplexity.Counting.Digits.ArithFP
@@ -17,13 +17,13 @@ import all DescriptiveComplexity.Counting.Digits.Formulas
 import all DescriptiveComplexity.OrderWalk
 
 /-!
-# A one-call reduction is a Turing reduction
+# A one-call reduction is a truth-table reduction
 
-`DescriptiveComplexity.OneCallReduction.turingReducible`: a one-call reduction
+`DescriptiveComplexity.OneCallReduction.truthTableReducible`: a one-call reduction
 (`DescriptiveComplexity.OneCallReduction`) whose oracle answers have
-polynomially many binary digits is a Turing reduction in the sense of
-`DescriptiveComplexity.TuringReducible`, with a single query. So the problems
-proved hard for `#P` with one call are hard for `FP^#P`.
+polynomially many binary digits is a truth-table reduction in the sense of
+`DescriptiveComplexity.TruthTableReducible`, with a single query. So the problems
+proved hard for `#P` with one call are hard for it under truth-table reductions.
 
 The bound on the answers is a hypothesis because a round of queries reads an
 answer on a fixed number of digits, `c * |A| ^ m`, whereas a counting problem
@@ -31,12 +31,12 @@ is any function. It holds as soon as the target has polynomially many digits
 (`DescriptiveComplexity.CountingProblem.PolyDigits`), as every problem of `#P`
 does (`DescriptiveComplexity.SharpPDefinable.polyDigits`). Hence:
 
-* the one-call closure of `#P` is included in `FP^#P`
-  (`DescriptiveComplexity.CountingClass.fpSharpP_mem_of_oneCallMem`);
+* the one-call closure of `#P` is included in its truth-table closure
+  (`DescriptiveComplexity.CountingClass.truthTableMem_of_oneCallMem`);
 * post-processing keeps the number of digits polynomial
   (`DescriptiveComplexity.OneCallReduction.polyDigits`), so **a problem
-  one-call complete for `#P` is Turing complete for `FP^#P`**
-  (`DescriptiveComplexity.CountingClass.OneCallComplete.turingComplete_fpSharpP`),
+  one-call complete for `#P` is truth-table complete for it**
+  (`DescriptiveComplexity.CountingClass.OneCallComplete.truthTableComplete`),
   which covers the problems of the catalog proved complete with one call.
 
 ## The construction
@@ -49,6 +49,17 @@ number written in the group times the weight of the group
 (`DescriptiveComplexity.oracleT`). An arithmetic term is the value of a
 definition in QFO(LFP) (`DescriptiveComplexity.ATerm.exists_qlfpDef`), which is
 the post-processing of the step.
+
+## Rounds whose post-processing is a term
+
+The same reading serves any round. The answer to a query is a term of the
+parameters of the query, and `DescriptiveComplexity.oracleAt` reads it at
+variables of an arithmetic term, under its sums and products: it is the oracle
+atom of the arithmetic terms. A closed term over the vocabulary of the answers
+is then the post-processing of a round
+(`DescriptiveComplexity.TruthTableStep.nonempty_of_aterm`), with no fixed point
+to write; for instance the sum of the answers over all the parameters
+(`DescriptiveComplexity.truthTableReducible_of_sum`).
 -/
 
 @[expose] public section
@@ -63,23 +74,24 @@ open Language Structure Digits
 
 section Read
 
-variable (L : Language.{0, 0}) (c m : ℕ)
+variable (L : Language.{0, 0}) (ι : Type) (c k m : ℕ)
 
-/-- The ordered vocabulary expanded with the answers to one query without
-parameter. -/
+/-- The ordered vocabulary expanded with the answers to the queries of a
+round. -/
 abbrev ansVocab : Language.{0, 0} :=
-  (L.sum (ansLang Unit c 0 m)).sum Language.order
+  (L.sum (ansLang ι c k m)).sum Language.order
 
-variable {L c m}
+variable {L ι c k m}
 
-/-- The relation holding the digits of a group. -/
-abbrev ansSym (τ : Fin c) : (ansVocab L c m).Relations (0 + m) :=
-  Sum.inl (Sum.inr (AnsRel.ans () τ))
+/-- The relation holding the digits of a group of the answers of a family. -/
+abbrev ansSym (i : ι) (τ : Fin c) : (ansVocab L ι c k m).Relations (k + m) :=
+  Sum.inl (Sum.inr (AnsRel.ans i τ))
 
-/-- “The digit at a position of a group is `1`.” -/
-def ansAt (τ : Fin c) : (ansVocab L c m).Formula (Empty ⊕ Fin m) :=
-  Relations.formula (ansSym τ) fun j : Fin (0 + m) =>
-    Term.var (Sum.inr (Fin.cast (Nat.zero_add m) j))
+/-- “The digit at a position of a group, of the answer at the parameters, is
+`1`.” -/
+def ansAt (i : ι) (τ : Fin c) : (ansVocab L ι c k m).Formula (Fin k ⊕ Fin m) :=
+  Relations.formula (ansSym i τ)
+    (Fin.addCases (fun j => Term.var (Sum.inl j)) fun j => Term.var (Sum.inr j))
 
 /-- A number is the sum of its digits in base `B`, weighted. -/
 private theorem sum_digits (B V c : ℕ) :
@@ -144,27 +156,108 @@ theorem eval_groupsT {A : Type} [K.Structure A] [LinearOrder A] [N.Structure A]
 end Groups
 
 variable (L c m) in
-/-- **The answer of the oracle**, read off its digits
-(`DescriptiveComplexity.groupsT`). -/
-noncomputable def oracleT : ATerm (ansVocab L c m) Empty :=
-  groupsT (K := L.sum (ansLang Unit c 0 m)) (LHom.id _) c m ansAt
+/-- **The answer to a query, as a term of its parameters**, read off its
+digits (`DescriptiveComplexity.groupsT`). -/
+noncomputable def oracleT (i : ι) : ATerm (ansVocab L ι c k m) (Fin k) :=
+  groupsT (K := L.sum (ansLang ι c k m)) (LHom.id _) c m (ansAt i)
 
 theorem eval_oracleT {A : Type} [L.Structure A] [LinearOrder A] [Finite A]
-    (ans : Unit → (Fin 0 → A) → ℕ) {V : ℕ} (hans : ∀ p, ans () p = V)
-    (hV : V < 2 ^ (c * Nat.card A ^ m)) (v : Empty → A) :
+    (ans : ι → (Fin k → A) → ℕ) (i : ι) (p : Fin k → A)
+    (hV : ans i p < 2 ^ (c * Nat.card A ^ m)) :
     letI := ansStructure c m ans
-    (oracleT L c m).eval v = V := by
+    (oracleT L c m i).eval p = ans i p := by
   let := ansStructure c m ans
-  refine eval_groupsT (K := L.sum (ansLang Unit c 0 m)) (LHom.id _) ansAt v (fun τ p => ?_) hV
-  have hp : (fun k : Fin m => p (Fin.cast (Nat.zero_add m) (Fin.natAdd 0 k))) = p :=
-    funext fun k => congrArg p (Fin.ext (Nat.zero_add _))
+  refine eval_groupsT (K := L.sum (ansLang ι c k m)) (LHom.id _) (ansAt i) p (fun τ b => ?_) hV
   refine Formula.realize_rel.trans ?_
-  change (ans () _).testBit (orank (toLex (τ, toLex fun k : Fin m =>
-    p (Fin.cast (Nat.zero_add m) (Fin.natAdd 0 k))) : Fin c ×ₗ Lex (Fin m → A))) = true ↔ _
-  rw [hans, hp]
+  have h₁ : (fun j : Fin k => (Fin.addCases (fun j => Term.var (Sum.inl j))
+      (fun j => Term.var (Sum.inr j)) (Fin.castAdd m j) :
+        (ansVocab L ι c k m).Term (Fin k ⊕ Fin m)).realize (Sum.elim p b)) = p := by
+    funext j
+    simp
+  have h₂ : (fun j : Fin m => (Fin.addCases (fun j => Term.var (Sum.inl j))
+      (fun j => Term.var (Sum.inr j)) (Fin.natAdd k j) :
+        (ansVocab L ι c k m).Term (Fin k ⊕ Fin m)).realize (Sum.elim p b)) = b := by
+    funext j
+    simp
+  change (ans i _).testBit (orank (toLex (τ, toLex _) : Fin c ×ₗ Lex (Fin m → A))) = true ↔ _
+  rw [h₁, h₂]
   exact Iff.rfl
 
+variable (L c m) in
+/-- **The answer to a query at given arguments**: the oracle atom of an
+arithmetic term, the parameters of the query being read at variables of the
+term. -/
+noncomputable def oracleAt {α : Type} (i : ι) (f : Fin k → α) :
+    ATerm (ansVocab L ι c k m) α :=
+  (oracleT L c m i).relabel f
+
+theorem eval_oracleAt {A : Type} [L.Structure A] [LinearOrder A] [Finite A]
+    (ans : ι → (Fin k → A) → ℕ) {α : Type} (i : ι) (f : Fin k → α) (v : α → A)
+    (hV : ans i (v ∘ f) < 2 ^ (c * Nat.card A ^ m)) :
+    letI := ansStructure c m ans
+    (oracleAt L c m i f).eval v = ans i (v ∘ f) := by
+  let := ansStructure c m ans
+  rw [oracleAt, ATerm.eval_relabel]
+  exact eval_oracleT ans i (v ∘ f) hV
+
 end Read
+
+/-! ### A round whose post-processing is a term -/
+
+section TermStep
+
+variable {L L' : Language.{0, 0}} [L.IsRelational] [L'.IsRelational] {C : CountingProblem L}
+  {D : CountingProblem L'}
+
+/-- **A round of queries whose post-processing is an arithmetic term**: the
+count of the source is the value of a closed arithmetic term over the
+vocabulary expanded with the answers, in which an answer is read by
+`DescriptiveComplexity.oracleAt`. No fixed point has to be written. -/
+theorem TruthTableStep.nonempty_of_aterm {ι : Type} [Finite ι] {k c m : ℕ} {Tag : ι → Type}
+    [∀ i, Finite (Tag i)] {dim : ι → ℕ}
+    (query : ∀ i,
+      RelFOInterpretation ((L.sum Language.order).sum (paramLang k)) L' (Tag i) (dim i))
+    (dom_nonempty : ∀ (A : Type) [L.Structure A] [LinearOrder A] [Finite A] [Nonempty A]
+      (i : ι) (p : Fin k → A),
+      letI := paramStructure p
+      ∃ (t : Tag i) (w : Fin (dim i) → A), ((query i).domFormula t).Realize w)
+    (t : ATerm (ansVocab L ι c k m) Empty)
+    (correct : ∀ (A : Type) [L.Structure A] [LinearOrder A] [Finite A] [Nonempty A],
+      letI := ansStructure c m fun i => oracleAnswer D (query i) A
+      C A = t.value A) :
+    Nonempty (TruthTableStep C D) := by
+  obtain ⟨d, hd⟩ := t.exists_qlfpDef
+  refine ⟨{ ι := ι, k := k, c := c, m := m, Tag := Tag, dim := dim, query := query
+            dom_nonempty := dom_nonempty, post := d, correct := fun A _ _ _ _ => ?_ }⟩
+  let := ansStructure c m fun i => oracleAnswer D (query i) A
+  exact (correct A).trans (hd A).symm
+
+/-- **The sum of the answers to polynomially many queries**: a problem whose
+count is the sum, over the tuples of parameters, of the counts of the target
+at the instances a query family defines, reduces to the target, provided the
+answers have polynomially many digits. The post-processing is the term
+`∑ p̄, answer(p̄)`. -/
+theorem truthTableReducible_of_sum {k c m : ℕ} {Tag : Type} [Finite Tag] {dim : ℕ}
+    (query : RelFOInterpretation ((L.sum Language.order).sum (paramLang k)) L' Tag dim)
+    (dom_nonempty : ∀ (A : Type) [L.Structure A] [LinearOrder A] [Finite A] [Nonempty A]
+      (p : Fin k → A),
+      letI := paramStructure p
+      ∃ (t : Tag) (w : Fin dim → A), (query.domFormula t).Realize w)
+    (hb : ∀ (A : Type) [L.Structure A] [LinearOrder A] [Finite A] [Nonempty A]
+      (p : Fin k → A), oracleAnswer D query A p < 2 ^ (c * Nat.card A ^ m))
+    (correct : ∀ (A : Type) [L.Structure A] [LinearOrder A] [Finite A] [Nonempty A],
+      C A = ∑ᶠ p : Fin k → A, oracleAnswer D query A p) : C ≤ᵗᵗ D := by
+  refine (TruthTableStep.nonempty_of_aterm (ι := Unit) (k := k) (c := c) (m := m)
+    (Tag := fun _ => Tag) (dim := fun _ => dim) (fun _ => query)
+    (fun A _ _ _ _ _ p => dom_nonempty A p)
+    (.sum k (oracleAt L c m () Sum.inr)) fun A _ _ _ _ => ?_).some.truthTableReducible
+  let := ansStructure c m fun _ : Unit => oracleAnswer D query A
+  rw [correct A, ATerm.value, ATerm.eval]
+  refine finsum_congr fun p => ?_
+  rw [eval_oracleAt (fun _ : Unit => oracleAnswer D query A) () Sum.inr _ (hb A _)]
+  rfl
+
+end TermStep
 
 /-! ### The step -/
 
@@ -173,13 +266,14 @@ variable {L L' : Language.{0, 0}} [L.IsRelational] [L'.IsRelational] {C : Counti
 
 /-- **A one-call reduction whose answers have polynomially many digits is a
 round of queries**, with one query and no parameter. -/
-theorem OneCallReduction.nonempty_turingStep (f : C ≤ᶜ[≤] D) (c m : ℕ)
+theorem OneCallReduction.nonempty_truthTableStep (f : C ≤ᶜ[≤] D) (c m : ℕ)
     (hb : ∀ (A : Type) [L.Structure A] [LinearOrder A] [Finite A] [Nonempty A],
       D (f.toRelInterpretation.MapRel A) < 2 ^ (c * Nat.card A ^ m)) :
-    Nonempty (TuringStep C D) := by
+    Nonempty (TruthTableStep C D) := by
   classical
-  obtain ⟨d, hd⟩ := (f.post.toATerm (N := ansVocab L c m)
-    (LHom.sumMap LHom.sumInl (LHom.id Language.order)) (oracleT L c m)).exists_qlfpDef
+  obtain ⟨d, hd⟩ := (f.post.toATerm (N := ansVocab L Unit c 0 m)
+    (LHom.sumMap LHom.sumInl (LHom.id Language.order))
+    (oracleAt L c m () Fin.elim0)).exists_qlfpDef
   have := f.tagFinite
   have hans : ∀ (A : Type) [L.Structure A] [LinearOrder A] (p : Fin 0 → A),
       oracleAnswer D (f.toRelInterpretation.liftSource
@@ -209,14 +303,16 @@ theorem OneCallReduction.nonempty_turingStep (f : C ≤ᶜ[≤] D) (c m : ℕ)
         (LHom.sumInl : L.sum Language.order →ᴸ (L.sum Language.order).sum (paramLang 0))) A
     change C A = d.value A
     rw [hd A, ATerm.value, PostTerm.eval_toATerm,
-      eval_oracleT _ (fun p => hans A p) (hb A), ← f.correct A]
+      eval_oracleAt _ () Fin.elim0 (default : Empty → A) (by rw [hans A]; exact hb A),
+      hans A,
+      ← f.correct A]
 
 /-- **A one-call reduction whose answers have polynomially many digits is a
-Turing reduction.** -/
-theorem OneCallReduction.turingReducible (f : C ≤ᶜ[≤] D) (c m : ℕ)
+truth-table reduction.** -/
+theorem OneCallReduction.truthTableReducible (f : C ≤ᶜ[≤] D) (c m : ℕ)
     (hb : ∀ (A : Type) [L.Structure A] [LinearOrder A] [Finite A] [Nonempty A],
-      D (f.toRelInterpretation.MapRel A) < 2 ^ (c * Nat.card A ^ m)) : C ≤ᵀ D :=
-  (f.nonempty_turingStep c m hb).some.turingReducible
+      D (f.toRelInterpretation.MapRel A) < 2 ^ (c * Nat.card A ^ m)) : C ≤ᵗᵗ D :=
+  (f.nonempty_truthTableStep c m hb).some.truthTableReducible
 
 /-! ### Problems with polynomially many digits -/
 
@@ -258,12 +354,12 @@ theorem SharpPDefinable.polyDigits (h : SharpPDefinable D) : D.PolyDigits := by
   omega
 
 /-- **A one-call reduction to a problem with polynomially many digits is a
-Turing reduction.** -/
-theorem OneCallReduction.turingReducible_of_polyDigits (f : C ≤ᶜ[≤] D) (hD : D.PolyDigits) :
-    C ≤ᵀ D := by
+truth-table reduction.** -/
+theorem OneCallReduction.truthTableReducible_of_polyDigits (f : C ≤ᶜ[≤] D) (hD : D.PolyDigits) :
+    C ≤ᵗᵗ D := by
   obtain ⟨c, m, h⟩ := hD
   have := f.tagFinite
-  refine f.turingReducible (c * Nat.card f.Tag ^ m) (f.dim * m) fun A _ _ _ _ => ?_
+  refine f.truthTableReducible (c * Nat.card f.Tag ^ m) (f.dim * m) fun A _ _ _ _ => ?_
   have := f.toRelInterpretation.mapRel_finite A
   have := f.mapRel_nonempty A
   refine lt_of_lt_of_le (h (f.toRelInterpretation.MapRel A))
@@ -402,36 +498,34 @@ namespace CountingClass
 variable {K : CountingClass}
 
 /-- **A problem one-call hard for a class, with polynomially many digits, is
-Turing hard for it.** -/
-theorem TuringHard.of_oneCallHard (h : K.OneCallHard C) (hC : C.PolyDigits) :
-    K.TuringHard C :=
-  fun D hD => (h D hD).some.turingReducible_of_polyDigits hC
+truth-table hard for it.** -/
+theorem TruthTableHard.of_oneCallHard (h : K.OneCallHard C) (hC : C.PolyDigits) :
+    K.TruthTableHard C :=
+  fun D hD => (h D hD).some.truthTableReducible_of_polyDigits hC
 
-/-- **The one-call closure of `#P` is included in `FP^#P`.** -/
-theorem fpSharpP_mem_of_oneCallMem (h : SharpP.OneCallMem C) : C ∈ FPSharpP := by
+/-- **The one-call closure of `#P` is included in its truth-table closure.** -/
+theorem truthTableMem_of_oneCallMem (h : SharpP.OneCallMem C) : SharpP.TruthTableMem C := by
   obtain ⟨L'', _, E, hE, ⟨f⟩⟩ := h
   exact ⟨L'', inferInstance, E, hE,
-    f.turingReducible_of_polyDigits (SharpPDefinable.polyDigits hE)⟩
+    f.truthTableReducible_of_polyDigits (SharpPDefinable.polyDigits hE)⟩
 
 /-- **A problem one-call complete for `#P`, with polynomially many digits, is
-Turing complete for `FP^#P`.** -/
-theorem turingComplete_fpSharpP_of_oneCallComplete (h : SharpP.OneCallComplete C)
-    (hC : C.PolyDigits) : FPSharpP.TuringComplete C :=
-  ⟨.of_mem (fpSharpP_mem_of_oneCallMem h.1),
-    (turingHard_fpSharpP_iff C).mpr (TuringHard.of_oneCallHard h.2 hC)⟩
+truth-table complete for it.** -/
+theorem truthTableComplete_of_oneCallComplete (h : SharpP.OneCallComplete C)
+    (hC : C.PolyDigits) : SharpP.TruthTableComplete C :=
+  ⟨truthTableMem_of_oneCallMem h.1, TruthTableHard.of_oneCallHard h.2 hC⟩
 
-/-- **A problem of `#P` that is one-call hard for it is Turing complete for
-`FP^#P`.** -/
-theorem turingComplete_fpSharpP_of_mem_of_oneCallHard (hC : C ∈ SharpP)
-    (h : SharpP.OneCallHard C) : FPSharpP.TuringComplete C :=
-  ⟨.of_mem (sharpP_subset_fpSharpP hC),
-    (turingHard_fpSharpP_iff C).mpr (TuringHard.of_oneCallHard h (SharpPDefinable.polyDigits hC))⟩
+/-- **A problem of `#P` that is one-call hard for it is truth-table complete for
+it.** -/
+theorem truthTableComplete_of_mem_of_oneCallHard (hC : C ∈ SharpP)
+    (h : SharpP.OneCallHard C) : SharpP.TruthTableComplete C :=
+  ⟨.of_mem hC, TruthTableHard.of_oneCallHard h (SharpPDefinable.polyDigits hC)⟩
 
-/-- **A problem one-call complete for `#P` is Turing complete for `FP^#P`.** -/
-theorem OneCallComplete.turingComplete_fpSharpP (h : SharpP.OneCallComplete C) :
-    FPSharpP.TuringComplete C := by
+/-- **A problem one-call complete for `#P` is truth-table complete for it.** -/
+theorem OneCallComplete.truthTableComplete (h : SharpP.OneCallComplete C) :
+    SharpP.TruthTableComplete C := by
   obtain ⟨L'', _, E, hE, ⟨f⟩⟩ := h.1
-  exact turingComplete_fpSharpP_of_oneCallComplete h
+  exact truthTableComplete_of_oneCallComplete h
     (f.polyDigits (SharpPDefinable.polyDigits hE))
 
 end CountingClass

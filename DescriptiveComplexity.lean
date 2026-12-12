@@ -137,12 +137,12 @@ public import DescriptiveComplexity.Counting.QSOQuantifiers
 public import DescriptiveComplexity.Counting.QSOSharpP
 public import DescriptiveComplexity.Counting.RelClosure
 public import DescriptiveComplexity.Counting.Subtractive
-public import DescriptiveComplexity.Counting.Turing
+public import DescriptiveComplexity.Counting.TruthTable
 public import DescriptiveComplexity.Counting.PostArith
-public import DescriptiveComplexity.Counting.TuringOneCall
-public import DescriptiveComplexity.Counting.TuringCatalog
-public import DescriptiveComplexity.Counting.TuringParam
-public import DescriptiveComplexity.Counting.TuringFP
+public import DescriptiveComplexity.Counting.TruthTableOneCall
+public import DescriptiveComplexity.Counting.TruthTableCatalog
+public import DescriptiveComplexity.Counting.TruthTableParam
+public import DescriptiveComplexity.Counting.TruthTableFP
 public import DescriptiveComplexity.Counting.KernelPair
 public import DescriptiveComplexity.Counting.DecisionClasses
 public import DescriptiveComplexity.Counting.UpperBounds
@@ -332,7 +332,7 @@ individual declarations are documented on their own pages.
   reading its output in the order of the universe is reached from one that
   carries the order of significance as a relation.
 * Logarithmic-space and polynomial-time reductions are *stronger* notions, and
-  need a logic capturing those classes to state: they appear below, as
+  need a logic captruthTable those classes to state: they appear below, as
   `DescriptiveComplexity.TCReduction` (notation `P ≤ᵗᶜ Q`) and
   `DescriptiveComplexity.LFPReduction` (notation `P ≤ˡᶠᵖ Q`), once the walk
   and fixed-point layers are in place.
@@ -438,7 +438,7 @@ they change nothing that reads the declarations they produce.
 ## Polynomial time, by the Horn fragment
 
 * `DescriptiveComplexity.SecondOrderHorn` – SO-Horn ([Grädel
-  1992][gradel1992capturing]): existential second-order logic whose kernel is a
+  1992][gradel1992captruthTable]): existential second-order logic whose kernel is a
   conjunction of Horn clauses in the quantified relation variables, the
   fragment that captures polynomial time on ordered structures. The kernel is
   represented as *data* (`DescriptiveComplexity.HornProgram`, a list of clauses with a
@@ -614,7 +614,7 @@ they change nothing that reads the declarations they produce.
 Every reduction above is first-order, hence computable in AC⁰; the textbook
 notions for the classes from logarithmic space up are the *logarithmic-space*
 and the *polynomial-time* reduction. Without machines, those are
-interpretations whose formulas are written in a logic capturing that class –
+interpretations whose formulas are written in a logic captruthTable that class –
 Immerman's **FO(TC)** and **FO(LFP) reductions**, built here on the walk and
 the inflationary layers above. They nest,
 `≤ᶠᵒ[≤]` ⊆ `≤ᵈᵗᶜ` ⊆ `≤ᵗᶜ` ⊆ `≤ˡᶠᵖ`, with the first inclusion strict.
@@ -946,7 +946,7 @@ development has no counterpart for.
 ## Nondeterministic logarithmic space, by the Krom fragment
 
 * `DescriptiveComplexity.SecondOrderKrom` – SO-Krom ([Grädel
-  1992][gradel1992capturing]): the same clausal style with the *Krom* (2-CNF)
+  1992][gradel1992captruthTable]): the same clausal style with the *Krom* (2-CNF)
   restriction in place of the Horn one, at most two second-order literals per
   clause and of either sign (`DescriptiveComplexity.KromProgram`, whose literals carry
   a sign and sit in two `Option` slots, so unit and goal clauses need no
@@ -1229,7 +1229,7 @@ development has no counterpart for.
   (`DescriptiveComplexity.ATMData.altWin_iff_exists_altAcc`). The alternation is
   *unbounded*: `DescriptiveComplexity.ATMData.BlocksWellFormed` is dropped for
   `DescriptiveComplexity.ATMData.BlocksSplit`, which only asks that the two
-  marks of `FirstOrder.Language.turingAlt 2` partition the states, so no second
+  marks of `FirstOrder.Language.truthTableAlt 2` partition the states, so no second
   machine record and no restated transport lemma is needed. With no universal
   state the model is the space-bounded nondeterministic one
   (`DescriptiveComplexity.ATMData.altAcceptsSpace_true_iff_acceptsSpace`), so it
@@ -1937,7 +1937,7 @@ The bottom of the ordered world, and the only vocabulary here that is a
   (`DescriptiveComplexity.wideAccept_mem_NEXPTIME`,
   `DescriptiveComplexity.wideAcceptSpace_mem_EXPSPACE`). Nothing is said about
   resources: the machine's universe *is* the universe of an exponential
-  expansion whose expanded vocabulary is `FirstOrder.Language.turing` – two
+  expansion whose expanded vocabulary is `FirstOrder.Language.truthTable` – two
   tags, one for the addresses and one, cut out by a singleton domain sentence,
   for the elements – so the memberships are `ExpDefinable` applied to the
   polynomial-level machine problems, an expansion *after* a problem and not the
@@ -2563,34 +2563,40 @@ pulled relations hold only of points of the domain
   `DescriptiveComplexity.CountingClass.OneCallComplete` conjoins the two;
   parsimonious hardness implies one-call hardness
   (`DescriptiveComplexity.oneCallHard_sharpP_of_parsimoniousHard`). The one-call
-  closure of `#P` is included in `FP^#P`, defined below by Turing reductions
-  (`DescriptiveComplexity.CountingClass.fpSharpP_mem_of_oneCallMem`); the
+  closure of `#P` is included in its closure under the truth-table reductions
+  below
+  (`DescriptiveComplexity.CountingClass.truthTableMem_of_oneCallMem`); the
   converse is not proved. A one-call reduction is a restricted
   polynomial-time 1-Turing reduction, so one-call hardness is at least the
   `#P`-hardness of the literature; a problem `#P`-hard under 1-Turing
   reductions is hard for the higher counting classes too
   ([Toda and Watanabe 1992][toda1992polynomial]).
-* **Turing reductions and `FP^#P`**, `C ≤ᵀ D`
-  (`DescriptiveComplexity.TuringReducible`, in
-  `DescriptiveComplexity.Counting.Turing`): reductions that call their target
+* **Truth-table reductions**, `C ≤ᵗᵗ D`
+  (`DescriptiveComplexity.TruthTableReducible`, in
+  `DescriptiveComplexity.Counting.TruthTable`): reductions that call their target
   several times, without a machine. A **round of queries**
-  (`DescriptiveComplexity.TuringStep`) is a finite family of relativized
+  (`DescriptiveComplexity.TruthTableStep`) is a finite family of relativized
   ordered interpretations with first-order *parameters*, hence polynomially
   many instances of the target, all drawn from the instance; the answers are
   added to the vocabulary as relations holding their binary digits
   (`DescriptiveComplexity.ansStructure`), and the count of the source is the
   value, over that expansion, of a definition in QFO(LFP)
-  (`DescriptiveComplexity.QLFPDef`), the logic of FP. A round is not adaptive;
-  a Turing reduction is a chain of rounds and of (relativized) parsimonious
-  reductions, each round reading the instances the previous ones drew.
-  `DescriptiveComplexity.CountingClass.TuringMem` is the closure of a class,
-  `TuringHard` and `TuringComplete` hardness and completeness for it, and
-  `DescriptiveComplexity.CountingClass.FPSharpP` is the closure of `#P`: it
-  contains `#P` (`DescriptiveComplexity.CountingClass.sharpP_subset_fpSharpP`),
-  is closed under Turing reductions
-  (`DescriptiveComplexity.CountingClass.fpSharpP_mem_of_turing`), and a problem
-  is hard for it as soon as `#P` reduces to it
-  (`DescriptiveComplexity.CountingClass.turingHard_fpSharpP_iff`). The
+  (`DescriptiveComplexity.QLFPDef`), the logic of FP. A round is not adaptive,
+  and neither is a chain of rounds and of (relativized) parsimonious
+  reductions, each round reading the instances the previous ones drew and no
+  answer: this is polynomial-time truth-table reducibility
+  ([Ladner, Lynch, and Selman 1975][ladner1975comparison]), not Turing
+  reducibility.
+  `DescriptiveComplexity.CountingClass.TruthTableMem` is the closure of a class,
+  `TruthTableHard` and `TruthTableComplete` hardness and completeness for it, and
+  `DescriptiveComplexity.CountingClass.truthTableClosure` is that closure as a
+  class: it contains the class
+  (`DescriptiveComplexity.CountingClass.subset_truthTableClosure`), is closed
+  under truth-table reductions
+  (`DescriptiveComplexity.CountingClass.truthTableClosure_mem_of_truthTable`), and a
+  problem is hard or complete for it exactly when it is so for the class
+  (`DescriptiveComplexity.CountingClass.truthTableHard_truthTableClosure_iff`,
+  `DescriptiveComplexity.CountingClass.truthTableComplete_truthTableClosure_iff`). The
   post-processing is a definition and not a problem of FP because the digits
   of an answer are addressed through the order, which an isomorphism-invariant
   function of the expansion could not use. What makes a post-processing
@@ -2602,17 +2608,23 @@ pulled relations hold only of points of the domain
   (`DescriptiveComplexity.ATerm.exists_qlfpDef`); difference, comparison and
   long division are computed on the digits
   (`DescriptiveComplexity.Digits.Dig.tsub`, `DescriptiveComplexity.Digits.Dig.div`,
-  `DescriptiveComplexity.Digits.Dig.mod`). A one-call reduction is a round with
+  `DescriptiveComplexity.Digits.Dig.mod`). The answer to a query is itself a
+  term of the parameters of the query (`DescriptiveComplexity.oracleAt`), so a
+  closed term over the vocabulary of the answers is the post-processing of a
+  round (`DescriptiveComplexity.TruthTableStep.nonempty_of_aterm`), e.g., the
+  sum of the answers over the parameters
+  (`DescriptiveComplexity.truthTableReducible_of_sum`). A one-call reduction
+  is a round with
   one query when the answers have polynomially many digits
-  (`DescriptiveComplexity.OneCallReduction.turingReducible`), which holds of
+  (`DescriptiveComplexity.OneCallReduction.truthTableReducible`), which holds of
   `#P` (`DescriptiveComplexity.SharpPDefinable.polyDigits`) and is kept by
   post-processing (`DescriptiveComplexity.OneCallReduction.polyDigits`). Hence
-  **a problem one-call complete for `#P` is complete for `FP^#P`**
-  (`DescriptiveComplexity.CountingClass.OneCallComplete.turingComplete_fpSharpP`),
-  and `DescriptiveComplexity.Counting.TuringCatalog` states it of each problem
-  below. **FP is closed under Turing reductions**
-  (`DescriptiveComplexity.mem_FP_of_turing`, in
-  `DescriptiveComplexity.Counting.TuringFP`), which is what makes them
+  **a problem one-call complete for `#P` is truth-table complete for it**
+  (`DescriptiveComplexity.CountingClass.OneCallComplete.truthTableComplete`),
+  and `DescriptiveComplexity.Counting.TruthTableCatalog` states it of each problem
+  below. **FP is closed under truth-table reductions**
+  (`DescriptiveComplexity.mem_FP_of_truthTable`, in
+  `DescriptiveComplexity.Counting.TruthTableFP`), which is what makes them
   polynomial-time reductions: each query to a problem of FP has its digits in
   a least fixed point (`DescriptiveComplexity.exists_digitDef_of_mem_FP`),
   the parameters of the query become arguments of its relations
@@ -2621,8 +2633,13 @@ pulled relations hold only of points of the domain
   (`DescriptiveComplexity.addable_ansBit`), and the least fixed point of the
   post-processing is one more stratum above them
   (`DescriptiveComplexity.Digits.exists_ext_of_rules`,
-  `DescriptiveComplexity.exists_qlfpDef_of_ans`). That the class is the
-  `FP^#P` of machines is not proved.
+  `DescriptiveComplexity.exists_qlfpDef_of_ans`). Every such reduction is a
+  polynomial-time truth-table reduction, hence a Turing reduction, so the
+  hardness proved here implies the `#P`-hardness under Turing reductions of
+  the literature. The closure of `#P` corresponds to the functions computed
+  from parallel queries to `#P`, equivalently with one query; it is contained
+  in the `FP^#P` of machines, whose queries may depend on earlier answers,
+  and is not claimed to equal it.
 * **Subtractive reductions**, `C ≤ˢ D` (`DescriptiveComplexity.SubtractiveReducible`,
   in `DescriptiveComplexity.Counting.Subtractive`), are the notion of
   [Durand, Hermann, Kolaitis 2005][durand2005subtractive] under which `#P` *is*
