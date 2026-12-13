@@ -70,39 +70,20 @@ classes, capture theorems, and inexpressibility.
   deterministic) polynomial-time Turing machine (`mem_NP_iff_le_ntmAccept`,
   `mem_PTIME_iff_le_dtmAccept`); the other classes are matched against their
   machines in the table below.
-* String encodings, for NP and PTIME: a problem is in the library's NP (resp.
-  PTIME) exactly when the binary encodings of its yes-instances have
-  certificates checked (resp. are decided) by a polynomial-time Mathlib
-  `Turing.FinTM2` (`Strings.mem_NP_iff_languageInNP`,
-  `Strings.mem_PTIME_iff_inP`), the capture theorems of Szymon Toruńczyk's
-  Lax entries for Fagin's theorem and the Immerman–Vardi theorem being
-  hypotheses.
+* String encodings: a problem is in the library's NP (resp. PTIME) exactly
+  when the binary encodings of its yes-instances are in NP (resp. P) for
+  Mathlib's `Turing.FinTM2` (`Strings.mem_NP_iff_languageInNP`,
+  `Strings.mem_PTIME_iff_inP`), assuming the capture theorems of Fagin and
+  Immerman–Vardi from Szymon Toruńczyk's Lax entries.
 * Counting: `#P` as the number of witnesses of an ∃SO sentence, with #SAT
-  *parsimoniously* complete for it (`sharpSat_sharpP_parsimoniousComplete`), a
-  stronger statement than the Turing completeness of the literature. Problems
-  that no parsimonious reduction is expected to reach are complete under
-  weaker reductions: the permanent with one call to the target
-  (`sharpCycleCover_sharpP_oneCallComplete`, Valiant's theorem), and counting
-  the linear extensions of a partial order with polynomially many parallel
-  calls (`sharpLinearExtensions_sharpP_truthTableComplete`, the theorem of
-  Brightwell and Winkler), and, by interpolation, the matchings of a
-  bipartite graph (`sharpBipMatchings_sharpP_truthTableComplete`, Valiant's)
-  and the Shapley–Shubik index of a weighted voting game
-  (`sharpShapleyShubik_sharpP_truthTableComplete`, the theorem of Deng and
-  Papadimitriou). FP is defined by the quantitative logic of Arenas,
-  Muñoz, and Riveros, and FPSPACE by second-order sums and products over a
-  partial fixed point, with FP ⊆ `#P` ⊆ FPSPACE; PTIME, NP, and PSPACE are
-  exactly the nonzero problems of the three
-  (`mem_PSPACE_iff_exists_FPSPACE_support` and its siblings).
-* Lower bounds, none of them conditional on a complexity assumption:
-  Ehrenfeucht–Fraïssé games on finite structures, and the inexpressibility of
-  EVEN even when the sentence is given a linear order (`even_not_foDefinable`),
-  whence `FO ⊊ FO(TC)` (`exists_tcDefinable_not_foDefinable`) and, since EVEN is
-  definable once formulas may add ranks, `FO(≤) ⊊ AC⁰`
-  (`exists_ac0Definable_not_foDefinable`). The same problem shows, by the
-  `k`-pebble game, that order-free FO(IFP) does not capture PTIME
-  (`exists_mem_PTIME_not_ifpDefinableFree`), so the linear order in the capture
-  theorems cannot be dropped.
+  *parsimoniously* complete for it (`sharpSat_sharpP_parsimoniousComplete`),
+  and problems out of reach of parsimonious reductions, such as the permanent
+  (`sharpCycleCover_sharpP_oneCallComplete`, Valiant's theorem), complete
+  under weaker ones. FP and FPSPACE are defined logically, with
+  FP ⊆ `#P` ⊆ FPSPACE.
+* Lower bounds, none of them conditional: Ehrenfeucht–Fraïssé and pebble
+  games give `FO ⊊ FO(TC)`, `FO(≤) ⊊ AC⁰`, and that order-free FO(IFP) does
+  not capture PTIME (`exists_mem_PTIME_not_ifpDefinableFree`).
 * First-order reductions are strictly weaker than the logarithmic-space ones,
   already at the deterministic many-one notion
   (`exists_dtcReduction_not_orderedReduction`); completeness under the weaker
