@@ -232,6 +232,8 @@ public import DescriptiveComplexity.Games.LinearOrder
 public import DescriptiveComplexity.Games.Gaifman
 public import DescriptiveComplexity.Games.Hanf
 public import DescriptiveComplexity.Games.Cycles
+public import DescriptiveComplexity.Games.Extension
+public import DescriptiveComplexity.Games.ZeroOne
 public import DescriptiveComplexity.Problems.EvenWalk
 public import DescriptiveComplexity.Problems.Reachability.NotFirstOrder
 public import DescriptiveComplexity.Problems.Connectivity
@@ -893,6 +895,19 @@ development has no counterpart for.
   without quantifiers in another vocabulary, the equivalence survives
   (`DescriptiveComplexity.EFEquiv.transfer`), so the one pair serves
   reachability, connectivity, and acyclicity.
+* `DescriptiveComplexity.Games.Extension`, `DescriptiveComplexity.Games.ZeroOne`
+  – **the 0-1 law** ([Glebskii et al. 1969][glebskii1969range]; [Fagin
+  1976][fagin1976probabilities]): over a finite relational vocabulary without
+  nullary symbols, the proportion of the structures on `{0, …, n - 1}`
+  satisfying a first-order sentence tends to `0` or to `1`
+  (`DescriptiveComplexity.zero_one_law`). The proof stays finite: structures
+  satisfying the `k`-th extension axioms are `k`-round equivalent
+  (`DescriptiveComplexity.efEquiv_of_extAxioms`), and almost every structure
+  satisfies them (`DescriptiveComplexity.tendsto_prob_not_extAxioms`), by a
+  union bound over independent blocks of facts. So a problem whose proportion
+  of yes-instances oscillates is not first-order without an order
+  (`DescriptiveComplexity.FODefinableFree.tendsto_prob`), EVEN for one
+  (`DescriptiveComplexity.even_not_foDefinableFree_of_zero_one`).
 * `DescriptiveComplexity.Invariant.Bare` – **the order no induction defines**:
   over the empty vocabulary `≡ᵏ` is the equality pattern
   (`DescriptiveComplexity.equivK_bare`, the pebble twin of

@@ -11,7 +11,7 @@ machine-based formalizations, not a competitor of them.
 
 ## Next, in this order
 
-1. The **0-1 laws** (§3).
+To be chosen.
 
 ## 1. Reductions and classes for hardness proofs
 
@@ -65,7 +65,6 @@ machine-based formalizations, not a competitor of them.
 - **Gaifman's theorem** [L]: the normal form of a sentence as a Boolean
   combination of basic local sentences; Hanf's theorem covers the
   inexpressibility results it is usually invoked for.
-- **0-1 laws** (Glebskii et al., Fagin) [L].
 - **Further uses of the games** [M], and **order necessity** [R]: a catalog
   reduction provably without an order-free counterpart, separating `≤ᶠᵒ` from
   `≤ᶠᵒ[≤]`.
