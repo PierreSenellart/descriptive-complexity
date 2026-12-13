@@ -229,6 +229,13 @@ public import DescriptiveComplexity.Games.Ehrenfeucht
 public import DescriptiveComplexity.Games.Bare
 public import DescriptiveComplexity.Games.Distance
 public import DescriptiveComplexity.Games.LinearOrder
+public import DescriptiveComplexity.Games.Gaifman
+public import DescriptiveComplexity.Games.Hanf
+public import DescriptiveComplexity.Games.Cycles
+public import DescriptiveComplexity.Problems.EvenWalk
+public import DescriptiveComplexity.Problems.Reachability.NotFirstOrder
+public import DescriptiveComplexity.Problems.Connectivity
+public import DescriptiveComplexity.Problems.Acyclicity
 public import DescriptiveComplexity.TransitiveClosureFO
 public import DescriptiveComplexity.FixedPointOrderTransfer
 public import DescriptiveComplexity.FixedPointStratify
@@ -868,6 +875,24 @@ development has no counterpart for.
   the budget halves: copy the distance to the nearer neighbor, or, when both
   are far, land in the middle of a gap the invariant makes twice as wide on
   the other side.
+* `DescriptiveComplexity.Games.Gaifman`, `DescriptiveComplexity.Games.Hanf` –
+  **Hanf's locality theorem** ([Hanf 1965][hanf1965model]): two finite
+  structures are `n`-round equivalent as soon as some bijection matches every
+  element with one whose neighborhood of radius `3 ^ n` in the Gaifman graph is
+  isomorphic (`DescriptiveComplexity.efEquiv_of_locSim`). The duplicator keeps
+  the neighborhoods of the two positions isomorphic
+  (`DescriptiveComplexity.BallIso`) at a radius shrinking with the rounds; a
+  point picked near the position is answered by its image, one picked far by
+  counting, gluing the two isomorphisms (`DescriptiveComplexity.BallIso.glue`).
+  One strategy for every structure, so an inexpressibility proof is two
+  structures with the same local pictures and nothing more
+  (`DescriptiveComplexity.not_foDefinableFree_of_efEquiv`).
+* `DescriptiveComplexity.Games.Cycles` – the standard pair: one directed cycle
+  of length `2 m` and two of length `m`, with marks, are `n`-round equivalent
+  for `m` large against `3 ^ n` (`DescriptiveComplexity.Cycles.efEquiv`). Read
+  without quantifiers in another vocabulary, the equivalence survives
+  (`DescriptiveComplexity.EFEquiv.transfer`), so the one pair serves
+  reachability, connectivity, and acyclicity.
 * `DescriptiveComplexity.Invariant.Bare` – **the order no induction defines**:
   over the empty vocabulary `≡ᵏ` is the equality pattern
   (`DescriptiveComplexity.equivK_bare`, the pebble twin of
@@ -965,6 +990,23 @@ development has no counterpart for.
   ([Ajtai 1983][ajtai1983sigma11]; [Furst, Saxe & Sipser 1984][furst1984parity];
   [Håstad 1986][hastad1986almost]) and is not proved here – this library proves
   **no** AC⁰ lower bound.
+* `DescriptiveComplexity.Problems.Reachability.NotFirstOrder`,
+  `DescriptiveComplexity.Problems.Connectivity`,
+  `DescriptiveComplexity.Problems.Acyclicity` – **REACH, CONN (weak
+  connectivity, `DescriptiveComplexity.CONN`), and ACYCLIC
+  (`DescriptiveComplexity.ACYCLIC`) are not first-order definable**, twice
+  over. Without an order by Hanf's theorem and the cycles above
+  (`DescriptiveComplexity.reach_not_foDefinableFree`,
+  `DescriptiveComplexity.conn_not_foDefinableFree`,
+  `DescriptiveComplexity.acyclic_not_foDefinableFree`); with one,
+  order-invariantly, by ordered reductions from EVEN
+  (`DescriptiveComplexity.reach_not_foDefinable`,
+  `DescriptiveComplexity.conn_not_foDefinable`,
+  `DescriptiveComplexity.acyclic_not_foDefinable`), all three built on the walk
+  joining each element of the order to the one two steps further
+  (`DescriptiveComplexity.Problems.EvenWalk`). Neither proof gives the other:
+  locality says nothing once an order is present, and the reductions nothing
+  about sentences that do not use one.
 
 ## Nondeterministic logarithmic space, by the Krom fragment
 

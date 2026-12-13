@@ -6,6 +6,7 @@ Authors: Pierre Senellart
 module
 
 public import DescriptiveComplexity.Invariant.EquivK
+import Mathlib.Tactic.FinCases
 
 /-!
 # Ehrenfeucht–Fraïssé games on finite structures
@@ -155,6 +156,46 @@ theorem EFEquiv.symm (h : EFEquiv L M N n) : EFEquiv L N M n :=
 /-- `n`-round equivalence is antitone in the number of rounds. -/
 theorem EFEquiv.mono {m : ℕ} (hmn : m ≤ n) (h : EFEquiv L M N n) : EFEquiv L M N m :=
   efStage_le hmn h
+
+/-- **Changing the vocabulary**: when every legal position for `L` is legal for
+`L'` – the `L'`-structures being read off the `L`-structures without
+quantifiers – surviving `n` rounds for `L` means surviving them for `L'`. -/
+theorem efStage.transfer {L' : Language.{0, 0}} [L'.Structure M] [L'.Structure N]
+    (h : ∀ {j : ℕ} (a : Fin j → M) (b : Fin j → N), PartialIso L a b → PartialIso L' a b) :
+    ∀ {n j : ℕ} {a : Fin j → M} {b : Fin j → N}, efStage L n a b → efStage L' n a b
+  | 0, _, a, b, hs => h a b hs
+  | _ + 1, _, a, b, hs =>
+    ⟨h a b hs.1, fun c => (hs.forth c).imp fun _ hd => efStage.transfer h hd,
+      fun d => (hs.back d).imp fun _ hc => efStage.transfer h hc⟩
+
+/-- `n`-round equivalence transfers to a vocabulary read off without
+quantifiers. -/
+theorem EFEquiv.transfer {L' : Language.{0, 0}} [L'.Structure M] [L'.Structure N]
+    (h : ∀ {j : ℕ} (a : Fin j → M) (b : Fin j → N), PartialIso L a b → PartialIso L' a b)
+    (hE : EFEquiv L M N n) : EFEquiv L' M N n :=
+  efStage.transfer h hE
+
+/-- A legal position agrees on every binary relation at any two of its
+coordinates. -/
+theorem PartialIso.rel₂ (h : PartialIso L a b) (R : L.Relations 2) (i i' : Fin j) :
+    RelMap R ![a i, a i'] ↔ RelMap R ![b i, b i'] := by
+  have := h.2 2 R ![i, i']
+  have ea : (fun p => a (![i, i'] p)) = ![a i, a i'] := funext fun p => by
+    fin_cases p <;> rfl
+  have eb : (fun p => b (![i, i'] p)) = ![b i, b i'] := funext fun p => by
+    fin_cases p <;> rfl
+  rwa [ea, eb] at this
+
+/-- A legal position agrees on every unary relation at each of its
+coordinates. -/
+theorem PartialIso.rel₁ (h : PartialIso L a b) (R : L.Relations 1) (i : Fin j) :
+    RelMap R ![a i] ↔ RelMap R ![b i] := by
+  have := h.2 1 R ![i]
+  have ea : (fun p => a (![i] p)) = ![a i] := funext fun p => by
+    fin_cases p; rfl
+  have eb : (fun p => b (![i] p)) = ![b i] := funext fun p => by
+    fin_cases p; rfl
+  rwa [ea, eb] at this
 
 /-! ### The methodology lemma -/
 

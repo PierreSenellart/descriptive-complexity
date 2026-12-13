@@ -83,7 +83,9 @@ classes, capture theorems, and inexpressibility.
   FP ⊆ `#P` ⊆ FPSPACE.
 * Lower bounds, none of them conditional: Ehrenfeucht–Fraïssé and pebble
   games give `FO ⊊ FO(TC)`, `FO(≤) ⊊ AC⁰`, and that order-free FO(IFP) does
-  not capture PTIME (`exists_mem_PTIME_not_ifpDefinableFree`).
+  not capture PTIME (`exists_mem_PTIME_not_ifpDefinableFree`); Hanf's
+  locality theorem and reductions from EVEN, that reachability, connectivity,
+  and acyclicity are not first-order, with or without an order.
 * First-order reductions are strictly weaker than the logarithmic-space ones,
   already at the deterministic many-one notion
   (`exists_dtcReduction_not_orderedReduction`); completeness under the weaker
