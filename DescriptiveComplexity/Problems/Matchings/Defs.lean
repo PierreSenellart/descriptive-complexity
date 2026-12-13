@@ -83,15 +83,15 @@ fo_block matchGuessBlock over Language.bipGraph bg into matchSOLang with mt wher
   mat : 2
 
 /-- The guessed matching, as an atom. -/
-def matF {α : Type} (x y : α) : matchSOLang.Formula α :=
+def bipMatF {α : Type} (x y : α) : matchSOLang.Formula α :=
   fo%[x, y] mtMatSym(x, y)
 
 /-- The first-order kernel: the guessed relation is made of edges from the
 left to the right, and no two of its pairs share an end. -/
 noncomputable def matchingKernel : matchSOLang.Sentence :=
-  (fo% ∀ x y, matF⟨x, y⟩ → mtLeftSym(x) ∧ ¬ mtLeftSym(y) ∧ mtEdgeSym(x, y)) ⊓
-    ((fo% ∀ x y z, matF⟨x, y⟩ ∧ matF⟨x, z⟩ → y ≐ z) ⊓
-      (fo% ∀ x y z, matF⟨x, z⟩ ∧ matF⟨y, z⟩ → x ≐ y))
+  (fo% ∀ x y, bipMatF⟨x, y⟩ → mtLeftSym(x) ∧ ¬ mtLeftSym(y) ∧ mtEdgeSym(x, y)) ⊓
+    ((fo% ∀ x y z, bipMatF⟨x, y⟩ ∧ bipMatF⟨x, z⟩ → y ≐ z) ⊓
+      (fo% ∀ x y z, bipMatF⟨x, z⟩ ∧ bipMatF⟨y, z⟩ → x ≐ y))
 
 variable {A : Type} [Language.bipGraph.Structure A]
 
@@ -108,7 +108,7 @@ private theorem realize_matchingKernel (ρ : matchGuessBlock.Assignment A) :
     fun w => iff_of_eq (congrArg (RelMap bgLeft)
       (funext fun j => by fin_cases j; rfl))
   rw [matchingKernel]
-  simp only [matF, Sentence.Realize, Formula.realize_inf, Formula.realize_iAlls,
+  simp only [bipMatF, Sentence.Realize, Formula.realize_inf, Formula.realize_iAlls,
     Formula.realize_imp, Formula.realize_equal, Formula.realize_rel₂, Formula.realize_rel₁,
     Formula.realize_not, Term.realize_var, Sum.elim_inr, hsub,
     Language.relMap_sumInl, hl]
