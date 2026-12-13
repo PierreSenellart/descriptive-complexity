@@ -11,9 +11,8 @@ machine-based formalizations, not a competitor of them.
 
 ## Next, in this order
 
-1. **Datalog** (§2).
-2. **Schaefer's dichotomy** (§3).
-3. **Locality**, then the **0-1 laws** (§3).
+1. **Schaefer's dichotomy** (§3).
+2. **Locality**, then the **0-1 laws** (§3).
 
 ## 1. Reductions and classes for hardness proofs
 
@@ -46,8 +45,7 @@ machine-based formalizations, not a competitor of them.
 
 ## 2. Source problems
 
-- **PTIME**: **Datalog** (fixed program) [M], nearly the image of the
-  IFP/Horn capture; Monotone, NAND, and NOR CVP [M], by dual-rail doubling
+- **PTIME**: Monotone, NAND, and NOR CVP [M], by dual-rail doubling
   (Vollmer 1999, Thm 4.87–4.88); GEN [M], from
   HORN-SAT with binary bodies; UNIT [M], Tseitin clauses of CVP; LFMIS [M–L],
   from an ordered source.

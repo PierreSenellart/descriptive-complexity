@@ -132,6 +132,7 @@ public import DescriptiveComplexity.Problems.HornSat.NumberHardness
 public import DescriptiveComplexity.Problems.LinearExtensions
 public import DescriptiveComplexity.Problems.Matchings
 public import DescriptiveComplexity.Problems.Shapley
+public import DescriptiveComplexity.Problems.Datalog
 public import DescriptiveComplexity.Problems.MachineNumber
 public import DescriptiveComplexity.Counting.Quantitative
 public import DescriptiveComplexity.Counting.QuantitativePull
@@ -1237,6 +1238,16 @@ development has no counterpart for.
   *un*satisfiable – hardness of the complement, carried back by
   `DescriptiveComplexity.piP_zero_eq`, the same last step CVP's hardness takes.
   Whence `DescriptiveComplexity.game_PTIME_complete`.
+* `DescriptiveComplexity.Problems.Datalog` – **the data complexity of
+  Datalog**: the query of a fixed Datalog program
+  (`DescriptiveComplexity.DatalogQuery`, pure Datalog, its semantics the
+  least model as an inductive predicate) is in `PTIME`
+  (`DescriptiveComplexity.datalogQuery_mem_PTIME`, the program read as an
+  FO(LFP) definition whose guards are its extensional atoms), and the query of
+  the dual-rail circuit program is `PTIME`-complete
+  (`DescriptiveComplexity.datalogQuery_cvpProgram_PTIME_complete`,
+  [Vardi 1982][vardi1982complexity]): that query is CVP itself
+  (`DescriptiveComplexity.datalogQuery_cvpProgram`).
 * `DescriptiveComplexity.MachinesAltSpace` and
   `DescriptiveComplexity.Problems.MachineAltSpace` – **alternating acceptance in
   bounded space** (`DescriptiveComplexity.ATMAcceptSpace`), the EXPTIME
@@ -3304,7 +3315,7 @@ reduction and certificate in full.
 | --- | --- | --- | --- |
 | `LOGSPACE` (`L`) | FO(≤, DTC): first-order logic with a deterministic transitive closure, over a linearly ordered universe | deterministic two-way `k`-head automaton † | REACHd · UNREACHd |
 | `NL` | SO-Krom(≤): ∃SO with a Krom kernel, at most two second-order literals per clause; equivalently FO(≤, TC), first-order logic with a transitive closure – both over a linearly ordered universe | two-way `k`-head automaton † | REACH · UNREACH · 2SAT |
-| `PTIME` = `Σ₀ᵖ` = `Π₀ᵖ` | SO-Horn(≤): ∃SO with a Horn kernel; equivalently FO(≤, LFP), first-order logic with a least fixed point – both over a linearly ordered universe | deterministic polynomial-time Turing machine | HORN-SAT · CVP |
+| `PTIME` = `Σ₀ᵖ` = `Π₀ᵖ` | SO-Horn(≤): ∃SO with a Horn kernel; equivalently FO(≤, LFP), first-order logic with a least fixed point – both over a linearly ordered universe | deterministic polynomial-time Turing machine | HORN-SAT · CVP · the query of a fixed Datalog program |
 | `NP` = `Σ₁ᵖ` | ∃SO: existential second-order logic | nondeterministic polynomial-time Turing machine | **SAT-family:** SAT · 3SAT · NAE-SAT · NAE-3SAT · 1-in-SAT<br>**Coloring:** 3-Colorability · `k`-Colorability (`k ≥ 3`) · Chromatic Number · Clique Cover<br>**Cliques & subgraphs:** Clique · Independent Set · Vertex Cover · Subgraph Isomorphism<br>**Sets & hypergraphs:** Set Cover · Hitting Set · Set Packing · Exact Cover · Set Splitting · Dominating Set · 3-Dimensional Matching<br>**Graphs:** Feedback Vertex Set · Feedback Arc Set · Steiner Tree (node- & edge-weighted) · Max Cut · Hamilton Circuit (directed & undirected)<br>**Numbers (in binary):** Knapsack · Partition · 0-1 Integer Programming · Job Sequencing<br>**Machines:** acceptance by a nondeterministic polynomial-time Turing machine |
 | `coNP` = `Π₁ᵖ` | ∀SO: universal second-order logic | the same machine, accepting when *every* run does | TAUT · 3-DNF-TAUT · 3-UNSAT (and QBF∀ at one block) · `ATMAccept 1 false` |
 | `DP` | a `Σ₁` and a `Π₁` sentence conjoined | — | SAT-UNSAT |
