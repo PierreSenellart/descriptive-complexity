@@ -34,8 +34,7 @@ machine-based formalizations, not a competitor of them.
   and dimension through composition, so that catalog theorems read “complete
   under qfps”, as in Immerman's book.
 - **The relativized field of `ComplexityClass`** [S–M]: a
-  `mem_of_relOrderedReduction` field. Consumers: the generic `C = below Q₀`,
-  and an `iff` for `le_dtmAcceptSpace_of_mem_PSPACE`.
+  `mem_of_relOrderedReduction` field, for the generic `C = below Q₀`.
 - **`≤ˡᶠᵖ` above PSPACE** [M–L]: closure of the exponential classes under
   FO(LFP) reductions, by pulling back the iteration of the class's own logic.
 - **Optimization** [L]: problems with a cost, a feasibility predicate on

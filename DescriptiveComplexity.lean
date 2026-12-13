@@ -3326,7 +3326,8 @@ between the logical definition of the class and acceptance by that model:
 `DescriptiveComplexity.mem_NL_iff_automaton` (†), and, through the completeness
 of an acceptance problem, `DescriptiveComplexity.mem_PTIME_iff_le_dtmAccept`,
 `DescriptiveComplexity.mem_NP_iff_le_ntmAccept`,
-`DescriptiveComplexity.le_dtmAcceptSpace_of_mem_PSPACE`,
+`DescriptiveComplexity.mem_PSPACE_iff_le_dtmAcceptSpace`,
+`DescriptiveComplexity.mem_PSPACE_iff_le_ntmAcceptSpace`,
 `DescriptiveComplexity.atmAcceptSpace_EXPTIME_complete`,
 `DescriptiveComplexity.wideRegAccept_NEXPTIME_complete`,
 `DescriptiveComplexity.wideAcceptSpace_EXPSPACE_complete` and
