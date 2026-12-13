@@ -63,9 +63,10 @@ machine-based formalizations, not a competitor of them.
 
 ## 3. Descriptive complexity
 
-- **Schaefer's dichotomy** [M for pp-interpretations, R for the dichotomy]:
-  “`B'` pp-interprets `B`” gives `CSP(B) ≤ᶠᵒ CSP(B')`; every tractable
-  Boolean case is in the catalog except the affine one.
+- **Schaefer's dichotomy** [R]: every Boolean template outside the six
+  tractable classes has an NP-hard CSP, by pp-interpretations
+  (`PPInterpretation.cspReduction`) and Post's lattice or polymorphisms. Every
+  tractable case is in the catalog except the affine one.
 - **Locality (Hanf, Gaifman)** [L]: connectivity and acyclicity without
   bespoke strategies.
 - **0-1 laws** (Glebskii et al., Fagin) [L].

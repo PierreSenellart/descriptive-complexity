@@ -133,6 +133,7 @@ public import DescriptiveComplexity.Problems.LinearExtensions
 public import DescriptiveComplexity.Problems.Matchings
 public import DescriptiveComplexity.Problems.Shapley
 public import DescriptiveComplexity.Problems.Datalog
+public import DescriptiveComplexity.Problems.Csp
 public import DescriptiveComplexity.Problems.MachineNumber
 public import DescriptiveComplexity.Counting.Quantitative
 public import DescriptiveComplexity.Counting.QuantitativePull
@@ -1248,6 +1249,18 @@ development has no counterpart for.
   (`DescriptiveComplexity.datalogQuery_cvpProgram_PTIME_complete`,
   [Vardi 1982][vardi1982complexity]): that query is CVP itself
   (`DescriptiveComplexity.datalogQuery_cvpProgram`).
+* `DescriptiveComplexity.Problems.Csp` – **constraint satisfaction and
+  pp-interpretations**: the CSP of a template (`DescriptiveComplexity.CSP`,
+  a homomorphism to it), in NP for a finite template over a finite vocabulary
+  (`DescriptiveComplexity.csp_mem_NP`), and the first-order reduction, without
+  order, from `CSP(B)` to `CSP(B')` when `B'` pp-interprets `B`
+  (`DescriptiveComplexity.PPInterpretation.cspReduction`,
+  [Jeavons 1998][jeavons1998algebraic]). An instance becomes one with a
+  variable per coordinate of each element, and witnesses for the quantified
+  variables of the domain formula at each element and of the formula of each
+  relation at each constraint; every other tagged tuple is a variable with no
+  constraint, which is why no domain formula is needed. pp-definability is
+  the case of dimension one (`DescriptiveComplexity.PPInterpretation.ofDefinable`).
 * `DescriptiveComplexity.MachinesAltSpace` and
   `DescriptiveComplexity.Problems.MachineAltSpace` – **alternating acceptance in
   bounded space** (`DescriptiveComplexity.ATMAcceptSpace`), the EXPTIME
