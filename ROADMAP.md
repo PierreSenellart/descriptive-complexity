@@ -18,13 +18,11 @@ machine-based formalizations, not a competitor of them.
 
 ## 1. Reductions and classes for hardness proofs
 
-- **Interpolation consumers** [M]: reductions ending in the linear system
-  of `TruthTableStep.nonempty_of_solve`, which need only the matrix and its
-  nonsingularity. First: counting the independent sets of each size of a
-  bipartite graph, from #BIS, by Vandermonde interpolation (`det_vandermonde`
-  gives nonsingularity). Then the Shapley-value reductions of the literature,
-  with `A_{rj} = j!·(m+r−j)!`, nonsingular through the Hilbert matrix; a
-  rational value is stated as an integer, the value times a fixed definable
+- **Interpolation consumers** [M]: more reductions ending in the linear
+  system of `TruthTableStep.nonempty_of_solve`, which need only the matrix and
+  its nonsingularity: the Shapley-value reductions of the literature, with
+  `A_{rj} = j!·(m+r−j)!`, nonsingular through the Hilbert matrix; a rational
+  value is stated as an integer, the value times a fixed definable
   denominator.
 - **Adaptive reductions, the oracle under a binder** [L]: queries mentioning
   the relation a fixed point builds (`Δ₂ᵖ`, adaptive counting reductions `≤ᵀ`)

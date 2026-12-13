@@ -130,6 +130,7 @@ public import DescriptiveComplexity.Counting.WeightedTerms
 public import DescriptiveComplexity.Problems.HornSat.Number
 public import DescriptiveComplexity.Problems.HornSat.NumberHardness
 public import DescriptiveComplexity.Problems.LinearExtensions
+public import DescriptiveComplexity.Problems.Matchings
 public import DescriptiveComplexity.Problems.MachineNumber
 public import DescriptiveComplexity.Counting.Quantitative
 public import DescriptiveComplexity.Counting.QuantitativePull
@@ -2668,7 +2669,16 @@ pulled relations hold only of points of the domain
   (`DescriptiveComplexity.Solve.exists_solver`); every pivot is found exactly
   at the primes not dividing the determinant, and Chinese remaindering over
   those of an interval recovers the sum
-  (`DescriptiveComplexity.Solve.eval_solveT`). A one-call reduction is
+  (`DescriptiveComplexity.Solve.eval_solveT`). Counting the **matchings** of
+  a bipartite graph (`DescriptiveComplexity.SharpBipMatchings`) is
+  truth-table complete for `#P` this way
+  (`DescriptiveComplexity.sharpBipMatchings_sharpP_truthTableComplete`, in
+  `DescriptiveComplexity.Problems.Matchings`), the theorem
+  of [Valiant 1979][valiant1979enumeration]: attaching `r + 1` pendant
+  vertices to every vertex of the double cover of a digraph gives a number of
+  matchings that is a polynomial at `(r + 2) ^ 2`, whose constant coefficient
+  is the number of cycle covers
+  (`DescriptiveComplexity.sharpCycleCover_truthTable_sharpBipMatchings`). A one-call reduction is
   a round with one query when the answers have polynomially many digits
   (`DescriptiveComplexity.OneCallReduction.truthTableReducible`), which holds of
   `#P` (`DescriptiveComplexity.SharpPDefinable.polyDigits`) and is kept by
