@@ -62,10 +62,6 @@ machine-based formalizations, not a competitor of them.
 
 ## 3. Descriptive complexity
 
-- **Schaefer's affine case** [L]: minority as a polymorphism puts the CSP in
-  PTIME, by Gaussian elimination over the two-element field on systems that
-  may be singular; the solver of `Counting/Solve` handles nonsingular ones
-  only. `csp_schaefer` then becomes the full dichotomy.
 - **Locality (Hanf, Gaifman)** [L]: connectivity and acyclicity without
   bespoke strategies.
 - **0-1 laws** (Glebskii et al., Fagin) [L].

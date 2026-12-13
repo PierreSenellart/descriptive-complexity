@@ -133,6 +133,7 @@ public import DescriptiveComplexity.Problems.LinearExtensions
 public import DescriptiveComplexity.Problems.Matchings
 public import DescriptiveComplexity.Problems.Shapley
 public import DescriptiveComplexity.Problems.Datalog
+public import DescriptiveComplexity.Problems.XorSat
 public import DescriptiveComplexity.Problems.Csp
 public import DescriptiveComplexity.Problems.MachineNumber
 public import DescriptiveComplexity.Counting.Quantitative
@@ -1261,13 +1262,23 @@ development has no counterpart for.
   relation at each constraint; every other tagged tuple is a variable with no
   constraint, which is why no domain formula is needed. pp-definability is
   the case of dimension one (`DescriptiveComplexity.PPInterpretation.ofDefinable`).
-  **Schaefer's theorem** for Boolean templates, except for the affine case
+  **Schaefer's theorem** for Boolean templates
   (`DescriptiveComplexity.csp_schaefer`, [Chen 2006][chen2006rendezvous]): a
   constant, conjunction, disjunction, or majority as a polymorphism puts the
-  CSP in PTIME, by SO-Horn or SO-Krom definitions; with none of Schaefer's six
+  CSP in PTIME, by SO-Horn or SO-Krom definitions, and so does minority, by a
+  first-order reduction to XOR-SAT
+  (`DescriptiveComplexity.csp_mem_PTIME_of_min`); with none of Schaefer's six
   polymorphisms, the only polymorphisms are projections and negated
   projections, the template pp-interprets the triangle, and the CSP is
   NP-complete (`DescriptiveComplexity.csp_NP_complete_of_not_schaeferTractable`).
+* `DescriptiveComplexity.Problems.XorSat` – **XOR-SAT**, linear equations over
+  the two-element field, one equation and one unknown per element of a marked
+  graph (`DescriptiveComplexity.XorSat`), **is in PTIME**
+  (`DescriptiveComplexity.xorSat_mem_PTIME`): Gauss–Jordan elimination on
+  systems that may be singular, rows never exchanged and columns without
+  pivot skipped (`DescriptiveComplexity.Echelon.solvable_iff`), is two
+  inflationary sweeps over the column tuples
+  (`DescriptiveComplexity.Echelon.Sys2.exists_stepDef`).
 * `DescriptiveComplexity.MachinesAltSpace` and
   `DescriptiveComplexity.Problems.MachineAltSpace` – **alternating acceptance in
   bounded space** (`DescriptiveComplexity.ATMAcceptSpace`), the EXPTIME
