@@ -11,19 +11,12 @@ machine-based formalizations, not a competitor of them.
 
 ## Next, in this order
 
-1. **Interpolation consumers** (§1).
-2. **Datalog** (§2).
-3. **Schaefer's dichotomy** (§3).
-4. **Locality**, then the **0-1 laws** (§3).
+1. **Datalog** (§2).
+2. **Schaefer's dichotomy** (§3).
+3. **Locality**, then the **0-1 laws** (§3).
 
 ## 1. Reductions and classes for hardness proofs
 
-- **Interpolation consumers** [M]: more reductions ending in the linear
-  system of `TruthTableStep.nonempty_of_solve`, which need only the matrix and
-  its nonsingularity: the Shapley-value reductions of the literature, with
-  `A_{rj} = j!·(m+r−j)!`, nonsingular through the Hilbert matrix; a rational
-  value is stated as an integer, the value times a fixed definable
-  denominator.
 - **Adaptive reductions, the oracle under a binder** [L]: queries mentioning
   the relation a fixed point builds (`Δ₂ᵖ`, adaptive counting reductions `≤ᵀ`)
   or a guessed relation (`NP^NP = Σ₂ᵖ`). New syntax in each logic.

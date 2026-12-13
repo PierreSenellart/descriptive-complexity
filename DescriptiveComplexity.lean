@@ -131,6 +131,7 @@ public import DescriptiveComplexity.Problems.HornSat.Number
 public import DescriptiveComplexity.Problems.HornSat.NumberHardness
 public import DescriptiveComplexity.Problems.LinearExtensions
 public import DescriptiveComplexity.Problems.Matchings
+public import DescriptiveComplexity.Problems.Shapley
 public import DescriptiveComplexity.Problems.MachineNumber
 public import DescriptiveComplexity.Counting.Quantitative
 public import DescriptiveComplexity.Counting.QuantitativePull
@@ -2678,7 +2679,16 @@ pulled relations hold only of points of the domain
   vertices to every vertex of the double cover of a digraph gives a number of
   matchings that is a polynomial at `(r + 2) ^ 2`, whose constant coefficient
   is the number of cycle covers
-  (`DescriptiveComplexity.sharpCycleCover_truthTable_sharpBipMatchings`). A one-call reduction is
+  (`DescriptiveComplexity.sharpCycleCover_truthTable_sharpBipMatchings`). So is
+  the **Shapley–Shubik index** of a player in a weighted voting game
+  (`DescriptiveComplexity.SharpShapleyShubik`, the number of orderings in
+  which the player is pivotal, its Shapley value times the factorial of the
+  number of players by `DescriptiveComplexity.sharpShapleyShubik_eq_shapleyValue`):
+  `DescriptiveComplexity.sharpShapleyShubik_sharpP_truthTableComplete`, in
+  `DescriptiveComplexity.Problems.Shapley`, the theorem of
+  [Deng and Papadimitriou 1994][deng1994complexity], by interpolation from
+  #Knapsack with `r + 1` heavy players, through a matrix of rising factorials
+  with a Vandermonde determinant. A one-call reduction is
   a round with one query when the answers have polynomially many digits
   (`DescriptiveComplexity.OneCallReduction.truthTableReducible`), which holds of
   `#P` (`DescriptiveComplexity.SharpPDefinable.polyDigits`) and is kept by
