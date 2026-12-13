@@ -71,9 +71,8 @@ theorem ntmAcceptSpace_PSPACE_complete : PSPACE.Complete NTMAcceptSpace :=
   ⟨ntmAcceptSpace_mem_PSPACE, ntmAcceptSpace_PSPACE_hard⟩
 
 /-- **Every problem of PSPACE reduces to space-bounded machine acceptance**:
-the forward half of a machine characterization of the class. The converse in
-`DescriptiveComplexity.FixedPointPartialMachine` uses PSPACE-specific closure
-under relativized ordered reductions, beyond the abstract class interface.
+the forward half of a machine characterization of the class, which is
+`DescriptiveComplexity.mem_PSPACE_iff_le_dtmAcceptSpace`.
 Registered in the Lax archive as
 [`Lax134656.SpaceMachinesPSPACEComplete.le_dtmAcceptSpace_of_mem_PSPACE`](https://laxarchive.org/lax-134656/Lax134656.SpaceMachinesPSPACEComplete.html#s-Lax134656.SpaceMachinesPSPACEComplete.le_dtmAcceptSpace_of_mem_PSPACE). -/
 theorem le_dtmAcceptSpace_of_mem_PSPACE {L : Language.{0, 0}} [L.IsRelational]

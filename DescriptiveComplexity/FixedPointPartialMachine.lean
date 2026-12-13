@@ -50,6 +50,17 @@ definability crosses such reductions
 `DescriptiveComplexity.pfpDefinable_of_mem_PSPACE` and, with the converse
 inclusion of `DescriptiveComplexity.FixedPointPartialSpace`, the capture
 theorem `DescriptiveComplexity.pfpDefinable_iff_mem_PSPACE`.
+
+The same detour through FO(≤, PFP) makes PSPACE itself closed under
+relativized ordered reductions
+(`DescriptiveComplexity.mem_PSPACE_of_relOrderedReduction`), which turns the
+hardness of the machine problems into machine characterizations of the class:
+a problem is in PSPACE exactly when it reduces to deterministic, or to
+nondeterministic, space-bounded acceptance
+(`DescriptiveComplexity.mem_PSPACE_iff_le_dtmAcceptSpace`,
+`DescriptiveComplexity.mem_PSPACE_iff_le_ntmAcceptSpace`), and more generally
+to any PSPACE-complete problem
+(`DescriptiveComplexity.mem_PSPACE_iff_le_of_complete`).
 -/
 
 @[expose] public section
