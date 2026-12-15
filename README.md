@@ -440,6 +440,14 @@ and what is trusted at the end.
   library and its main results. To cite the library, cite this paper;
   `CITATION.cff` has the metadata, and the DOI above identifies the software
   itself.
+* **Study**: P. Senellart and A. Gnatenko, *Machine-Checking Two Years of
+  Database Theory Complexity Results, with Logic and with Machines*, December
+  2026, [arXiv:2612.18682](https://arxiv.org/abs/2612.18682) – the hardness and
+  completeness results of two years of PODS and ICDT formalized by a language
+  model, with this library and with Turing machines. It also covers the counting
+  classes, which the paper above does not. Its results and data are in
+  [dbtheory-complexity-lean](https://github.com/PierreSenellart/dbtheory-complexity-lean),
+  and the tool that runs its protocol is in `formalize/`.
 * **API reference**:
   <https://pierresenellart.github.io/descriptive-complexity/DescriptiveComplexity.html>
   – the `DescriptiveComplexity` module page is a part-by-part map of the library,
