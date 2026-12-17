@@ -17,6 +17,7 @@ public import DescriptiveComplexity.Problems.Sat.CountingDecision
 public import DescriptiveComplexity.Problems.Sat.CountingCompare
 public import DescriptiveComplexity.Problems.Sat.CountingRestricted
 public import DescriptiveComplexity.Problems.SatUnsat.Hardness
+public import DescriptiveComplexity.Problems.SatUnsat.ThreeSat
 public import DescriptiveComplexity.Problems.Taut
 public import DescriptiveComplexity.Problems.ThreeDnfTaut
 public import DescriptiveComplexity.Problems.HornSat

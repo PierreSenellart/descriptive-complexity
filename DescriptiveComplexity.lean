@@ -3406,7 +3406,7 @@ reduction and certificate in full.
 | `PTIME` = `Σ₀ᵖ` = `Π₀ᵖ` | SO-Horn(≤): ∃SO with a Horn kernel; equivalently FO(≤, LFP), first-order logic with a least fixed point – both over a linearly ordered universe | deterministic polynomial-time Turing machine | HORN-SAT · CVP · the query of a fixed Datalog program |
 | `NP` = `Σ₁ᵖ` | ∃SO: existential second-order logic | nondeterministic polynomial-time Turing machine | **SAT-family:** SAT · 3SAT · NAE-SAT · NAE-3SAT · 1-in-SAT<br>**Coloring:** 3-Colorability · `k`-Colorability (`k ≥ 3`) · Chromatic Number · Clique Cover<br>**Cliques & subgraphs:** Clique · Independent Set · Vertex Cover · Subgraph Isomorphism<br>**Sets & hypergraphs:** Set Cover · Hitting Set · Set Packing · Exact Cover · Set Splitting · Dominating Set · 3-Dimensional Matching<br>**Graphs:** Feedback Vertex Set · Feedback Arc Set · Steiner Tree (node- & edge-weighted) · Max Cut · Hamilton Circuit (directed & undirected)<br>**Numbers (in binary):** Knapsack · Partition · 0-1 Integer Programming · Job Sequencing<br>**Machines:** acceptance by a nondeterministic polynomial-time Turing machine |
 | `coNP` = `Π₁ᵖ` | ∀SO: universal second-order logic | the same machine, accepting when *every* run does | TAUT · 3-DNF-TAUT · 3-UNSAT (and QBF∀ at one block) · `ATMAccept 1 false` |
-| `DP` | a `Σ₁` and a `Π₁` sentence conjoined | — | SAT-UNSAT |
+| `DP` | a `Σ₁` and a `Π₁` sentence conjoined | — | SAT-UNSAT · 3SAT-3UNSAT |
 | `Σₖᵖ` (`k ≥ 1`) | `Σₖ¹`: `k` alternating second-order quantifier blocks, existential first | alternating polynomial-time Turing machine, `k` blocks, existential first | `QBF k` – at `k = 1`, NP · `ATMAccept k true` |
 | `Πₖᵖ` (`k ≥ 1`) | `Πₖ¹`: `k` alternating second-order quantifier blocks, universal first | the same machine, universal first | `QBF∀ k` – at `k = 1`, coNP · `ATMAccept k false` |
 | `PH` | full second-order logic | — | — |
@@ -3637,7 +3637,10 @@ Headline results and cross-references:
   instance. Pairing forces a common universe, so each side's tuples are pinned
   to canonically padded ones: with the spare coordinates left free, every clause
   and variable would acquire copies and an unsatisfiable formula could blow up
-  into a satisfiable one.
+  into a satisfiable one. Its restriction to clauses with at most three literals,
+  3SAT-3UNSAT (`DescriptiveComplexity.Problems.SatUnsat.ThreeSat`), is DP-complete
+  too (`DescriptiveComplexity.threeSatUnsat_DP_complete`): the two formulas live on
+  the same universe, so the reduction from SAT to 3SAT applies to both at once.
 
 * **Complete, but not for a class**: Digraph Isomorphism
   (`DescriptiveComplexity.Problems.DigraphIso`) – are the two marked directed
