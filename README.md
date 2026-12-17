@@ -80,7 +80,8 @@ classes, capture theorems, and inexpressibility.
   and problems out of reach of parsimonious reductions, such as the permanent
   (`sharpCycleCover_sharpP_oneCallComplete`, Valiant's theorem), complete
   under weaker ones. FP and FPSPACE are defined logically, with
-  FP ⊆ `#P` ⊆ FPSPACE.
+  FP ⊆ `#P` ⊆ FPSPACE, and the closure of `#P` under truth-table reductions
+  is inside FPSPACE too.
 * Lower bounds, none of them conditional: Ehrenfeucht–Fraïssé and pebble
   games give `FO ⊊ FO(TC)`, `FO(≤) ⊊ AC⁰`, and that order-free FO(IFP) does
   not capture PTIME (`exists_mem_PTIME_not_ifpDefinableFree`); Hanf's
@@ -116,8 +117,7 @@ a polynomial-time problem accepts, or by a quantitative logic (yellow); second-o
 invention, i.e., second-order quantification over new elements (purple).
 The white boxes are the classes defined by iterating the exponential
 expansion, and their union, with no logic proved equivalent.
-A dashed arrow is an inclusion into the next level: k-EXPSPACE is included in
-(k+1)-EXPTIME, Σₖᵖ in Πₖ₊₁ᵖ, and Πₖᵖ in Σₖ₊₁ᵖ.
+A dashed arrow is an inclusion into the next level.
 The rounded classes are classes of counting problems, so no inclusion
 relates them to the others, only to each other: a line in the color of the
 counting boxes, which is not an inclusion, joins a counting class to the class
@@ -171,7 +171,7 @@ Here a problem attaches a number to each instance. Completeness is under
 | --- | --- | --- | --- |
 | **FP** | QFO(LFP): sums and products of polynomial-time conditions; equivalently, binary digits computed by a least fixed point | deterministic polynomial-time Turing machine writing a number | the number written by a circuit · by unit propagation on a Horn formula · by such a machine |
 | **#P** | the number of witnesses of an ∃SO sentence, equivalently a term of ΣQSO(FO) | nondeterministic polynomial-time Turing machine, counting its accepting runs | **SAT-family:** #SAT · #3SAT · #1-in-SAT<br>**Solutions of the threshold size:** #Clique · #Independent Set · #Vertex Cover · #Set Packing · #Set Cover · #Hitting Set · #Dominating Set · #Feedback Vertex Set · #Feedback Arc Set · #Steiner Tree<br>**Others:** #Exact Cover · #Knapsack · #0-1 Integer Programming · #Hamilton Circuit (directed & undirected) · counting the accepting runs of such a machine<br>**Under weaker reductions:** the problems of the next row |
-| **#P under ≤ᵗᵗ** | the closure of #P under first-order truth-table reductions: parallel first-order queries with parameters, the answers post-processed in QFO(LFP); contained in FP^#P | — | #DNF · #2SAT · #HORN-SAT · #Monotone-2SAT · #NAE-SAT · #Set Splitting · #3-Colorability · counting all independent sets or vertex covers · #BIS · #PP2DNF · the permanent (#Cycle Cover) · counting linear extensions, also in height two · counting the matchings of a bipartite graph · the Shapley–Shubik index of a weighted voting game |
+| **#P under ≤ᵗᵗ** | the closure of #P under first-order truth-table reductions: parallel first-order queries with parameters, the answers post-processed in QFO(LFP); contained in FP^#P, and in FPSPACE | — | #DNF · #2SAT · #HORN-SAT · #Monotone-2SAT · #NAE-SAT · #Set Splitting · #3-Colorability · counting all independent sets or vertex covers · #BIS · #PP2DNF · the permanent (#Cycle Cover) · counting linear extensions, also in height two · counting the matchings of a bipartite graph · the Shapley–Shubik index of a weighted voting game |
 | **FPSPACE** | QSO(PFP): second-order sums and products over a partial fixed point | — | — |
 
 The decision classes defined by a property of such a count, ⊕P, Mod_k P, PP,

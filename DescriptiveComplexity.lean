@@ -160,6 +160,10 @@ public import DescriptiveComplexity.Counting.UpperBounds
 public import DescriptiveComplexity.Counting.Indicator
 public import DescriptiveComplexity.Counting.FPSPACE
 public import DescriptiveComplexity.Counting.FPSPACESupport
+public import DescriptiveComplexity.Counting.PartialParam
+public import DescriptiveComplexity.Counting.Certified
+public import DescriptiveComplexity.Counting.CertifiedSharpP
+public import DescriptiveComplexity.Counting.CertifiedClosure
 public import DescriptiveComplexity.PSpaceBoolean
 public import DescriptiveComplexity.FixedPointPartialValue
 public import DescriptiveComplexity.Problems.MarkCount
@@ -2734,7 +2738,9 @@ pulled relations hold only of points of the domain
   (`DescriptiveComplexity.CountingClass.truthTableClosure_mem_of_truthTable`), and a
   problem is hard or complete for it exactly when it is so for the class
   (`DescriptiveComplexity.CountingClass.truthTableHard_truthTableClosure_iff`,
-  `DescriptiveComplexity.CountingClass.truthTableComplete_truthTableClosure_iff`). The
+  `DescriptiveComplexity.CountingClass.truthTableComplete_truthTableClosure_iff`);
+  the closure of `#P` is inside FPSPACE
+  (`DescriptiveComplexity.sharpP_truthTableClosure_subset_FPSPACE`, below). The
   post-processing is a definition and not a problem of FP because the digits
   of an answer are addressed through the order, which an isomorphism-invariant
   function of the expansion could not use. What makes a post-processing
@@ -3018,7 +3024,24 @@ pulled relations hold only of points of the domain
   (`DescriptiveComplexity.QSOTerm.eval_pull`), and it contains `#P`, a
   witness count being one second-order sum
   (`DescriptiveComplexity.sharpP_subset_FPSPACE`), hence FP
-  (`DescriptiveComplexity.FP_subset_FPSPACE`). **PSPACE is the nonzero
+  (`DescriptiveComplexity.FP_subset_FPSPACE`). **The truth-table closure of
+  `#P` is inside FPSPACE too**
+  (`DescriptiveComplexity.sharpP_truthTableClosure_subset_FPSPACE`,
+  `DescriptiveComplexity.Counting.CertifiedClosure`), through the **certified**
+  problems (`DescriptiveComplexity.CertDef`,
+  `DescriptiveComplexity.Counting.Certified`): those whose value is, at every
+  certificate passing a check in PSPACE, the value of a problem of FP. A
+  problem of `#P` is certified, the certificate being a witness count written
+  in binary (`DescriptiveComplexity.SharpPDefinable.certDefinable`); certified
+  problems are closed under a round of queries and under relativized
+  parsimonious reductions (`DescriptiveComplexity.CertDef.ofTruthTableStep`,
+  `DescriptiveComplexity.CertDef.ofRelParsimonious`), the certificate of the
+  source being the target's at every query, with the parameters as further
+  arguments; and a certified problem is in FPSPACE
+  (`DescriptiveComplexity.CertDef.fpspaceDefinable`), each digit of its value
+  being a problem of PSPACE, decided at every tuple of parameters by one
+  partial fixed point (`DescriptiveComplexity.StepDef.decideParam`,
+  `DescriptiveComplexity.Counting.PartialParam`). **PSPACE is the nonzero
   problems of FPSPACE**
   (`DescriptiveComplexity.mem_PSPACE_iff_exists_FPSPACE_support`,
   `DescriptiveComplexity.Counting.FPSPACESupport`), as PTIME is those of FP

@@ -108,28 +108,30 @@ digraph classes {
   kEXPSPACE -> ELEM -> R;
   R -> { RE coRE };
   FP -> SharpP;
-  SharpP -> FPSPACE;
+  SharpP -> SharpPT -> FPSPACE;
   DP -> PP;
-  SharpP -> SharpPT;
   P -> ZPP;
   ZPP -> { RP coRP };
   RP -> NP;
   coRP -> coNP;
   { RP coRP } -> BPP;
   BPP -> PP;
+  ParP -> ModP [label="k even"];
 
   // Inclusions from one level to the next
   edge [style=dashed, label="  k → k + 1  "];
   kEXPSPACE -> kEXP [constraint=false];
   Sk -> Pk;
   Pk -> Sk;
+  Sk:sw -> Sk:nw;
+  Pk -> Pk;
 
   // Not inclusions: the class of the problems asking whether a count is nonzero, or zero
   edge [style=solid, dir=none, color="#9a7b1f", fontcolor="#9a7b1f"];
   P -> FP [label="  count ≠ 0", constraint=false];
   // (labels placed by hand, the automatic position being far from the line)
-  NP -> SharpP [label="", taillabel="count ≠ 0", labeldistance=8, labelangle=12];
-  coNP -> SharpP [label="", taillabel="count = 0", labeldistance=6, labelangle=-12];
+  NP -> SharpP [label="", taillabel="count ≠ 0", labeldistance=21, labelangle=8];
+  coNP -> SharpP [label="", taillabel="count = 0", labeldistance=5, labelangle=-55];
   FPSPACE -> PSPACE [label="  count ≠ 0", constraint=false];
 
   // Boxes on one row
@@ -137,6 +139,10 @@ digraph classes {
   { rank=same; RP; coRP; }
   { rank=same; NP; coNP; }
   { rank=same; Sk; Pk; }
+  { rank=same; ModP; ParP; }
+  // (room for the loop on the left of Sk)
+  SkLoop [style=invis, label="", width=1.0];
+  { rank=same; SkLoop -> Sk [style=invis, label=""]; }
   { rank=same; PSPACE; FPSPACE; }
   { rank=same; RE; coRE; }
   { rank=same; NEXP -> coNEXP [style=invis, label=""]; }

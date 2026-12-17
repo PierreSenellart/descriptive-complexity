@@ -83,8 +83,8 @@ To be chosen.
 - **Spectra** [M]: Fagin's generalized spectra and NP.
 - **`LOGSPACE.exp = PSPACE`** [M–L]: the converse inclusion reads the walk
   graph deterministically.
-- **FPSPACE** [M each]: QFO(PFP) and its inclusion of `#P`, first-order sums
-  above second-order binders, a complete problem, the capture theorem.
+- **FPSPACE** [M each]: QFO(PFP), first-order sums above second-order binders,
+  a complete problem, the capture theorem.
 - **The hierarchy inside `#P`** [M–L]: `#Σ₀ ⊊ #Σ₁ ⊊ #Π₁ ⊊ #Σ₂ ⊊ #Π₂ = #P`
   (Saluja, Subrahmanyam, and Thakur 1995): inclusions and memberships first,
   separations after.

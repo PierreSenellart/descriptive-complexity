@@ -56,7 +56,10 @@ of the universe of the constant `2` is `2 ^ 2 ^ n`.
   count is one second-order sum
   (`DescriptiveComplexity.QSOTerm.eval_sosum_ind`), over an induction with no
   variable. With `FP ⊆ #P`, FP is inside FPSPACE as well
-  (`DescriptiveComplexity.FP_subset_FPSPACE`).
+  (`DescriptiveComplexity.FP_subset_FPSPACE`). The closure of `#P` under
+  truth-table reductions is inside FPSPACE too
+  (`DescriptiveComplexity.sharpP_truthTableClosure_subset_FPSPACE`, in
+  `DescriptiveComplexity.Counting.CertifiedClosure`).
 
 PSPACE is the nonzero problems of FPSPACE
 (`DescriptiveComplexity.mem_PSPACE_iff_exists_FPSPACE_support`, in
