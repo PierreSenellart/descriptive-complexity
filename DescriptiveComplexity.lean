@@ -1913,6 +1913,18 @@ The bottom of the ordered world, and the only vocabulary here that is a
   complement. Nothing of those two developments is spent twice; no claim is
   made for NEXPTIME. The inclusions `PSPACE ⊆ EXPTIME ⊆ NEXPTIME ⊆ EXPSPACE`
   follow, all but the first by `exp_mono` on a polynomial-level inclusion.
+* `DescriptiveComplexity.Exponential.Iterated` – **the `k`-fold exponential
+  classes** `DescriptiveComplexity.KEXPTIME`, `DescriptiveComplexity.KNEXPTIME`,
+  and `DescriptiveComplexity.KEXPSPACE` (2EXPTIME is `KEXPTIME 2`): `exp` applies
+  to any class, so it can be iterated
+  (`DescriptiveComplexity.ComplexityClass.iterExp`), from PTIME, NP, and PSPACE.
+  They form one chain, closed by
+  `DescriptiveComplexity.KEXPSPACE_subset_KEXPTIME_succ`, and the deterministic
+  time and space classes are closed under complement, all by iterating the facts
+  of the previous entry. Their union is `DescriptiveComplexity.ELEMENTARY`,
+  closed under complement and under `exp`
+  (`DescriptiveComplexity.ELEMENTARY_exp_subset`). No machine model and no
+  complete problem is given for these classes from `k = 2` on.
 * `DescriptiveComplexity.Exponential.Reach` – the one inclusion with content,
   `DescriptiveComplexity.PSPACE_subset_EXPTIME`: an
   `DescriptiveComplexity.SOTCSpec` *is* the graph REACH reads on the expansion
@@ -2415,8 +2427,10 @@ The bottom of the ordered world, and the only vocabulary here that is a
   expansion and exponential space is polynomial space over one, so
   `DescriptiveComplexity.RE_exp_subset_RE` gives
   `DescriptiveComplexity.EXPSPACE_subset_RE`, closure of EXPSPACE under
-  complement gives `DescriptiveComplexity.EXPSPACE_subset_R`, and the
-  inclusions already proved give the rest, from
+  complement gives `DescriptiveComplexity.EXPSPACE_subset_R`, iterating gives
+  every `k`-fold exponential class (`DescriptiveComplexity.KEXPSPACE_subset_R`)
+  and their union (`DescriptiveComplexity.ELEMENTARY_subset_R`),
+  and the inclusions already proved give the rest, from
   `DescriptiveComplexity.NEXPTIME_subset_R` and
   `DescriptiveComplexity.PSPACE_subset_R` down to
   `DescriptiveComplexity.LOGSPACE_subset_R`, and the classes defined by

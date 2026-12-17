@@ -45,6 +45,7 @@ public import DescriptiveComplexity.Exponential.GamePrefix
 public import DescriptiveComplexity.Exponential.GameNodes
 public import DescriptiveComplexity.Exponential.GameExp
 public import DescriptiveComplexity.Exponential.Inclusions
+public import DescriptiveComplexity.Exponential.Iterated
 public import DescriptiveComplexity.Exponential.PSpaceOn
 public import DescriptiveComplexity.Exponential.Simulate
 public import DescriptiveComplexity.Exponential.Gate
@@ -344,6 +345,7 @@ first-order property of an exponential expansion is in `PH`, hence in
 | `Exponential.GamePlayBack` | the game read back: **acceptance is exactly the game's** |
 | `Exponential.GameInterp` | the machine in logic: **APSPACE = EXPTIME** |
 | `Exponential.Inclusions` | the complement equalities and the inclusions |
+| `Exponential.Iterated` | the `k`-fold exponential classes: expansions of expansions |
 | `Exponential.PSpaceOn` | an FO property of an expansion is in `PH`, hence in `PSPACE` |
 | `Exponential.Simulate` | a machine walking an expanded universe, as a walk over the base |
 | `Exponential.Gate` | `PSPACE = NL.exp` |

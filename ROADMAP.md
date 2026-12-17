@@ -114,8 +114,8 @@ To be chosen.
 - **Toda's theorem** `PH ⊆ BP·⊕P` [L+], a tool for hardness transfers, with
   its prerequisites: amplification for `R·` beyond a constant and for `BP·`
   by majority, and Sipser–Gács–Lautemann.
-- **The `k`-fold exponential classes** (an expansion of an expansion) and **the
-  arithmetical hierarchy** above RE [L each].
+- **Complete problems for the `k`-fold exponential classes**, from 2EXPTIME on,
+  and **the arithmetical hierarchy** above RE [L each].
 
 ## Not planned
 

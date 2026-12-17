@@ -6,7 +6,7 @@ Authors: Pierre Senellart
 module
 
 public import DescriptiveComplexity.RecursivelyEnumerable
-public import DescriptiveComplexity.Exponential.Inclusions
+public import DescriptiveComplexity.Exponential.Iterated
 public import DescriptiveComplexity.Difference
 public import DescriptiveComplexity.Counting.DecisionClasses
 public import DescriptiveComplexity.Problems.GraphIso.Defs
@@ -37,8 +37,11 @@ nondeterministic logarithmic space over an expansion
 (`DescriptiveComplexity.PSPACE_subset_NL_exp`), so
 `DescriptiveComplexity.PSPACE_subset_RE`; exponential space is polynomial space
 over an expansion, so `DescriptiveComplexity.EXPSPACE_subset_RE`; and EXPSPACE
-is closed under complement, so `DescriptiveComplexity.EXPSPACE_subset_R`. Every
-other class of the hierarchy follows by the inclusions already proved, from
+is closed under complement, so `DescriptiveComplexity.EXPSPACE_subset_R`. The
+same argument, repeated, gives the `k`-fold exponential classes
+(`DescriptiveComplexity.KEXPSPACE_subset_R`), and so their union
+(`DescriptiveComplexity.ELEMENTARY_subset_R`). Every other class of the
+hierarchy follows by the inclusions already proved, from
 `DescriptiveComplexity.NEXPTIME_subset_R` down to
 `DescriptiveComplexity.LOGSPACE_subset_R`, the decision classes defined by
 counting included (`DescriptiveComplexity.PP_subset_R`), since they are inside
@@ -121,6 +124,33 @@ theorem EXPSPACE_subset_RE : EXPSPACE ⊆ RE := by
 complement. -/
 theorem EXPSPACE_subset_R : EXPSPACE ⊆ R :=
   fun _ _ P h => ⟨EXPSPACE_subset_RE h, EXPSPACE_subset_RE ((mem_EXPSPACE_compl_iff P).mpr h)⟩
+
+/-! ### The `k`-fold exponential classes -/
+
+/-- **`k`-EXPSPACE ⊆ RE**: one more expansion stays recursively enumerable. -/
+theorem KEXPSPACE_subset_RE : ∀ k : ℕ, KEXPSPACE k ⊆ RE
+  | 0 => PSPACE_subset_RE
+  | k + 1 => fun _ _ _ h => RE_exp_subset_RE (ComplexityClass.exp_mono (KEXPSPACE_subset_RE k) h)
+
+/-- **`k`-EXPSPACE ⊆ R**, for every `k`: it is recursively enumerable and closed under
+complement. -/
+theorem KEXPSPACE_subset_R (k : ℕ) : KEXPSPACE k ⊆ R :=
+  fun _ _ P h => ⟨KEXPSPACE_subset_RE k h,
+    KEXPSPACE_subset_RE k ((mem_KEXPSPACE_compl_iff k P).mpr h)⟩
+
+/-- **`k`-NEXPTIME ⊆ R**, for every `k`. -/
+theorem KNEXPTIME_subset_R (k : ℕ) : KNEXPTIME k ⊆ R :=
+  fun _ _ _ h => KEXPSPACE_subset_R k (KNEXPTIME_subset_KEXPSPACE k h)
+
+/-- **`k`-EXPTIME ⊆ R**, for every `k`. -/
+theorem KEXPTIME_subset_R (k : ℕ) : KEXPTIME k ⊆ R :=
+  fun _ _ _ h => KEXPSPACE_subset_R k (KEXPTIME_subset_KEXPSPACE k h)
+
+/-- **ELEMENTARY ⊆ R**. -/
+theorem ELEMENTARY_subset_R : ELEMENTARY ⊆ R :=
+  fun _ _ _ ⟨k, h⟩ => KEXPTIME_subset_R k h
+
+/-! ### The single exponential classes -/
 
 /-- **`NEXPTIME ⊆ R`**. -/
 theorem NEXPTIME_subset_R : NEXPTIME ⊆ R :=

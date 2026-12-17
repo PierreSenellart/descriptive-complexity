@@ -134,6 +134,11 @@ flowchart BT
   NEXP["<b>NEXPTIME</b><br/>∃SO[new, exp]"]
   coNEXP["<b>coNEXPTIME</b><br/>complement in ∃SO[new, exp]"]
   EXPSPACE["<b>EXPSPACE</b> = coEXPSPACE<br/>SO(PFP)"]
+  kEXP["<b>k-EXPTIME</b> = co-k-EXPTIME, k ≥ 2<br/>PTIME over k successive expansions"]
+  kNEXP["<b>k-NEXPTIME</b>, k ≥ 2<br/>NP over k successive expansions"]
+  cokNEXP["<b>co-k-NEXPTIME</b>, k ≥ 2<br/>coNP over k successive expansions"]
+  kEXPSPACE["<b>k-EXPSPACE</b> = co-k-EXPSPACE, k ≥ 2<br/>PSPACE over k successive expansions"]
+  ELEM["<b>ELEMENTARY</b> = coELEMENTARY<br/>union of the k-EXPTIME"]
   R["<b>R</b> = co-R<br/>∃SO[new], and the complement too"]
   RE["<b>RE</b><br/>∃SO[new]"]
   coRE["<b>co-RE</b><br/>complement in ∃SO[new]"]
@@ -150,7 +155,10 @@ flowchart BT
   PSPACE --> EXP
   EXP --> NEXP & coNEXP
   NEXP & coNEXP --> EXPSPACE
-  EXPSPACE --> R
+  EXPSPACE --> kEXP
+  kEXP --> kNEXP & cokNEXP
+  kNEXP & cokNEXP --> kEXPSPACE
+  kEXPSPACE --> ELEM --> R
   R --> RE & coRE
 
   FP(["<b>FP</b><br/>QFO(LFP)"])
@@ -171,17 +179,19 @@ flowchart BT
   coRP --> coNP
   RP & coRP --> BPP
   BPP --> PP
-  linkStyle 30,31,32,34 stroke:#9a7b1f,color:#9a7b1f
+  linkStyle 36,37,38,40 stroke:#9a7b1f,color:#9a7b1f
   classDef fo fill:#cfe2f3,stroke:#3d6a99,color:#000
   classDef so fill:#d9ead3,stroke:#4f7a43,color:#000
   classDef cnt fill:#fff2cc,stroke:#9a7b1f,color:#000
   classDef op fill:#fce5cd,stroke:#a8642a,color:#000
   classDef inv fill:#d9d2e9,stroke:#5f4b8b,color:#000
+  classDef iter fill:#ffffff,stroke:#666666,color:#000
   class AC0,L,NL,P fo
   class NP,coNP,DP,Sk,Pk,PH so
   class UP,ParP,ModP,PP,CeqP,ZPP,RP,coRP,BPP,FP,SharpP,SharpPT,FPSPACE cnt
   class PSPACE,EXP,EXPSPACE op
   class NEXP,coNEXP,R,RE,coRE inv
+  class kEXP,kNEXP,cokNEXP,kEXPSPACE,ELEM iter
   style AC0 stroke-dasharray: 5 5
 ```
 
@@ -190,6 +200,8 @@ arithmetic or an operator (blue); second-order quantifier prefixes (green);
 counting, of the witnesses of second-order sentences, of the random relations
 a polynomial-time problem accepts, or by a quantitative logic (yellow); second-order logic with an operator (orange); and value
 invention, i.e., second-order quantification over new elements (purple).
+The white boxes are the classes defined by iterating the exponential
+expansion, and their union, with no logic proved equivalent.
 The rounded classes are classes of counting problems, so no inclusion
 relates them to the others, only to each other: a line in the color of the
 counting boxes, which is not an inclusion, joins a counting class to the class
@@ -213,6 +225,10 @@ under first-order reductions, and nothing is proved hard for it.
 | **EXPTIME** | SO(LFP), i.e., PTIME read over an exponential expansion; equivalently SO-GAME, a second-order alternating game | alternating polynomial-space Turing machine | acceptance by such a machine (`APSPACE = EXPTIME`) |
 | **NEXPTIME** | ∃SO over an exponential expansion (NP read there); equivalently ∃SO[new, exp], value invention bounded exponentially | wide machine, clocked | acceptance by such a machine within its clock · tiling a wide square (the `2ⁿ × 2ⁿ` tiling) |
 | **EXPSPACE** | SO(PFP), i.e., PSPACE read over an exponential expansion | wide machine, space-bounded | acceptance by such a machine in bounded space (deterministic & not) · tiling a wide corridor (width `2ⁿ`, unbounded height) |
+| **`k`-EXPTIME** (`k ≥ 2`) | PTIME read over `k` successive exponential expansions | – | – |
+| **`k`-NEXPTIME** (`k ≥ 2`) | NP read over `k` successive exponential expansions | – | – |
+| **`k`-EXPSPACE** (`k ≥ 2`) | PSPACE read over `k` successive exponential expansions | – | – |
+| **ELEMENTARY** | PTIME read over any number of successive exponential expansions | – | – |
 | **RE** | ∃SO[new] (∃SO with value invention, unbounded) | Turing machine, no step or space bound | FINSAT (Trakhtenbrot's theorem) · CODEHALT · HALT · PCP (Post's correspondence problem) · HILBERT10 (Hilbert's tenth problem) |
 | **the degree of a problem** – `below Q₀`, e.g., **GI** | none: a downward closure under FO reductions rather than a logic | – | for GI: Graph Isomorphism · Digraph Isomorphism · DAG Isomorphism |
 
@@ -222,7 +238,7 @@ instance while its tape is addressed by an exponential expansion of it. Each
 entry of the machine column is an equivalence proved here between the logical
 definition and acceptance by that model. The classes are also matched against
 Mathlib's computability layer: RE is recursive enumerability, R = RE ∩ co-RE
-is decidability and contains every class of the table from EXPSPACE down, every
+is decidability and contains every class of the table from ELEMENTARY down, every
 RE-hard problem is undecidable, and RE ≠ co-RE.
 
 The last row states completeness against a problem instead of a logic, which is
