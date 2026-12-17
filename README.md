@@ -107,93 +107,7 @@ between them (an arrow goes from a class to a larger one; inclusions that
 follow by composing arrows are not drawn, and no arrow is claimed strict;
 classes proved equal share a box, LH being the logarithmic-time hierarchy):
 
-```mermaid
-%%{init: {"flowchart": {"wrappingWidth": 360}}}%%
-flowchart BT
-  AC0["<b>AC⁰</b> = LH<br/>FO(≤, +, ×) = FO(≤, BIT)"]
-  L["<b>L</b> = coL<br/>FO(≤, DTC)"]
-  NL["<b>NL</b> = coNL = UL<br/>SO-Krom(≤) = FO(≤, TC)"]
-  P["<b>PTIME</b> = Σ₀ᵖ = Π₀ᵖ<br/>SO-Horn(≤) = FO(≤, LFP)"]
-  UP["<b>UP</b><br/>∃SO, at most one witness"]
-  NP["<b>NP</b> = Σ₁ᵖ<br/>∃SO"]
-  coNP["<b>coNP</b> = Π₁ᵖ<br/>∀SO"]
-  DP["<b>DP</b><br/>Σ₁¹ ∧ Π₁¹"]
-  Sk["<b>Σₖᵖ</b>, k ≥ 2<br/>Σₖ¹"]
-  Pk["<b>Πₖᵖ</b>, k ≥ 2<br/>Πₖ¹"]
-  PH["<b>PH</b><br/>SO"]
-  ParP["<b>⊕P</b> = co⊕P = Mod₂P<br/>∃SO, odd number of witnesses"]
-  ModP["<b>Mod<sub>k</sub>P</b>, k ≥ 3<br/>∃SO, number of witnesses<br/>not a multiple of k"]
-  PP["<b>PP</b> = coPP<br/>two ∃SO sentences,<br/>more witnesses of the first"]
-  CeqP["<b>C₌P</b><br/>two ∃SO sentences,<br/>as many witnesses of each"]
-  ZPP["<b>ZPP</b><br/>RP ∩ coRP"]
-  RP["<b>RP</b><br/>SO-Horn(≤) over a random relation,<br/>one-sided error"]
-  coRP["<b>coRP</b><br/>complement of RP"]
-  BPP["<b>BPP</b> = coBPP<br/>SO-Horn(≤) over a random relation,<br/>bounded error"]
-  PSPACE["<b>PSPACE</b> = NPSPACE = coPSPACE<br/>SO(TC) = FO(≤, PFP)"]
-  EXP["<b>EXPTIME</b> = coEXPTIME<br/>SO(LFP)"]
-  NEXP["<b>NEXPTIME</b><br/>∃SO[new, exp]"]
-  coNEXP["<b>coNEXPTIME</b><br/>complement in ∃SO[new, exp]"]
-  EXPSPACE["<b>EXPSPACE</b> = coEXPSPACE<br/>SO(PFP)"]
-  kEXP["<b>k-EXPTIME</b> = co-k-EXPTIME, k ≥ 2<br/>PTIME over k successive expansions"]
-  kNEXP["<b>k-NEXPTIME</b>, k ≥ 2<br/>NP over k successive expansions"]
-  cokNEXP["<b>co-k-NEXPTIME</b>, k ≥ 2<br/>coNP over k successive expansions"]
-  kEXPSPACE["<b>k-EXPSPACE</b> = co-k-EXPSPACE, k ≥ 2<br/>PSPACE over k successive expansions"]
-  ELEM["<b>ELEMENTARY</b> = coELEMENTARY<br/>union of the k-EXPTIME"]
-  R["<b>R</b> = co-R<br/>∃SO[new], and the complement too"]
-  RE["<b>RE</b><br/>∃SO[new]"]
-  coRE["<b>co-RE</b><br/>complement in ∃SO[new]"]
-
-  AC0 --> L --> NL --> P
-  P --> UP & coNP
-  UP --> NP & ParP & ModP & CeqP
-  NP & coNP --> DP
-  CeqP --> PP
-  coNP --> CeqP
-  DP --> Sk & Pk
-  Sk & Pk --> PH
-  PH & PP & ParP & ModP --> PSPACE
-  PSPACE --> EXP
-  EXP --> NEXP & coNEXP
-  NEXP & coNEXP --> EXPSPACE
-  EXPSPACE --> kEXP
-  kEXP --> kNEXP & cokNEXP
-  kNEXP & cokNEXP --> kEXPSPACE
-  kEXPSPACE --> ELEM --> R
-  R --> RE & coRE
-
-  FP(["<b>FP</b><br/>QFO(LFP)"])
-  SharpP(["<b>#P</b><br/>number of witnesses of ∃SO = ΣQSO(FO)"])
-  FP --> SharpP
-  P -- "count ≠ 0" --- FP
-  NP -- "count ≠ 0" --- SharpP
-  coNP -- "count = 0" --- SharpP
-  FPSPACE(["<b>FPSPACE</b><br/>QSO(PFP)"])
-  SharpP --> FPSPACE
-  FPSPACE -- "count ≠ 0" --- PSPACE
-  DP --> PP
-  SharpPT(["<b>#P under ≤ᵗᵗ</b><br/>closure under FO truth-table reductions"])
-  SharpP --> SharpPT
-  P --> ZPP
-  ZPP --> RP & coRP
-  RP --> NP
-  coRP --> coNP
-  RP & coRP --> BPP
-  BPP --> PP
-  linkStyle 36,37,38,40 stroke:#9a7b1f,color:#9a7b1f
-  classDef fo fill:#cfe2f3,stroke:#3d6a99,color:#000
-  classDef so fill:#d9ead3,stroke:#4f7a43,color:#000
-  classDef cnt fill:#fff2cc,stroke:#9a7b1f,color:#000
-  classDef op fill:#fce5cd,stroke:#a8642a,color:#000
-  classDef inv fill:#d9d2e9,stroke:#5f4b8b,color:#000
-  classDef iter fill:#ffffff,stroke:#666666,color:#000
-  class AC0,L,NL,P fo
-  class NP,coNP,DP,Sk,Pk,PH so
-  class UP,ParP,ModP,PP,CeqP,ZPP,RP,coRP,BPP,FP,SharpP,SharpPT,FPSPACE cnt
-  class PSPACE,EXP,EXPSPACE op
-  class NEXP,coNEXP,R,RE,coRE inv
-  class kEXP,kNEXP,cokNEXP,kEXPSPACE,ELEM iter
-  style AC0 stroke-dasharray: 5 5
-```
+![Diagram of the complexity classes of the library, from AC⁰ to RE and co-RE, with their logical characterizations and the inclusions between them](docs/classes.svg)
 
 The colors follow the kind of logic: first-order logic over an order, with
 arithmetic or an operator (blue); second-order quantifier prefixes (green);
@@ -202,6 +116,8 @@ a polynomial-time problem accepts, or by a quantitative logic (yellow); second-o
 invention, i.e., second-order quantification over new elements (purple).
 The white boxes are the classes defined by iterating the exponential
 expansion, and their union, with no logic proved equivalent.
+A dashed arrow is an inclusion into the next level: k-EXPSPACE is included in
+(k+1)-EXPTIME, Σₖᵖ in Πₖ₊₁ᵖ, and Πₖᵖ in Σₖ₊₁ᵖ.
 The rounded classes are classes of counting problems, so no inclusion
 relates them to the others, only to each other: a line in the color of the
 counting boxes, which is not an inclusion, joins a counting class to the class

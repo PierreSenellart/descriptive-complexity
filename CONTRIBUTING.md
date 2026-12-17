@@ -151,6 +151,11 @@ list. The `DescriptiveComplexity` module docstring, the landing page of the API
 documentation, does not repeat the table: it gets a sentence, with the name of
 the theorem, when the result or its proof is worth one.
 
+**The diagram of the classes.** The README shows `docs/classes.svg`, which
+[Graphviz](https://graphviz.org/) generates from `docs/classes.dot`. When a class
+or an inclusion is added, edit the `.dot` file, run
+`dot -Tsvg docs/classes.dot -o docs/classes.svg`, and commit both.
+
 **Mirrored modules.** The files of `DescriptiveComplexity/Strings/Lax/`, apart from
 `Captures.lean`, mirror concept modules of two entries of the Lax archive, which a
 submission restates onto the entries: the header of each names the entry, the commit, and

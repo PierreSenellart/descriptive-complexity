@@ -1,0 +1,144 @@
+// The classes of the library, the logics that define them, and the inclusions proved between
+// them: the diagram of the README, which shows docs/classes.svg. After a change here, run
+//   dot -Tsvg docs/classes.dot -o docs/classes.svg
+// and commit both files. The layout depends on the order of the declarations.
+//
+// Colors, by kind of logic:
+//   #cfe2f3 first-order logic over an order, with arithmetic or an operator
+//   #d9ead3 second-order quantifier prefixes
+//   #fff2cc counting; the rounded boxes are classes of counting problems
+//   #fce5cd second-order logic with an operator
+//   #d9d2e9 value invention
+//   #ffffff iterated exponential expansions, with no logic proved equivalent
+digraph classes {
+  rankdir=BT; bgcolor=white; nodesep=0.35; ranksep=0.45;
+  node [shape=box, style=filled, fontname="Arial", fontsize=12, margin="0.18,0.09"];
+  edge [color="#333333", fontname="Arial", fontsize=11, arrowsize=0.7];
+
+  // Classes
+  AC0 [fillcolor="#cfe2f3", color="#3d6a99", style="filled,dashed",
+    label=<<b>AC⁰</b>&#160;= LH<br/>FO(≤, +, ×) = FO(≤, BIT)>];
+  L [fillcolor="#cfe2f3", color="#3d6a99",
+    label=<<b>L</b>&#160;= coL<br/>FO(≤, DTC)>];
+  NL [fillcolor="#cfe2f3", color="#3d6a99",
+    label=<<b>NL</b>&#160;= coNL = UL<br/>SO-Krom(≤) = FO(≤, TC)>];
+  P [fillcolor="#cfe2f3", color="#3d6a99",
+    label=<<b>PTIME</b>&#160;= Σ₀ᵖ = Π₀ᵖ<br/>SO-Horn(≤) = FO(≤, LFP)>];
+  UP [fillcolor="#fff2cc", color="#9a7b1f",
+    label=<<b>UP</b><br/>∃SO, at most one witness>];
+  NP [fillcolor="#d9ead3", color="#4f7a43",
+    label=<<b>NP</b>&#160;= Σ₁ᵖ<br/>∃SO>];
+  coNP [fillcolor="#d9ead3", color="#4f7a43",
+    label=<<b>coNP</b>&#160;= Π₁ᵖ<br/>∀SO>];
+  DP [fillcolor="#d9ead3", color="#4f7a43",
+    label=<<b>DP</b><br/>Σ₁¹ ∧ Π₁¹>];
+  Sk [fillcolor="#d9ead3", color="#4f7a43",
+    label=<<b>Σₖᵖ</b>, k ≥ 2<br/>Σₖ¹>];
+  Pk [fillcolor="#d9ead3", color="#4f7a43",
+    label=<<b>Πₖᵖ</b>, k ≥ 2<br/>Πₖ¹>];
+  PH [fillcolor="#d9ead3", color="#4f7a43",
+    label=<<b>PH</b><br/>SO>];
+  ParP [fillcolor="#fff2cc", color="#9a7b1f",
+    label=<<b>⊕P</b>&#160;= co⊕P = Mod₂P<br/>∃SO, odd number of witnesses>];
+  ModP [fillcolor="#fff2cc", color="#9a7b1f",
+    label=<<b>ModₖP</b>, k ≥ 3<br/>∃SO, number of witnesses<br/>not a multiple of k>];
+  PP [fillcolor="#fff2cc", color="#9a7b1f",
+    label=<<b>PP</b>&#160;= coPP<br/>two ∃SO sentences,<br/>more witnesses of the first>];
+  CeqP [fillcolor="#fff2cc", color="#9a7b1f",
+    label=<<b>C₌P</b><br/>two ∃SO sentences,<br/>as many witnesses of each>];
+  ZPP [fillcolor="#fff2cc", color="#9a7b1f",
+    label=<<b>ZPP</b><br/>RP ∩ coRP>];
+  RP [fillcolor="#fff2cc", color="#9a7b1f",
+    label=<<b>RP</b><br/>SO-Horn(≤) over a random relation,<br/>one-sided error>];
+  coRP [fillcolor="#fff2cc", color="#9a7b1f",
+    label=<<b>coRP</b><br/>complement of RP>];
+  BPP [fillcolor="#fff2cc", color="#9a7b1f",
+    label=<<b>BPP</b>&#160;= coBPP<br/>SO-Horn(≤) over a random relation,<br/>bounded error>];
+  PSPACE [fillcolor="#fce5cd", color="#a8642a",
+    label=<<b>PSPACE</b>&#160;= NPSPACE = coPSPACE<br/>SO(TC) = FO(≤, PFP)>];
+  EXP [fillcolor="#fce5cd", color="#a8642a",
+    label=<<b>EXPTIME</b>&#160;= coEXPTIME<br/>SO(LFP)>];
+  NEXP [fillcolor="#d9d2e9", color="#5f4b8b",
+    label=<<b>NEXPTIME</b><br/>∃SO[new, exp]>];
+  coNEXP [fillcolor="#d9d2e9", color="#5f4b8b",
+    label=<<b>coNEXPTIME</b><br/>complement in ∃SO[new, exp]>];
+  EXPSPACE [fillcolor="#fce5cd", color="#a8642a",
+    label=<<b>EXPSPACE</b>&#160;= coEXPSPACE<br/>SO(PFP)>];
+  kEXP [fillcolor="#ffffff", color="#666666",
+    label=<<b>k-EXPTIME</b>&#160;= co-k-EXPTIME, k ≥ 2<br/>PTIME over k successive expansions>];
+  kNEXP [fillcolor="#ffffff", color="#666666",
+    label=<<b>k-NEXPTIME</b>, k ≥ 2<br/>NP over k successive expansions>];
+  cokNEXP [fillcolor="#ffffff", color="#666666",
+    label=<<b>co-k-NEXPTIME</b>, k ≥ 2<br/>coNP over k successive expansions>];
+  kEXPSPACE [fillcolor="#ffffff", color="#666666",
+    label=<<b>k-EXPSPACE</b>&#160;= co-k-EXPSPACE, k ≥ 2<br/>PSPACE over k successive expansions>];
+  ELEM [fillcolor="#ffffff", color="#666666",
+    label=<<b>ELEMENTARY</b>&#160;= coELEMENTARY<br/>union of the k-EXPTIME>];
+  R [fillcolor="#d9d2e9", color="#5f4b8b",
+    label=<<b>R</b>&#160;= co-R<br/>∃SO[new], and the complement too>];
+  RE [fillcolor="#d9d2e9", color="#5f4b8b",
+    label=<<b>RE</b><br/>∃SO[new]>];
+  coRE [fillcolor="#d9d2e9", color="#5f4b8b",
+    label=<<b>co-RE</b><br/>complement in ∃SO[new]>];
+  FP [fillcolor="#fff2cc", color="#9a7b1f", style="filled,rounded",
+    label=<<b>FP</b><br/>QFO(LFP)>];
+  SharpP [fillcolor="#fff2cc", color="#9a7b1f", style="filled,rounded",
+    label=<<b>#P</b><br/>number of witnesses of ∃SO = ΣQSO(FO)>];
+  FPSPACE [fillcolor="#fff2cc", color="#9a7b1f", style="filled,rounded",
+    label=<<b>FPSPACE</b><br/>QSO(PFP)>];
+  SharpPT [fillcolor="#fff2cc", color="#9a7b1f", style="filled,rounded",
+    label=<<b>#P under ≤ᵗᵗ</b><br/>closure under FO truth-table reductions>];
+
+  // Inclusions: an arrow goes from a class to a larger one
+  AC0 -> L -> NL -> P;
+  P -> { UP coNP };
+  UP -> { NP ParP ModP CeqP };
+  { NP coNP } -> DP;
+  CeqP -> PP;
+  coNP -> CeqP;
+  DP -> { Sk Pk };
+  { Sk Pk } -> PH;
+  { PH PP ParP ModP } -> PSPACE;
+  PSPACE -> EXP;
+  EXP -> { NEXP coNEXP };
+  { NEXP coNEXP } -> EXPSPACE;
+  EXPSPACE -> kEXP;
+  kEXP -> { kNEXP cokNEXP };
+  { kNEXP cokNEXP } -> kEXPSPACE;
+  kEXPSPACE -> ELEM -> R;
+  R -> { RE coRE };
+  FP -> SharpP;
+  SharpP -> FPSPACE;
+  DP -> PP;
+  SharpP -> SharpPT;
+  P -> ZPP;
+  ZPP -> { RP coRP };
+  RP -> NP;
+  coRP -> coNP;
+  { RP coRP } -> BPP;
+  BPP -> PP;
+
+  // Inclusions from one level to the next
+  edge [style=dashed, label="  k → k + 1  "];
+  kEXPSPACE -> kEXP [constraint=false];
+  Sk -> Pk;
+  Pk -> Sk;
+
+  // Not inclusions: the class of the problems asking whether a count is nonzero, or zero
+  edge [style=solid, dir=none, color="#9a7b1f", fontcolor="#9a7b1f"];
+  P -> FP [label="  count ≠ 0", constraint=false];
+  // (labels placed by hand, the automatic position being far from the line)
+  NP -> SharpP [label="", taillabel="count ≠ 0", labeldistance=8, labelangle=12];
+  coNP -> SharpP [label="", taillabel="count = 0", labeldistance=6, labelangle=-12];
+  FPSPACE -> PSPACE [label="  count ≠ 0", constraint=false];
+
+  // Boxes on one row
+  { rank=same; P; FP; }
+  { rank=same; RP; coRP; }
+  { rank=same; NP; coNP; }
+  { rank=same; Sk; Pk; }
+  { rank=same; PSPACE; FPSPACE; }
+  { rank=same; RE; coRE; }
+  { rank=same; NEXP -> coNEXP [style=invis, label=""]; }
+  { rank=same; kNEXP -> cokNEXP [style=invis, label=""]; }
+}
