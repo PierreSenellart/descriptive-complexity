@@ -246,6 +246,7 @@ public import DescriptiveComplexity.PSpaceCompl
 public import DescriptiveComplexity.PSpaceHierarchy
 public import DescriptiveComplexity.Exponential
 public import DescriptiveComplexity.Difference
+public import DescriptiveComplexity.HierarchyBoolean
 public import DescriptiveComplexity.Padding
 public import DescriptiveComplexity.EqPattern
 public import DescriptiveComplexity.OccurrenceOrder
@@ -453,6 +454,13 @@ they change nothing that reads the declarations they produce.
   closure under complement are the one thing the fragment does not give, and
   are restricted to levels `≥ 1`. Everything remains a definition or a
   theorem: the library declares **no axioms** (check with `#print axioms`).
+* `DescriptiveComplexity.HierarchyBoolean` – **every level is closed under
+  intersection and union** (`DescriptiveComplexity.inf_mem_sigmaP`,
+  `DescriptiveComplexity.sup_mem_sigmaP`, `DescriptiveComplexity.inf_mem_piP`,
+  `DescriptiveComplexity.sup_mem_piP`), NP and coNP in particular: two
+  quantifier prefixes of the same length are merged block by block, under the
+  conjunction of the two kernels, and union is the dual. `PH` inherits both, and
+  DP is closed under intersection (`DescriptiveComplexity.inf_mem_DP`).
 
 ## Polynomial time, by the Horn fragment
 
