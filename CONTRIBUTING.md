@@ -145,10 +145,11 @@ are prose spellings for docstrings, not notation.
 **Citations.** References are cited as `[Author Year][key]` against
 `docbuild/docs/references.bib`; add an entry there when you cite something new.
 
-**Two doc surfaces stay in sync.** When a problem becomes complete for a class,
-it is added both to the table in [README.md](README.md) and to the catalog in
-the `DescriptiveComplexity` module docstring. A completeness result that
-appears in neither is invisible.
+**The README has the list of complete problems.** When a problem becomes complete
+for a class, it is added to the table in [README.md](README.md), the only full
+list. The `DescriptiveComplexity` module docstring, the landing page of the API
+documentation, does not repeat the table: it gets a sentence, with the name of
+the theorem, when the result or its proof is worth one.
 
 **Mirrored modules.** The files of `DescriptiveComplexity/Strings/Lax/`, apart from
 `Captures.lean`, mirror concept modules of two entries of the Lax archive, which a
@@ -173,7 +174,7 @@ names, plain `import` where only proofs do.
 
 1. Fork the repository and create a branch from `master`.
 2. Make your change, keeping the build green, warning-free and axiom-clean.
-3. Add or update the docstrings, and both doc surfaces above if you completed a
+3. Add or update the docstrings, and the table of the README if you completed a
    problem.
 4. Open a pull request against `master`, describing what is proved and how it
    relates to what is already there. If your reduction departs from the usual

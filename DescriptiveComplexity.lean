@@ -292,9 +292,6 @@ public import DescriptiveComplexity.Computability
 public import DescriptiveComplexity.Strings
 public import DescriptiveComplexity.Examples
 
--- The rows of the catalog table below cannot be broken across lines.
-set_option linter.style.longLine false
-
 /-!
 # Descriptive complexity in Lean 4
 
@@ -3072,13 +3069,18 @@ pulled relations hold only of points of the domain
   (`DescriptiveComplexity.FOInterpretation.reorder`), and the machine lays its
   cells out accordingly.
 * **Decision classes defined by counting**
-  (`DescriptiveComplexity.Counting.DecisionClasses`): `⊕P`, `Mod_k P`, `PP`,
-  `C₌P` and `UP`, each the class `DescriptiveComplexity.countClass S R` of the
-  problems whose answer is the relation `R` between two witness counts of
-  `∃SO` sentences, under the side condition `S` – the characterization of
-  these classes by differences of two `#P` functions
-  ([Fenner, Fortnow, Kurtz 1994][fenner1994gap]), which needs no
-  integer-valued problem. Closure under reductions is the pullback of the two
+  (`DescriptiveComplexity.Counting.DecisionClasses`): `⊕P`
+  (`DescriptiveComplexity.ParityP`, an odd number of witnesses), `Mod_k P`
+  (`DescriptiveComplexity.ModP`, a number of witnesses that is not a multiple of
+  `k`), `PP` (`DescriptiveComplexity.PP`, more witnesses of one sentence than of
+  another), `C₌P` (`DescriptiveComplexity.CeqP`, as many of each) and `UP`
+  (`DescriptiveComplexity.UP`, at most one witness, and whether there is one),
+  each the class `DescriptiveComplexity.countClass S R` of the problems whose
+  answer is the relation `R` between two witness counts of `∃SO` sentences,
+  under the side condition `S` – the characterization of these classes by
+  differences of two `#P` functions
+  ([Fenner, Fortnow, Kurtz 1994][fenner1994gap]), which needs no integer-valued
+  problem. Closure under reductions is the pullback of the two
   kernels (`DescriptiveComplexity.CountDefinable.of_orderedReduction`), a
   member is given by two problems of `#P`
   (`DescriptiveComplexity.mem_countClass_of_sharpP`), and the arithmetic on
@@ -3136,8 +3138,9 @@ pulled relations hold only of points of the domain
   the parsimonious Tseitin interpretation, so `⊕SAT` is `⊕P`-complete and
   `Mod_k-SAT` is `Mod_k P`-complete; completeness transfers to the decision
   version of every parsimoniously `#P`-complete problem
-  (`DescriptiveComplexity.countClass₁_complete_of_sharpP_parsimoniousComplete`),
-  in particular to the parity of the number of accepting runs of a machine,
+  (`DescriptiveComplexity.countClass₁_complete_of_sharpP_parsimoniousComplete`,
+  and `DescriptiveComplexity.parityP_complete_of_sharpP_parsimoniousComplete`
+  for `⊕P`), in particular to the parity of the number of accepting runs of a machine,
   which gives the machine characterization of `⊕P`
   (`DescriptiveComplexity.mem_parityP_iff_le_parity_sharpNtmAccept`). For the
   two-count classes, a CNF formula with a *selected variable*
@@ -3393,59 +3396,33 @@ theorem, mirrored in `DescriptiveComplexity/Strings/Lax/`.
 ## The problem catalog
 
 `DescriptiveComplexity.Problems` holds one decision problem per file, each with
-its vocabulary, FO reductions and a completeness theorem. Every class in the
-table below is *defined* logically; each problem listed is proved **complete**
-for it – both a member and hard under FO reductions. The catalog covers all of
-Karp's 21 NP-complete problems. Each problem's own module page documents its
+its vocabulary, FO reductions and a completeness theorem. The classes are
+*defined* logically, and each problem of the catalog is proved **complete** for
+its class – both a member and hard under FO reductions. The catalog covers all
+of Karp's 21 NP-complete problems. Each problem's own module page documents its
 reduction and certificate in full.
 
-| Complexity class | Logical characterization | Machine model | Problems proved complete |
-| --- | --- | --- | --- |
-| `LOGSPACE` (`L`) | FO(≤, DTC): first-order logic with a deterministic transitive closure, over a linearly ordered universe | deterministic two-way `k`-head automaton † | REACHd · UNREACHd |
-| `NL` | SO-Krom(≤): ∃SO with a Krom kernel, at most two second-order literals per clause; equivalently FO(≤, TC), first-order logic with a transitive closure – both over a linearly ordered universe | two-way `k`-head automaton † | REACH · UNREACH · 2SAT |
-| `PTIME` = `Σ₀ᵖ` = `Π₀ᵖ` | SO-Horn(≤): ∃SO with a Horn kernel; equivalently FO(≤, LFP), first-order logic with a least fixed point – both over a linearly ordered universe | deterministic polynomial-time Turing machine | HORN-SAT · CVP · the query of a fixed Datalog program |
-| `NP` = `Σ₁ᵖ` | ∃SO: existential second-order logic | nondeterministic polynomial-time Turing machine | **SAT-family:** SAT · 3SAT · NAE-SAT · NAE-3SAT · 1-in-SAT<br>**Coloring:** 3-Colorability · `k`-Colorability (`k ≥ 3`) · Chromatic Number · Clique Cover<br>**Cliques & subgraphs:** Clique · Independent Set · Vertex Cover · Subgraph Isomorphism<br>**Sets & hypergraphs:** Set Cover · Hitting Set · Set Packing · Exact Cover · Set Splitting · Dominating Set · 3-Dimensional Matching<br>**Graphs:** Feedback Vertex Set · Feedback Arc Set · Steiner Tree (node- & edge-weighted) · Max Cut · Hamilton Circuit (directed & undirected)<br>**Numbers (in binary):** Knapsack · Partition · 0-1 Integer Programming · Job Sequencing<br>**Machines:** acceptance by a nondeterministic polynomial-time Turing machine |
-| `coNP` = `Π₁ᵖ` | ∀SO: universal second-order logic | the same machine, accepting when *every* run does | TAUT · 3-DNF-TAUT · 3-UNSAT (and QBF∀ at one block) · `ATMAccept 1 false` |
-| `DP` | a `Σ₁` and a `Π₁` sentence conjoined | — | SAT-UNSAT · 3SAT-3UNSAT |
-| `Σₖᵖ` (`k ≥ 1`) | `Σₖ¹`: `k` alternating second-order quantifier blocks, existential first | alternating polynomial-time Turing machine, `k` blocks, existential first | `QBF k` – at `k = 1`, NP · `ATMAccept k true` |
-| `Πₖᵖ` (`k ≥ 1`) | `Πₖ¹`: `k` alternating second-order quantifier blocks, universal first | the same machine, universal first | `QBF∀ k` – at `k = 1`, coNP · `ATMAccept k false` |
-| `PH` | full second-order logic | — | — |
-| `⊕P` | the number of witnesses of an ∃SO sentence is odd (`DescriptiveComplexity.ParityP`) | nondeterministic polynomial-time Turing machine, the parity of its accepting runs | ⊕SAT · the parity of every parsimoniously `#P`-complete problem (`DescriptiveComplexity.parityP_complete_of_sharpP_parsimoniousComplete`) |
-| `Mod_k P` | the number of witnesses is not a multiple of `k` (`DescriptiveComplexity.ModP`) | the same machine, the residue of its accepting runs | Mod_k-SAT · likewise for every parsimoniously `#P`-complete problem |
-| `PP` | one witness count exceeds another (`DescriptiveComplexity.PP`) | — | SelMajSAT: the selected variable is true in more models than it is false |
-| `C₌P` | two witness counts are equal (`DescriptiveComplexity.CeqP`) | — | SelEqSAT: in exactly as many |
-| `UP` | at most one witness, and the answer is whether there is one (`DescriptiveComplexity.UP`) | — | — (none is known) |
-| `PSPACE` | SO(TC): second-order logic with a transitive closure over assignments of a block of relation variables | polynomial-space Turing machine, deterministic or not | SUCCINCT-REACH · QSAT · space-bounded machine acceptance (deterministic & not) |
-| `EXPTIME` | SO(LFP): PTIME read over an exponential expansion; equivalently SO-GAME, a second-order alternating game | alternating polynomial-space Turing machine | acceptance by such a machine (`APSPACE = EXPTIME`) |
-| `NEXPTIME` | ∃SO over an exponential expansion, i.e., NP read there; equivalently ∃SO[new, exp], value invention bounded exponentially | wide machine, clocked | acceptance by such a machine within its clock · tiling a wide square (the `2ⁿ × 2ⁿ` tiling) |
-| `EXPSPACE` | SO(PFP): PSPACE read over an exponential expansion | wide machine, space-bounded | acceptance by such a machine in bounded space (deterministic & not) · tiling a wide corridor (width `2ⁿ`, unbounded height) |
-| `RE` | ∃SO[new]: ∃SO with value invention, the relation variables ranging over the universe extended by finitely many invented values | Turing machine, no step or space bound | FINSAT (Trakhtenbrot's theorem) · CODEHALT · HALT · PCP (Post's correspondence problem) · HILBERT10 (Hilbert's tenth problem) |
-| `FP` (polynomial-time functions with natural-number values, `DescriptiveComplexity.FP`) | QFO(LFP), the quantitative first-order logic of [Arenas, Muñoz, Riveros 2020][arenas2020descriptive] over least fixed points: sums and products, over the elements, of polynomial-time conditions | – | – |
-| `#P` (a counting class, `DescriptiveComplexity.SharpP`) | the number of witnesses of an ∃SO sentence, over a linearly ordered universe: #FO, equivalently ΣQSO(FO) | nondeterministic polynomial-time Turing machine, counting its accepting runs | #SAT · #3SAT · #1-in-SAT · #Exact Cover · #Knapsack · #0-1 Integer Programming (both with binary numbers) · #Clique · #Independent Set · #Vertex Cover · #Set Packing · #Set Cover · #Hitting Set · #Dominating Set · #Feedback Vertex Set · #Feedback Arc Set · #Steiner Tree (all ten counting the solutions of exactly the threshold size) · #Directed Hamilton Circuit · #Hamilton Circuit (circuits as sets of edges) · counting the accepting runs of such a machine – all *parsimoniously* complete, a stronger notion than the `#P`-completeness of the literature · #DNF, complete under subtractive reductions (plain `#P`-complete here) · #2SAT · #HORN-SAT · #Monotone-2SAT · #NAE-SAT · #Set Splitting · #3-Colorability · counting all the independent sets or all the vertex covers of a graph · #BIS (the independent sets of a bipartite graph) · #PP2DNF · the permanent (#Cycle Cover), complete under one-call reductions only |
-| the degree of a problem: `DescriptiveComplexity.ComplexityClass.below Q₀`, e.g., `GI` | none – a downward closure under `≤ᶠᵒ[≤]` rather than a logic, which is the point of the construction | — | for `GI`: Graph Isomorphism · Digraph Isomorphism · DAG Isomorphism |
+**The list of the classes**, with their logical characterizations, their machine
+models, and the problems proved complete for each, is in the
+[README](https://github.com/PierreSenellart/descriptive-complexity#complexity-classes-and-complete-problems).
+Below are the theorems behind its machine models, and the headline results.
 
-Two of the models are named rather than described: both head automata walk a
-linear order of the universe, and a *wide* machine carries its control in the
-instance while its tape is addressed by an exponential expansion of it
-(`DescriptiveComplexity.Problems.Wide`).
-
-Each entry of the **machine model** column is an equivalence *proved here*
-between the logical definition of the class and acceptance by that model:
-`DescriptiveComplexity.mem_LOGSPACE_iff_automaton` and
-`DescriptiveComplexity.mem_NL_iff_automaton` (†), and, through the completeness
-of an acceptance problem, `DescriptiveComplexity.mem_PTIME_iff_le_dtmAccept`,
+Each machine model is an equivalence *proved here* between the logical
+definition of the class and acceptance by that model:
+`DescriptiveComplexity.mem_LOGSPACE_iff_automaton`, where the automaton is
+required to be deterministic, and `DescriptiveComplexity.mem_NL_iff_automaton`,
+and, through the completeness of an acceptance problem,
+`DescriptiveComplexity.mem_PTIME_iff_le_dtmAccept`,
 `DescriptiveComplexity.mem_NP_iff_le_ntmAccept`,
 `DescriptiveComplexity.mem_PSPACE_iff_le_dtmAcceptSpace`,
 `DescriptiveComplexity.mem_PSPACE_iff_le_ntmAcceptSpace`,
 `DescriptiveComplexity.atmAcceptSpace_EXPTIME_complete`,
 `DescriptiveComplexity.wideRegAccept_NEXPTIME_complete`,
 `DescriptiveComplexity.wideAcceptSpace_EXPSPACE_complete` and
-`DescriptiveComplexity.mem_RE_iff_rePred`. A dash marks a class for which no
-such equivalence is proved here.
-
-† Capture theorems, both directions: `DescriptiveComplexity.mem_NL_iff_automaton`
-for `NL`, and `DescriptiveComplexity.mem_LOGSPACE_iff_automaton` for `LOGSPACE`,
-where the machine is required to be deterministic.
+`DescriptiveComplexity.mem_RE_iff_rePred`. Two of the models are named rather
+than described: both head automata walk a linear order of the universe, and a
+*wide* machine carries its control in the instance while its tape is addressed
+by an exponential expansion of it (`DescriptiveComplexity.Problems.Wide`).
 
 Headline results and cross-references:
 
