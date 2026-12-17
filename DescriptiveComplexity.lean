@@ -352,7 +352,7 @@ individual declarations are documented on their own pages.
   reading its output in the order of the universe is reached from one that
   carries the order of significance as a relation.
 * Logarithmic-space and polynomial-time reductions are *stronger* notions, and
-  need a logic captruthTable those classes to state: they appear below, as
+  need a logic capturing those classes to state: they appear below, as
   `DescriptiveComplexity.TCReduction` (notation `P ≤ᵗᶜ Q`) and
   `DescriptiveComplexity.LFPReduction` (notation `P ≤ˡᶠᵖ Q`), once the walk
   and fixed-point layers are in place.
@@ -465,7 +465,7 @@ they change nothing that reads the declarations they produce.
 ## Polynomial time, by the Horn fragment
 
 * `DescriptiveComplexity.SecondOrderHorn` – SO-Horn ([Grädel
-  1992][gradel1992captruthTable]): existential second-order logic whose kernel is a
+  1992][gradel1992capturing]): existential second-order logic whose kernel is a
   conjunction of Horn clauses in the quantified relation variables, the
   fragment that captures polynomial time on ordered structures. The kernel is
   represented as *data* (`DescriptiveComplexity.HornProgram`, a list of clauses with a
@@ -651,7 +651,7 @@ they change nothing that reads the declarations they produce.
 Every reduction above is first-order, hence computable in AC⁰; the textbook
 notions for the classes from logarithmic space up are the *logarithmic-space*
 and the *polynomial-time* reduction. Without machines, those are
-interpretations whose formulas are written in a logic captruthTable that class –
+interpretations whose formulas are written in a logic capturing that class –
 Immerman's **FO(TC)** and **FO(LFP) reductions**, built here on the walk and
 the inflationary layers above. They nest,
 `≤ᶠᵒ[≤]` ⊆ `≤ᵈᵗᶜ` ⊆ `≤ᵗᶜ` ⊆ `≤ˡᶠᵖ`, with the first inclusion strict.
@@ -1031,7 +1031,7 @@ development has no counterpart for.
 ## Nondeterministic logarithmic space, by the Krom fragment
 
 * `DescriptiveComplexity.SecondOrderKrom` – SO-Krom ([Grädel
-  1992][gradel1992captruthTable]): the same clausal style with the *Krom* (2-CNF)
+  1992][gradel1992capturing]): the same clausal style with the *Krom* (2-CNF)
   restriction in place of the Horn one, at most two second-order literals per
   clause and of either sign (`DescriptiveComplexity.KromProgram`, whose literals carry
   a sign and sit in two `Option` slots, so unit and goal clauses need no
