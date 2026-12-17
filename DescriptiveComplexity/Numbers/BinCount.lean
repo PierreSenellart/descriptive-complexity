@@ -58,14 +58,14 @@ theorem binCode_bijective (hlin : IsLinOrd Le) : Function.Bijective (binCode (A 
 theorem card_binNum_lt (hlin : IsLinOrd Le) (w : A → Prop) :
     Nat.card {b : A → Prop // binNum Le (fun _ => True) b < binNum Le (fun _ => True) w} =
       binNum Le (fun _ => True) w := by
-  have hw := (binCode hlin w).2
+  have hw := (binCode hlin w).isLt
   have e1 : {b : A → Prop // binNum Le (fun _ => True) b < binNum Le (fun _ => True) w} ≃
-      {k : Fin (2 ^ Nat.card A) // k.1 < binNum Le (fun _ => True) w} :=
+      {k : Fin (2 ^ Nat.card A) // k.val < binNum Le (fun _ => True) w} :=
     Equiv.subtypeEquiv (Equiv.ofBijective _ (binCode_bijective hlin)) fun _ => Iff.rfl
-  have e2 : {k : Fin (2 ^ Nat.card A) // k.1 < binNum Le (fun _ => True) w} ≃
+  have e2 : {k : Fin (2 ^ Nat.card A) // k.val < binNum Le (fun _ => True) w} ≃
       Fin (binNum Le (fun _ => True) w) :=
-    { toFun := fun k => ⟨k.1.1, k.2⟩
-      invFun := fun i => ⟨⟨i.1, lt_trans i.2 hw⟩, i.2⟩
+    { toFun := fun k => ⟨k.val.val, k.property⟩
+      invFun := fun i => ⟨⟨i.val, lt_trans i.isLt hw⟩, i.isLt⟩
       left_inv := fun _ => rfl
       right_inv := fun _ => rfl }
   rw [Nat.card_congr (e1.trans e2), Nat.card_eq_fintype_card, Fintype.card_fin]

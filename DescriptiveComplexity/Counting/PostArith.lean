@@ -91,7 +91,8 @@ private theorem card_tagged {A : Type} [N.Structure A] [Finite A] (φ : Tag → 
   classical
   have e : {x : Tag × (Fin d → A) // (φ x.1).Realize x.2} ≃
       Σ t : Tag, {w : Fin d → A // (φ t).Realize w} :=
-    ⟨fun x => ⟨x.1.1, x.1.2, x.2⟩, fun y => ⟨(y.1, y.2.1), y.2.2⟩, fun _ => rfl, fun _ => rfl⟩
+    ⟨fun x => ⟨x.val.1, x.val.2, x.property⟩, fun y => ⟨(y.1, y.2.val), y.2.property⟩, fun _ => rfl,
+      fun _ => rfl⟩
   rw [Nat.card_congr e, Nat.card_eq_fintype_card, Fintype.card_sigma]
   exact Finset.sum_congr rfl fun t _ => Fintype.card_subtype _
 

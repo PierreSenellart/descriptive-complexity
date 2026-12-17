@@ -63,7 +63,7 @@ noncomputable def ofOrderedOrdEquiv (V : FinVocab L) (A : Type) [L.Structure A] 
 theorem definable_imp_ifpDefinable (V : FinVocab L) {P : DecisionProblem L}
     (h : Definable (toQuery V P)) : IFPDefinable P := by
   obtain ⟨φ, hφ⟩ := h
-  refine ⟨sentenceDef V φ.1, ?_⟩
+  refine ⟨sentenceDef V φ.val, ?_⟩
   intro A _ _ _ _
   let := Fintype.ofFinite A
   let e : A ≃o Fin (Fintype.card A) := (Fintype.orderIsoFinOfCardEq A rfl).symm
@@ -71,7 +71,7 @@ theorem definable_imp_ifpDefinable (V : FinVocab L) {P : DecisionProblem L}
   have hS : 0 < S.size := Fintype.card_pos
   have h₁ : P A ↔ toQuery V P ⟨S, Fin.elim0⟩ := (toProperty_toOrdered V P A e.toEquiv).symm
   refine h₁.trans ((hφ _).trans ?_)
-  have h₂ := @StepDef.ifpHolds_equiv (L.sum Language.order) (sentenceDef V φ.1) A
+  have h₂ := @StepDef.ifpHolds_equiv (L.sum Language.order) (sentenceDef V φ.val) A
     (Fin (Fintype.card A)) _ (@sumOrderStructure L _ (ofOrdered V S) _) (ofOrderedOrdEquiv V A e)
   exact (sentenceDef_holds V S hS φ).symm.trans h₂.symm
 

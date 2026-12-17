@@ -616,11 +616,11 @@ noncomputable def addrEmbed : WPoint A → (addrExp L E relS).Map A
 
 @[simp]
 theorem addrEmbed_addr_tag (s : A → Prop) :
-    (addrEmbed (L := L) (relS := relS) (Sum.inl s)).1.1 = WTag.addr := rfl
+    (addrEmbed (L := L) (relS := relS) (Sum.inl s)).val.1 = WTag.addr := rfl
 
 @[simp]
 theorem addrEmbed_ctrl_tag (x : A) :
-    (addrEmbed (L := L) (relS := relS) (Sum.inr x)).1.1 = WTag.ctrl := rfl
+    (addrEmbed (L := L) (relS := relS) (Sum.inr x)).val.1 = WTag.ctrl := rfl
 
 /-- **The embedding is onto the whole expanded universe**: every point tagged
 `addr` is an address, and every point tagged `ctrl` is a control element,
@@ -629,13 +629,13 @@ theorem addrEmbed_bijective :
     Function.Bijective (addrEmbed (L := L) (E := E) (relS := relS) (A := A)) := by
   constructor
   · rintro (s | x) (t | y) h
-    · have h1 : aeAssign s = aeAssign t := congrArg (fun p => p.1.2) h
+    · have h1 : aeAssign s = aeAssign t := congrArg (fun p => p.val.2) h
       exact congrArg Sum.inl (by rw [← aeBits_aeAssign s, ← aeBits_aeAssign t, h1])
-    · exact absurd (congrArg (fun p => p.1.1) h) (by simp)
-    · exact absurd (congrArg (fun p => p.1.1) h) (by simp)
+    · exact absurd (congrArg (fun p => p.val.1) h) (by simp)
+    · exact absurd (congrArg (fun p => p.val.1) h) (by simp)
     · have h1 : (fun z => z = x) = fun z => z = y := by
         rw [← aeBits_aeAssign fun z => z = x, ← aeBits_aeAssign fun z => z = y]
-        exact congrArg aeBits (congrArg (fun p => p.1.2) h)
+        exact congrArg aeBits (congrArg (fun p => p.val.2) h)
       exact congrArg Sum.inr (by simpa using congrFun h1 x)
   · rintro ⟨⟨t, ρ⟩, hdom⟩
     match t with
@@ -671,9 +671,9 @@ the point's address in its single copy. -/
 private theorem realize_onS1 (φ : (aeLang1 L).Sentence) (x : (addrExp L E relS).Map A) :
     (@Sentence.Realize _ A ((addrBlock.replicate 1).structure₁ (L := aeOrd L)
         (addrBlock.replicateAssign fun i =>
-          ((![x] : Fin 1 → (addrExp L E relS).Map A) i).1.2))
+          ((![x] : Fin 1 → (addrExp L E relS).Map A) i).val.2))
       (onS1 φ) ↔
-      @Sentence.Realize (aeLang1 L) A (addrBlock.structure₁ (L := aeOrd L) x.1.2) φ) :=
+      @Sentence.Realize (aeLang1 L) A (addrBlock.structure₁ (L := aeOrd L) x.val.2) φ) :=
   addrBlock.realize_oneLHom (L := aeOrd L) _ φ
 
 /-- **Reading a two-copy sentence at two points**: the replicated assignment
@@ -681,10 +681,10 @@ holds the first point's address in copy `0` and the second's in copy `1`. -/
 private theorem realize_onS2 (φ : (aeLang2 L).Sentence) (x y : (addrExp L E relS).Map A) :
     (@Sentence.Realize _ A ((addrBlock.replicate 2).structure₁ (L := aeOrd L)
         (addrBlock.replicateAssign fun i =>
-          ((![x, y] : Fin 2 → (addrExp L E relS).Map A) i).1.2))
+          ((![x, y] : Fin 2 → (addrExp L E relS).Map A) i).val.2))
       (onS2 φ) ↔
       @Sentence.Realize (aeLang2 L) A
-        (addrBlock.structure₂ (L := aeOrd L) x.1.2 y.1.2) φ) :=
+        (addrBlock.structure₂ (L := aeOrd L) x.val.2 y.val.2) φ) :=
   addrBlock.realize_twoLHom (L := aeOrd L) _ φ
 
 variable (A) in
@@ -701,12 +701,12 @@ private theorem realize_one (rt : E.Relations 1) (φ : WTag → (aeLang1 L).Sent
     (x : (addrExp L E relS).Map A) :
     letI := addrStructure (L := L) (relS := relS) A
     (RelMap rt ![x] ↔
-      @Sentence.Realize (aeLang1 L) A (addrBlock.structure₁ (L := aeOrd L) x.1.2)
-        (φ x.1.1)) := by
+      @Sentence.Realize (aeLang1 L) A (addrBlock.structure₁ (L := aeOrd L) x.val.2)
+        (φ x.val.1)) := by
   let := addrStructure (L := L) (relS := relS) A
   have h1 := (addrExp L E relS).relMap_map rt ![x]
-  rw [show (addrExp L E relS).relSentence rt (fun i => (![x] i).1.1) =
-    onS1 (φ ((![x] : Fin 1 → (addrExp L E relS).Map A) 0).1.1) from h _] at h1
+  rw [show (addrExp L E relS).relSentence rt (fun i => (![x] i).val.1) =
+    onS1 (φ ((![x] : Fin 1 → (addrExp L E relS).Map A) 0).val.1) from h _] at h1
   exact h1.trans (realize_onS1 _ x)
 
 /-- Reading a binary symbol of the expanded vocabulary at two points. -/
@@ -716,12 +716,12 @@ private theorem realize_two (rt : E.Relations 2) (φ : WTag → WTag → (aeLang
     letI := addrStructure (L := L) (relS := relS) A
     (RelMap rt ![x, y] ↔
       @Sentence.Realize (aeLang2 L) A
-        (addrBlock.structure₂ (L := aeOrd L) x.1.2 y.1.2) (φ x.1.1 y.1.1)) := by
+        (addrBlock.structure₂ (L := aeOrd L) x.val.2 y.val.2) (φ x.val.1 y.val.1)) := by
   let := addrStructure (L := L) (relS := relS) A
   have h1 := (addrExp L E relS).relMap_map rt ![x, y]
-  rw [show (addrExp L E relS).relSentence rt (fun i => (![x, y] i).1.1) =
-    onS2 (φ ((![x, y] : Fin 2 → (addrExp L E relS).Map A) 0).1.1
-      ((![x, y] : Fin 2 → (addrExp L E relS).Map A) 1).1.1) from h _] at h1
+  rw [show (addrExp L E relS).relSentence rt (fun i => (![x, y] i).val.1) =
+    onS2 (φ ((![x, y] : Fin 2 → (addrExp L E relS).Map A) 0).val.1
+      ((![x, y] : Fin 2 → (addrExp L E relS).Map A) 1).val.1) from h _] at h1
   exact h1.trans (realize_onS2 _ x y)
 
 end Reading

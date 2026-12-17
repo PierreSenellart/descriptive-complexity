@@ -292,7 +292,8 @@ variable {I Dq hD F det} (C : I.CompositeBlock Dq hD F det)
 /-- The vocabulary map from the inner family's expansion to the composite's. -/
 noncomputable def TCInterpretation.CompositeBlock.lhom :
     (L₁.sum Language.order).sum I.fam.block.lang →ᴸ (L₁.sum Language.order).sum C.B.lang :=
-  LHom.sumMap (LHom.id _) ⟨fun {_} f => f.elim, fun {_} q => ⟨C.ι₁ q.1, (C.arity₁ q.1).trans q.2⟩⟩
+  LHom.sumMap (LHom.id _)
+    ⟨fun {_} f => f.elim, fun {_} q => ⟨C.ι₁ q.val, (C.arity₁ q.val).trans q.property⟩⟩
 
 attribute [local instance] TCInterpretation.expStructure
 
@@ -334,42 +335,42 @@ section OuterAtom
 variable {n : ℕ} (q : F.block.lang.Relations n) (τ : Fin n → Tag₁)
 
 /-- The tags of an outer symbol's arguments, in its walk's packing. -/
-def outerTags : Fin ((F.spec q.1.1).k + (F.spec q.1.1).k + (F.spec q.1.1).par) → Tag₁ :=
-  fun p => τ (Fin.cast q.2 p)
+def outerTags : Fin ((F.spec q.val.1).k + (F.spec q.val.1).k + (F.spec q.val.1).par) → Tag₁ :=
+  fun p => τ (Fin.cast q.property p)
 
 /-- The tags of the walk's parameters. -/
-def outerTp : Fin (F.spec q.1.1).par → Tag₁ := fun j => outerTags q τ ((F.spec q.1.1).parIx j)
+def outerTp : Fin (F.spec q.val.1).par → Tag₁ := fun j => outerTags q τ ((F.spec q.val.1).parIx j)
 
 /-- The coordinates of the first endpoint, among the symbol's variables. -/
-def outerXsel : Fin ((F.spec q.1.1).k * d₁) → Fin n × Fin d₁ :=
-  fun c => (Fin.cast q.2 ((F.spec q.1.1).leftIx (finProdFinEquiv.symm c).1),
+def outerXsel : Fin ((F.spec q.val.1).k * d₁) → Fin n × Fin d₁ :=
+  fun c => (Fin.cast q.property ((F.spec q.val.1).leftIx (finProdFinEquiv.symm c).1),
     (finProdFinEquiv.symm c).2)
 
 /-- The coordinates of the second endpoint. -/
-def outerYsel : Fin ((F.spec q.1.1).k * d₁) → Fin n × Fin d₁ :=
-  fun c => (Fin.cast q.2 ((F.spec q.1.1).rightIx (finProdFinEquiv.symm c).1),
+def outerYsel : Fin ((F.spec q.val.1).k * d₁) → Fin n × Fin d₁ :=
+  fun c => (Fin.cast q.property ((F.spec q.val.1).rightIx (finProdFinEquiv.symm c).1),
     (finProdFinEquiv.symm c).2)
 
 /-- The coordinates of the parameters. -/
-def outerZsel : Fin ((F.spec q.1.1).par * d₁) → Fin n × Fin d₁ :=
-  fun c => (Fin.cast q.2 ((F.spec q.1.1).parIx (finProdFinEquiv.symm c).1),
+def outerZsel : Fin ((F.spec q.val.1).par * d₁) → Fin n × Fin d₁ :=
+  fun c => (Fin.cast q.property ((F.spec q.val.1).parIx (finProdFinEquiv.symm c).1),
     (finProdFinEquiv.symm c).2)
 
 /-- The index of the flat walk interpreting the symbol. -/
-abbrev outerIx : (I.flatFamily Dq hD F det).Ix := ⟨q.1.1, outerTp q τ⟩
+abbrev outerIx : (I.flatFamily Dq hD F det).Ix := ⟨q.val.1, outerTp q τ⟩
 
 /-- The two modes of the flat walk between which reachability is asked. -/
 abbrev outerMode₁ : ((I.flatFamily Dq hD F det).spec (outerIx q τ)).Mode :=
-  Sum.inl (q.1.2.1, fun j => outerTags q τ ((F.spec q.1.1).leftIx j))
+  Sum.inl (q.val.2.1, fun j => outerTags q τ ((F.spec q.val.1).leftIx j))
 
 @[inherit_doc outerMode₁]
 abbrev outerMode₂ : ((I.flatFamily Dq hD F det).spec (outerIx q τ)).Mode :=
-  Sum.inl (q.1.2.2, fun j => outerTags q τ ((F.spec q.1.1).rightIx j))
+  Sum.inl (q.val.2.2, fun j => outerTags q τ ((F.spec q.val.1).rightIx j))
 
 /-- The number of coordinates of the flat walk interpreting the symbol. -/
 noncomputable abbrev outerK : ℕ :=
-  Nat.card ((I.pulled (F.spec q.1.1) (outerTp q τ)).flat
-    (I.pulledStepDecider Dq hD (F.spec q.1.1) (outerTp q τ)) det).Coord
+  Nat.card ((I.pulled (F.spec q.val.1) (outerTp q τ)).flat
+    (I.pulledStepDecider Dq hD (F.spec q.val.1) (outerTp q τ)) det).Coord
 
 /-- **The interpretation of an outer reachability atom**: the two endpoints
 have encodings between which the flat walk reaches. -/
@@ -377,11 +378,11 @@ noncomputable def TCInterpretation.CompositeBlock.outerAtomF :
     ((L₁.sum Language.order).sum C.B.lang).Formula (Fin n × Fin d₁) :=
   Formula.iExs (Fin (outerK q τ (I := I) (Dq := Dq) (hD := hD) (det := det)) ⊕
       Fin (outerK q τ (I := I) (Dq := Dq) (hD := hD) (det := det)))
-    (LHom.sumInl.onFormula ((I.pulled (F.spec q.1.1) (outerTp q τ)).encF
-        (I.pulledStepDecider Dq hD (F.spec q.1.1) (outerTp q τ)) (det := det)
+    (LHom.sumInl.onFormula ((I.pulled (F.spec q.val.1) (outerTp q τ)).encF
+        (I.pulledStepDecider Dq hD (F.spec q.val.1) (outerTp q τ)) (det := det)
         (Sum.inl ∘ outerXsel q) (Sum.inr ∘ Sum.inl)) ⊓
-      LHom.sumInl.onFormula ((I.pulled (F.spec q.1.1) (outerTp q τ)).encF
-        (I.pulledStepDecider Dq hD (F.spec q.1.1) (outerTp q τ)) (det := det)
+      LHom.sumInl.onFormula ((I.pulled (F.spec q.val.1) (outerTp q τ)).encF
+        (I.pulledStepDecider Dq hD (F.spec q.val.1) (outerTp q τ)) (det := det)
         (Sum.inl ∘ outerYsel q) (Sum.inr ∘ Sum.inr)) ⊓
       Relations.formula (varInSym (L₁.sum Language.order) C.B (C.ι₂ (outerIx q τ)
           (outerMode₁ q τ) (outerMode₂ q τ)))
@@ -395,15 +396,15 @@ variable [Finite A] [Nonempty A] (v : Fin n × Fin d₁ → A)
   (hv : ∀ i, (I.toRel.domFormula (τ i)).Realize fun j => v (i, j))
 
 /-- The point of the inner structure held at a position of the symbol. -/
-def outerPt (p : Fin ((F.spec q.1.1).k + (F.spec q.1.1).k + (F.spec q.1.1).par)) :
+def outerPt (p : Fin ((F.spec q.val.1).k + (F.spec q.val.1).k + (F.spec q.val.1).par)) :
     I.ordInterp.MapRel A :=
-  ⟨(outerTags q τ p, fun c => v (Fin.cast q.2 p, c)), hv _⟩
+  ⟨(outerTags q τ p, fun c => v (Fin.cast q.property p, c)), hv _⟩
 
 omit [L₁.IsRelational] [Finite A] [Nonempty A] in
 include hv in
 theorem outer_inDom_left :
-    ParamTCSpec.InDom (I := I.ordInterp) (τp := outerTp q τ) (s := F.spec q.1.1)
-      ((q.1.2.1, fun j => outerTags q τ ((F.spec q.1.1).leftIx j)), v ∘ outerXsel q) := by
+    ParamTCSpec.InDom (I := I.ordInterp) (τp := outerTp q τ) (s := F.spec q.val.1)
+      ((q.val.2.1, fun j => outerTags q τ ((F.spec q.val.1).leftIx j)), v ∘ outerXsel q) := by
   intro i
   change (I.toRel.domFormula _).Realize fun j =>
     v (outerXsel q (ParamTCSpec.coordIx d₁ i j))
@@ -413,8 +414,8 @@ theorem outer_inDom_left :
 omit [L₁.IsRelational] [Finite A] [Nonempty A] in
 include hv in
 theorem outer_inDom_right :
-    ParamTCSpec.InDom (I := I.ordInterp) (τp := outerTp q τ) (s := F.spec q.1.1)
-      ((q.1.2.2, fun j => outerTags q τ ((F.spec q.1.1).rightIx j)), v ∘ outerYsel q) := by
+    ParamTCSpec.InDom (I := I.ordInterp) (τp := outerTp q τ) (s := F.spec q.val.1)
+      ((q.val.2.2, fun j => outerTags q τ ((F.spec q.val.1).rightIx j)), v ∘ outerYsel q) := by
   intro i
   change (I.toRel.domFormula _).Realize fun j =>
     v (outerYsel q (ParamTCSpec.coordIx d₁ i j))
@@ -424,7 +425,7 @@ theorem outer_inDom_right :
 omit [L₁.IsRelational] [L₂.IsRelational] [Finite Tag₁] [Finite A] [Nonempty A] in
 include hv in
 theorem outer_parInDom :
-    ParamTCSpec.ParInDom I.ordInterp (s := F.spec q.1.1) (outerTp q τ) (v ∘ outerZsel q) := by
+    ParamTCSpec.ParInDom I.ordInterp (s := F.spec q.val.1) (outerTp q τ) (v ∘ outerZsel q) := by
   intro i
   change (I.toRel.domFormula _).Realize fun j =>
     v (outerZsel q (ParamTCSpec.coordIx d₁ i j))
@@ -434,7 +435,7 @@ theorem outer_parInDom :
 omit [L₁.IsRelational] [Finite A] [Nonempty A] in
 theorem outer_decode_left :
     ParamTCSpec.decode _ (outer_inDom_left q τ v hv) =
-      (q.1.2.1, fun j => outerPt q τ v hv ((F.spec q.1.1).leftIx j)) := by
+      (q.val.2.1, fun j => outerPt q τ v hv ((F.spec q.val.1).leftIx j)) := by
   refine Prod.ext rfl (funext fun j => Subtype.ext (Prod.ext rfl (funext fun c => ?_)))
   change v (outerXsel q (ParamTCSpec.coordIx d₁ j c)) = _
   simp only [outerXsel, ParamTCSpec.coordIx, Equiv.symm_apply_apply]
@@ -443,7 +444,7 @@ theorem outer_decode_left :
 omit [L₁.IsRelational] [Finite A] [Nonempty A] in
 theorem outer_decode_right :
     ParamTCSpec.decode _ (outer_inDom_right q τ v hv) =
-      (q.1.2.2, fun j => outerPt q τ v hv ((F.spec q.1.1).rightIx j)) := by
+      (q.val.2.2, fun j => outerPt q τ v hv ((F.spec q.val.1).rightIx j)) := by
   refine Prod.ext rfl (funext fun j => Subtype.ext (Prod.ext rfl (funext fun c => ?_)))
   change v (outerYsel q (ParamTCSpec.coordIx d₁ j c)) = _
   simp only [outerYsel, ParamTCSpec.coordIx, Equiv.symm_apply_apply]
@@ -452,7 +453,7 @@ theorem outer_decode_right :
 omit [L₁.IsRelational] [L₂.IsRelational] [Finite Tag₁] [Finite A] [Nonempty A] in
 theorem outer_decodePar :
     ParamTCSpec.decodePar (outer_parInDom q τ v hv) =
-      fun j => outerPt q τ v hv ((F.spec q.1.1).parIx j) := by
+      fun j => outerPt q τ v hv ((F.spec q.val.1).parIx j) := by
   refine funext fun j => Subtype.ext (Prod.ext rfl (funext fun c => ?_))
   change v (outerZsel q (ParamTCSpec.coordIx d₁ j c)) = _
   simp only [outerZsel, ParamTCSpec.coordIx, Equiv.symm_apply_apply]
@@ -461,13 +462,13 @@ theorem outer_decodePar :
 /-- **The outer atom's interpretation says reachability in the outer walk**,
 between the points the symbol's arguments encode. -/
 theorem TCInterpretation.CompositeBlock.realize_outerAtomF {a₀ : A} (hbot : ∀ a : A, a₀ ≤ a)
-    (hdet : det = true → ∀ (z : Fin (F.spec q.1.1).par → I.ordInterp.MapRel A)
-      (a b c : (F.spec q.1.1).Node (I.ordInterp.MapRel A)),
-      (F.spec q.1.1).StepAt z a b → (F.spec q.1.1).StepAt z a c → b = c) :
+    (hdet : det = true → ∀ (z : Fin (F.spec q.val.1).par → I.ordInterp.MapRel A)
+      (a b c : (F.spec q.val.1).Node (I.ordInterp.MapRel A)),
+      (F.spec q.val.1).StepAt z a b → (F.spec q.val.1).StepAt z a c → b = c) :
     (@Formula.Realize _ A (C.structure A) _ (C.outerAtomF q τ) v) ↔
-      (F.spec q.1.1).ReachAt (fun j => outerPt q τ v hv ((F.spec q.1.1).parIx j))
-        (q.1.2.1, fun j => outerPt q τ v hv ((F.spec q.1.1).leftIx j))
-        (q.1.2.2, fun j => outerPt q τ v hv ((F.spec q.1.1).rightIx j)) := by
+      (F.spec q.val.1).ReachAt (fun j => outerPt q τ v hv ((F.spec q.val.1).parIx j))
+        (q.val.2.1, fun j => outerPt q τ v hv ((F.spec q.val.1).leftIx j))
+        (q.val.2.2, fun j => outerPt q τ v hv ((F.spec q.val.1).rightIx j)) := by
   let := C.structure A
   have hsel : ∀ w : Fin (outerK q τ (I := I) (Dq := Dq) (hD := hD) (det := det)) ⊕
       Fin (outerK q τ (I := I) (Dq := Dq) (hD := hD) (det := det)) → A,
@@ -517,44 +518,46 @@ theorem TCInterpretation.CompositeBlock.realize_outerAtomF {a₀ : A} (hbot : �
       (Sum.elim v w ∘ ParamTCSpec.pack (s := (I.flatFamily Dq hD F det).spec (outerIx q τ))
         (Sum.inr ∘ Sum.inl) (Sum.inr ∘ Sum.inr) (Sum.inl ∘ outerZsel q))).mp h₃
     have h₃'' := (hsel w).mp h₃'
-    refine (I.flatWalk_reachAt_iff Dq hD (F.spec q.1.1) (outerTp q τ) det hbot hdet
+    refine (I.flatWalk_reachAt_iff Dq hD (F.spec q.val.1) (outerTp q τ) det hbot hdet
       (v ∘ outerZsel q) (outer_parInDom q τ v hv) _ _ (outer_inDom_left q τ v hv)
       (outer_inDom_right q τ v hv) (w ∘ Sum.inl) (w ∘ Sum.inr) ?_ ?_).mp h₃''
-    · have h₁' : (w ∘ Sum.inl) ∘ ((I.pulled (F.spec q.1.1) (outerTp q τ)).flat
-          (I.pulledStepDecider Dq hD (F.spec q.1.1) (outerTp q τ)) det).coordEquiv =
-          ((I.pulled (F.spec q.1.1) (outerTp q τ)).flatEnc
-            (I.pulledStepDecider Dq hD (F.spec q.1.1) (outerTp q τ)) det a₀
-            ((q.1.2.1, fun j => outerTags q τ ((F.spec q.1.1).leftIx j)), v ∘ outerXsel q)).2 := h₁
+    · have h₁' : (w ∘ Sum.inl) ∘ ((I.pulled (F.spec q.val.1) (outerTp q τ)).flat
+          (I.pulledStepDecider Dq hD (F.spec q.val.1) (outerTp q τ)) det).coordEquiv =
+          ((I.pulled (F.spec q.val.1) (outerTp q τ)).flatEnc
+            (I.pulledStepDecider Dq hD (F.spec q.val.1) (outerTp q τ)) det a₀
+            ((q.val.2.1, fun j => outerTags q τ ((F.spec q.val.1).leftIx j)),
+              v ∘ outerXsel q)).2 := h₁
       rw [TCInterpretation.flatCoords, ← h₁']
       funext c
       simp
-    · have h₂' : (w ∘ Sum.inr) ∘ ((I.pulled (F.spec q.1.1) (outerTp q τ)).flat
-          (I.pulledStepDecider Dq hD (F.spec q.1.1) (outerTp q τ)) det).coordEquiv =
-          ((I.pulled (F.spec q.1.1) (outerTp q τ)).flatEnc
-            (I.pulledStepDecider Dq hD (F.spec q.1.1) (outerTp q τ)) det a₀
-            ((q.1.2.2, fun j => outerTags q τ ((F.spec q.1.1).rightIx j)), v ∘ outerYsel q)).2 := h₂
+    · have h₂' : (w ∘ Sum.inr) ∘ ((I.pulled (F.spec q.val.1) (outerTp q τ)).flat
+          (I.pulledStepDecider Dq hD (F.spec q.val.1) (outerTp q τ)) det).coordEquiv =
+          ((I.pulled (F.spec q.val.1) (outerTp q τ)).flatEnc
+            (I.pulledStepDecider Dq hD (F.spec q.val.1) (outerTp q τ)) det a₀
+            ((q.val.2.2, fun j => outerTags q τ ((F.spec q.val.1).rightIx j)),
+              v ∘ outerYsel q)).2 := h₂
       rw [TCInterpretation.flatCoords, ← h₂']
       funext c
       simp
   · intro h
-    set w₁ := I.flatCoords Dq hD (F.spec q.1.1) (outerTp q τ) det a₀
-      ((q.1.2.1, fun j => outerTags q τ ((F.spec q.1.1).leftIx j)), v ∘ outerXsel q) with hw₁
-    set w₂ := I.flatCoords Dq hD (F.spec q.1.1) (outerTp q τ) det a₀
-      ((q.1.2.2, fun j => outerTags q τ ((F.spec q.1.1).rightIx j)), v ∘ outerYsel q) with hw₂
+    set w₁ := I.flatCoords Dq hD (F.spec q.val.1) (outerTp q τ) det a₀
+      ((q.val.2.1, fun j => outerTags q τ ((F.spec q.val.1).leftIx j)), v ∘ outerXsel q) with hw₁
+    set w₂ := I.flatCoords Dq hD (F.spec q.val.1) (outerTp q τ) det a₀
+      ((q.val.2.2, fun j => outerTags q τ ((F.spec q.val.1).rightIx j)), v ∘ outerYsel q) with hw₂
     refine ⟨Sum.elim w₁ w₂, ?_⟩
     rw [Formula.realize_inf, Formula.realize_inf, LHom.realize_onFormula,
       LHom.realize_onFormula, ParamTCSpec.realize_encF _ _ det hbot,
       ParamTCSpec.realize_encF _ _ det hbot, Formula.realize_rel]
     refine ⟨⟨?_, ?_⟩, ?_⟩
-    · change (w₁ ∘ _) = ((I.pulled (F.spec q.1.1) (outerTp q τ)).flatEnc
-          (I.pulledStepDecider Dq hD (F.spec q.1.1) (outerTp q τ)) det a₀
-          ((q.1.2.1, fun j => outerTags q τ ((F.spec q.1.1).leftIx j)), v ∘ outerXsel q)).2
+    · change (w₁ ∘ _) = ((I.pulled (F.spec q.val.1) (outerTp q τ)).flatEnc
+          (I.pulledStepDecider Dq hD (F.spec q.val.1) (outerTp q τ)) det a₀
+          ((q.val.2.1, fun j => outerTags q τ ((F.spec q.val.1).leftIx j)), v ∘ outerXsel q)).2
       rw [hw₁, TCInterpretation.flatCoords]
       funext c
       simp
-    · change (w₂ ∘ _) = ((I.pulled (F.spec q.1.1) (outerTp q τ)).flatEnc
-          (I.pulledStepDecider Dq hD (F.spec q.1.1) (outerTp q τ)) det a₀
-          ((q.1.2.2, fun j => outerTags q τ ((F.spec q.1.1).rightIx j)), v ∘ outerYsel q)).2
+    · change (w₂ ∘ _) = ((I.pulled (F.spec q.val.1) (outerTp q τ)).flatEnc
+          (I.pulledStepDecider Dq hD (F.spec q.val.1) (outerTp q τ)) det a₀
+          ((q.val.2.2, fun j => outerTags q τ ((F.spec q.val.1).rightIx j)), v ∘ outerYsel q)).2
       rw [hw₂, TCInterpretation.flatCoords]
       funext c
       simp
@@ -563,7 +566,7 @@ theorem TCInterpretation.CompositeBlock.realize_outerAtomF {a₀ : A} (hbot : �
           (s := (I.flatFamily Dq hD F det).spec (outerIx q τ))
           (Sum.inr ∘ Sum.inl) (Sum.inr ∘ Sum.inr) (Sum.inl ∘ outerZsel q))).mpr ?_
       refine (hsel (Sum.elim w₁ w₂)).mpr ?_
-      exact (I.flatWalk_reachAt_iff Dq hD (F.spec q.1.1) (outerTp q τ) det hbot hdet
+      exact (I.flatWalk_reachAt_iff Dq hD (F.spec q.val.1) (outerTp q τ) det hbot hdet
         (v ∘ outerZsel q) (outer_parInDom q τ v hv) _ _ (outer_inDom_left q τ v hv)
         (outer_inDom_right q τ v hv) _ _ rfl rfl).mpr h
 
@@ -609,26 +612,26 @@ noncomputable def TCInterpretation.CompositeBlock.extendOuterLEquiv {a₀ : A}
   { toEquiv := Equiv.subtypeEquivRight fun x => C.realize_lhom (I.toRel.domFormula x.1) x.2
     map_fun' := fun f => isEmptyElim f
     map_rel' := fun {_} R xs => by
-      have hv : ∀ i, (I.toRel.domFormula ((xs i).1.1)).Realize fun j => (xs i).1.2 j :=
-        fun i => (C.realize_lhom (I.toRel.domFormula (xs i).1.1) (xs i).1.2).mp (xs i).2
+      have hv : ∀ i, (I.toRel.domFormula ((xs i).val.1)).Realize fun j => (xs i).val.2 j :=
+        fun i => (C.realize_lhom (I.toRel.domFormula (xs i).val.1) (xs i).val.2).mp (xs i).property
       cases R with
       | inl r =>
-        refine Iff.trans ?_ (C.realize_lhom (I.ordInterp.relFormula r fun i => (xs i).1.1)
-          fun p => (xs p.1).1.2 p.2).symm
-        exact e₀.map_rel' r fun i => (⟨(xs i).1, hv i⟩ : I.ordInterp.MapRel A)
+        refine Iff.trans ?_ (C.realize_lhom (I.ordInterp.relFormula r fun i => (xs i).val.1)
+          fun p => (xs p.1).val.2 p.2).symm
+        exact e₀.map_rel' r fun i => (⟨(xs i).val, hv i⟩ : I.ordInterp.MapRel A)
       | inr q =>
-        change F.reachAssign (I.Map A) q.1
-            (fun j => (⟨(xs (Fin.cast q.2 j)).1, hv _⟩ : I.Map A)) ↔
-          (C.outerAtomF q fun i => (xs i).1.1).Realize fun p => (xs p.1).1.2 p.2
-        rw [C.realize_outerAtomF q _ _ hv hbot (fun h => hdet h q.1.1)]
+        change F.reachAssign (I.Map A) q.val
+            (fun j => (⟨(xs (Fin.cast q.property j)).val, hv _⟩ : I.Map A)) ↔
+          (C.outerAtomF q fun i => (xs i).val.1).Realize fun p => (xs p.1).val.2 p.2
+        rw [C.realize_outerAtomF q _ _ hv hbot (fun h => hdet h q.val.1)]
         exact (TCFamily.reachAssign_iff _ _).trans
-          (ParamTCSpec.reachAt_of_equiv e₀ (F.spec q.1.1)
-            (fun j => outerPt q (fun i => (xs i).1.1) (fun p => (xs p.1).1.2 p.2) hv
-              ((F.spec q.1.1).parIx j))
-            (q.1.2.1, fun j => outerPt q (fun i => (xs i).1.1) (fun p => (xs p.1).1.2 p.2) hv
-              ((F.spec q.1.1).leftIx j))
-            (q.1.2.2, fun j => outerPt q (fun i => (xs i).1.1) (fun p => (xs p.1).1.2 p.2) hv
-              ((F.spec q.1.1).rightIx j))) }
+          (ParamTCSpec.reachAt_of_equiv e₀ (F.spec q.val.1)
+            (fun j => outerPt q (fun i => (xs i).val.1) (fun p => (xs p.1).val.2 p.2) hv
+              ((F.spec q.val.1).parIx j))
+            (q.val.2.1, fun j => outerPt q (fun i => (xs i).val.1) (fun p => (xs p.1).val.2 p.2) hv
+              ((F.spec q.val.1).leftIx j))
+            (q.val.2.2, fun j => outerPt q (fun i => (xs i).val.1) (fun p => (xs p.1).val.2 p.2) hv
+              ((F.spec q.val.1).rightIx j))) }
 
 end Extend
 

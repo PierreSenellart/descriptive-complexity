@@ -412,7 +412,7 @@ theorem key_lt (hν : OneInProper ν) {u v : Vtx A} (hu : Valid u) (h : S ν u v
 /-- **The relation of an exactly-one assignment is a Hamilton circuit** of the
 row graph. -/
 theorem isCircuit_S (hν : OneInProper ν) :
-    IsCircuit (fun u v : {v : Vtx A // Valid v} => Arc u.1 v.1) fun u v => S ν u.1 v.1 := by
+    IsCircuit (fun u v : {v : Vtx A // Valid v} => Arc u.val v.val) fun u v => S ν u.val v.val := by
   classical
   have hW : Nonempty {v : Vtx A // Valid v} := by
     by_cases hcl : ∃ c : A, IsCl c
@@ -422,7 +422,7 @@ theorem isCircuit_S (hν : OneInProper ν) :
   obtain ⟨w₀⟩ := hW
   -- the exceptional vertex: the exit of the last row, or anything if there is no row
   obtain ⟨v₀, hv₀⟩ : ∃ v₀ : {v : Vtx A // Valid v}, ∀ x : A, VLast x →
-      ((ν x → v₀.1 = .rgt x) ∧ (¬ν x → v₀.1 = .lft x)) := by
+      ((ν x → v₀.val = .rgt x) ∧ (¬ν x → v₀.val = .lft x)) := by
     by_cases hL : ∃ x : A, VLast x
     · obtain ⟨xL, hxL⟩ := hL
       have huniq : ∀ x : A, VLast x → x = xL := fun x hx =>
@@ -436,13 +436,13 @@ theorem isCircuit_S (hν : OneInProper ν) :
         exact ⟨fun h => absurd h hx, fun _ => rfl⟩
     · exact ⟨w₀, fun x hx => absurd ⟨x, hx⟩ hL⟩
   refine isCircuit_of_potential (fun u => ?_) (fun u v v' h h' => ?_) (fun v => ?_)
-    (fun u v h => arc_of_S u.2 h) (fun u => key ν u.1) v₀ (fun u v h hne => ?_)
-  · obtain ⟨v, hv⟩ := S_total hν u.2
-    exact ⟨⟨v, (arc_of_S u.2 hv).2.1⟩, hv⟩
+    (fun u v h => arc_of_S u.property h) (fun u => key ν u.val) v₀ (fun u v h hne => ?_)
+  · obtain ⟨v, hv⟩ := S_total hν u.property
+    exact ⟨⟨v, (arc_of_S u.property hv).2.1⟩, hv⟩
   · exact Subtype.ext (S_functional hν h h')
-  · obtain ⟨u, hu, huv⟩ := S_surj hν v.2
+  · obtain ⟨u, hu, huv⟩ := S_surj hν v.property
     exact ⟨⟨u, hu⟩, huv⟩
-  · rcases key_lt hν u.2 h with hlt | ⟨x, hxl, hcase⟩ | hz
+  · rcases key_lt hν u.property h with hlt | ⟨x, hxl, hcase⟩ | hz
     · exact hlt
     · refine absurd (Subtype.ext ?_) hne
       rcases hcase with ⟨hx, hux⟩ | ⟨hx, hux⟩
@@ -450,7 +450,7 @@ theorem isCircuit_S (hν : OneInProper ν) :
       · rw [hux, ((hv₀ x hxl).2 hx)]
     · -- `zero` is valid only when it is the whole graph
       have hnocl : ¬∃ c : A, IsCl c := by
-        have hu := u.2
+        have hu := u.property
         rw [hz] at hu
         exact hu
       refine absurd (Subtype.ext ?_) hne

@@ -62,9 +62,9 @@ variable {Le : D → D → Prop} {S : D → Prop}
 marks. -/
 private theorem isLinOrd_subtype (h : IsLinOrdOn Le S) :
     IsLinOrd (fun x y : {d : D // S d} => Le x y) :=
-  ⟨fun x => h.1 x x.2, fun x y z => h.2.1 x y z x.2 y.2 z.2,
-    fun x y hxy hyx => Subtype.ext (h.2.2.1 x y x.2 y.2 hxy hyx),
-    fun x y => h.2.2.2 x y x.2 y.2⟩
+  ⟨fun x => h.1 x x.property, fun x y z => h.2.1 x y z x.property y.property z.property,
+    fun x y hxy hyx => Subtype.ext (h.2.2.1 x y x.property y.property hxy hyx),
+    fun x y => h.2.2.2 x y x.property y.property⟩
 
 end LinOrdOn
 
@@ -185,17 +185,17 @@ variable [LinearOrder {d : D // S d}]
 /-- A least element of the subtype is a lowest marked element. -/
 private theorem minPos_of_le (hle : ∀ a b : {d : D // S d}, a ≤ b ↔ Le a.val b.val)
     {t : {d : D // S d}} (ht : ∀ t', t ≤ t') : MinPos Le S t.val :=
-  ⟨t.2, fun q hq => (hle _ _).mp (ht ⟨q, hq⟩)⟩
+  ⟨t.property, fun q hq => (hle _ _).mp (ht ⟨q, hq⟩)⟩
 
 /-- A greatest element of the subtype is a highest marked element. -/
 private theorem maxPos_of_le (hle : ∀ a b : {d : D // S d}, a ≤ b ↔ Le a.val b.val)
     {t : {d : D // S d}} (ht : ∀ t', t' ≤ t) : MaxPos Le S t.val :=
-  ⟨t.2, fun q hq => (hle _ _).mp (ht ⟨q, hq⟩)⟩
+  ⟨t.property, fun q hq => (hle _ _).mp (ht ⟨q, hq⟩)⟩
 
 /-- Covering in the subtype is the successor relation on the marked set. -/
 private theorem succPos_of_covBy (hle : ∀ a b : {d : D // S d}, a ≤ b ↔ Le a.val b.val)
     {a b : {d : D // S d}} (hab : a ⋖ b) : SuccPos Le S a.val b.val := by
-  refine ⟨a.2, b.2, (hle _ _).mp hab.1.le, fun hcon => ?_, fun r hr h1 h2 => ?_⟩
+  refine ⟨a.property, b.property, (hle _ _).mp hab.1.le, fun hcon => ?_, fun r hr h1 h2 => ?_⟩
   · exact absurd (Subtype.ext hcon : a = b) (ne_of_lt hab.1)
   · rcases le_or_gt (⟨r, hr⟩ : {d : D // S d}) a with hra | hra
     · exact Or.inl (congrArg Subtype.val (le_antisymm hra ((hle _ _).mpr h1)))
@@ -208,7 +208,7 @@ private theorem covBy_of_succPos (hle : ∀ a b : {d : D // S d}, a ≤ b ↔ Le
   have hab : a < b :=
     lt_of_le_of_ne ((hle _ _).mpr hs.2.2.1) fun hcon => hs.2.2.2.1 (congrArg Subtype.val hcon)
   refine ⟨hab, fun u hu hub => ?_⟩
-  rcases hs.2.2.2.2 u.val u.2 ((hle _ _).mp hu.le) ((hle _ _).mp hub.le) with heq | heq
+  rcases hs.2.2.2.2 u.val u.property ((hle _ _).mp hu.le) ((hle _ _).mp hub.le) with heq | heq
   · exact absurd (Subtype.ext heq : u = a) (ne_of_gt hu)
   · exact absurd (Subtype.ext heq : u = b) (ne_of_lt hub)
 
@@ -225,12 +225,12 @@ private theorem acceptsU_of_runRel [Finite D] (hb : ∃ b, M.Blank b) {c : RunRe
   have hleP : ∀ a b : {d : D // c.Page d}, a ≤ b ↔ c.PLe a.val b.val := fun _ _ => Iff.rfl
   have : Nonempty {d : D // c.Time d} := ⟨⟨h.time_ne.choose, h.time_ne.choose_spec⟩⟩
   -- the four functions
-  have hstT : ∀ t : {d : D // c.Time d}, ∃ q, c.St t.val q := fun t => h.st_tot t.val t.2
+  have hstT : ∀ t : {d : D // c.Time d}, ∃ q, c.St t.val q := fun t => h.st_tot t.val t.property
   have hhdPT : ∀ t : {d : D // c.Time d}, ∃ z, c.Page z ∧ c.HdP t.val z :=
-    fun t => h.hdP_tot t.val t.2
-  have hhdCT : ∀ t : {d : D // c.Time d}, ∃ p, c.HdC t.val p := fun t => h.hdC_tot t.val t.2
+    fun t => h.hdP_tot t.val t.property
+  have hhdCT : ∀ t : {d : D // c.Time d}, ∃ p, c.HdC t.val p := fun t => h.hdC_tot t.val t.property
   have hsymT : ∀ (t : {d : D // c.Time d}) (z : {d : D // c.Page d}) (p : A),
-      ∃ a, c.Sym t.val z.val p a := fun t z p => h.sym_tot t.val z.val p t.2 z.2
+      ∃ a, c.Sym t.val z.val p a := fun t z p => h.sym_tot t.val z.val p t.property z.property
   set st : {d : D // c.Time d} → A := fun t => (hstT t).choose with hstdef
   set hdP : {d : D // c.Time d} → {d : D // c.Page d} :=
     fun t => ⟨(hhdPT t).choose, (hhdPT t).choose_spec.1⟩ with hdPdef
@@ -252,8 +252,8 @@ private theorem acceptsU_of_runRel [Finite D] (hb : ∃ b, M.Blank b) {c : RunRe
     obtain ⟨hstart, hz, hmin, htape⟩ :=
       h.init t.val (st t) (hdP t).val (hdC t) (minPos_of_le hleT ht) (hst t) (hhdP t) (hhdC t)
     refine ⟨hstart, (hzeroiff (hdP t)).mp hz, hmin, fun p hp => ⟨?_, fun z hzne => ?_⟩⟩
-    · exact (htape zero.val p (sym t zero p) zero.2 hp (hsym t zero p)).1 hzero
-    · exact (htape z.val p (sym t z p) z.2 hp (hsym t z p)).2
+    · exact (htape zero.val p (sym t zero p) zero.property hp (hsym t zero p)).1 hzero
+    · exact (htape z.val p (sym t z p) z.property hp (hsym t z p)).2
         fun hcon => hzne ((hzeroiff z).mp hcon)
   · -- one step
     intro w z hcov
@@ -263,7 +263,7 @@ private theorem acceptsU_of_runRel [Finite D] (hb : ∃ b, M.Blank b) {c : RunRe
         (hhdC w) (hsym w (hdP w) (hdC w)) (hsym z (hdP w) (hdC w))
     refine ⟨τ, hτ, hsrc, hread, hdst, hwrite, ?_, ?_⟩
     · intro z₁ p₁ hne
-      exact (hframe z₁.val p₁ (sym w z₁ p₁) (sym z z₁ p₁) z₁.2
+      exact (hframe z₁.val p₁ (sym w z₁ p₁) (sym z z₁ p₁) z₁.property
         (fun hcon => hne ⟨Subtype.ext hcon.1, hcon.2⟩) (hsym w z₁ p₁) (hsym z z₁ p₁)).symm
     · have hcell : ∀ (z₁ : {d : D // c.Page d}) (p₁ : A) (z₂ : {d : D // c.Page d}) (p₂ : A),
           SuccCellRel M c z₁.val p₁ z₂.val p₂ → SuccCellAt M z₁ p₁ z₂ p₂ := by

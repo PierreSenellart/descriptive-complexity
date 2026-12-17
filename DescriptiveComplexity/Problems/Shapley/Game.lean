@@ -71,9 +71,9 @@ private def splitEquiv (S : Finset N) (i : N) (hi : i ∉ S) :
   toFun x := if h : x ∈ S then Sum.inl ⟨x, h⟩ else
     if h' : x = i then Sum.inr (Sum.inl ()) else Sum.inr (Sum.inr ⟨x, h, h'⟩)
   invFun
-    | Sum.inl a => a.1
+    | Sum.inl a => a.val
     | Sum.inr (Sum.inl _) => i
-    | Sum.inr (Sum.inr b) => b.1
+    | Sum.inr (Sum.inr b) => b.val
   left_inv x := by
     by_cases h : x ∈ S
     · simp [h]
@@ -82,9 +82,9 @@ private def splitEquiv (S : Finset N) (i : N) (hi : i ∉ S) :
       · simp [h, h']
   right_inv := by
     rintro (a | _ | b)
-    · simp [a.2]
+    · simp [a.property]
     · simp [hi]
-    · simp [b.2.1, b.2.2]
+    · simp [b.property.1, b.property.2]
 
 omit [DecidableEq N] in
 /-- **Orders with prescribed predecessors.** The strict linear orders in which
@@ -146,23 +146,23 @@ theorem card_pivotal_eq_sum (v : Finset N → ℚ) (i : N) :
   let _ : Fintype L := Fintype.ofFinite L
   have hcount : ∀ (Q : Finset N → Prop) [DecidablePred Q],
       Nat.card {F : N → N → Prop // IsLinExt (fun _ _ => False) F ∧ Q (predecessors F i)} =
-        ∑ F : L, if Q (predecessors F.1 i) then 1 else 0 := by
+        ∑ F : L, if Q (predecessors F.val i) then 1 else 0 := by
     intro Q _
     rw [← Nat.card_congr (Equiv.subtypeSubtypeEquivSubtypeInter
       (fun F : N → N → Prop => IsLinExt (fun _ _ => False) F)
       fun F => Q (predecessors F i)), Nat.card_eq_fintype_card, Fintype.card_subtype,
       Finset.card_filter]
-  have hmem : ∀ F : L, predecessors F.1 i ∈ (Finset.univ.erase i).powerset := by
+  have hmem : ∀ F : L, predecessors F.val i ∈ (Finset.univ.erase i).powerset := by
     intro F
     rw [Finset.mem_powerset]
     intro x hx
     rw [mem_predecessors] at hx
-    exact Finset.mem_erase.mpr ⟨fun e => F.2.1 x (e ▸ hx), Finset.mem_univ _⟩
+    exact Finset.mem_erase.mpr ⟨fun e => F.property.1 x (e ▸ hx), Finset.mem_univ _⟩
   rw [hcount (fun S => v (insert i S) = 1 ∧ v S = 0)]
   have hS : ∀ S ∈ (Finset.univ.erase i).powerset,
       (if v (insert i S) = 1 ∧ v S = 0 then
           S.card.factorial * (Fintype.card N - 1 - S.card).factorial else 0) =
-        ∑ F : L, if predecessors F.1 i = S ∧ (v (insert i S) = 1 ∧ v S = 0) then 1 else 0 := by
+        ∑ F : L, if predecessors F.val i = S ∧ (v (insert i S) = 1 ∧ v S = 0) then 1 else 0 := by
     intro S hS
     have hi : i ∉ S := fun h => by simpa using Finset.mem_powerset.mp hS h
     rw [← card_predecessors_eq S hi, hcount (· = S)]
@@ -172,9 +172,9 @@ theorem card_pivotal_eq_sum (v : Finset N → ℚ) (i : N) :
   rw [Finset.sum_congr rfl hS, Finset.sum_comm]
   refine Finset.sum_congr rfl fun F _ => ?_
   symm
-  rw [Finset.sum_congr rfl (g := fun S => if predecessors F.1 i = S then
-      (if v (insert i (predecessors F.1 i)) = 1 ∧ v (predecessors F.1 i) = 0 then 1 else 0)
-      else 0) (fun S _ => by by_cases e : predecessors F.1 i = S <;> simp [e]),
+  rw [Finset.sum_congr rfl (g := fun S => if predecessors F.val i = S then
+      (if v (insert i (predecessors F.val i)) = 1 ∧ v (predecessors F.val i) = 0 then 1 else 0)
+      else 0) (fun S _ => by by_cases e : predecessors F.val i = S <;> simp [e]),
     Finset.sum_ite_eq]
   simp [hmem F]
 
@@ -248,7 +248,7 @@ variable [Fintype {x : A // VTPlayer x}] [DecidableEq A]
 /-- Being pivotal in an ordering, read on the players. -/
 private theorem isPivotal_iff {F : A → A → Prop} {G : {x : A // VTPlayer x} →
     {x : A // VTPlayer x} → Prop} (hpl : ∀ x y, F x y → VTPlayer x ∧ VTPlayer y)
-    (hG : ∀ a b, G a b ↔ F a.1 b.1) {f : A} (hp : VTPlayer f) :
+    (hG : ∀ a b, G a b ↔ F a.val b.val) {f : A} (hp : VTPlayer f) :
     IsPivotal F f ↔ ¬VTWins (fun x => ∃ h : VTPlayer x, ⟨x, h⟩ ∈ predecessors G ⟨f, hp⟩) ∧
       VTWins (fun x => ∃ h : VTPlayer x, ⟨x, h⟩ ∈ insert ⟨f, hp⟩ (predecessors G ⟨f, hp⟩)) := by
   have e1 : (fun x => ∃ h : VTPlayer x, ⟨x, h⟩ ∈ predecessors G ⟨f, hp⟩) = fun x => F x f := by
@@ -279,19 +279,19 @@ private noncomputable def shapleyOrderEquivPivotal (h : VTWellFormed A) {f : A} 
         votingGame A (insert ⟨f, hp⟩ (predecessors G ⟨f, hp⟩)) = 1 ∧
         votingGame A (predecessors G ⟨f, hp⟩) = 0} where
   toFun F :=
-    ⟨fun a b => F.1 a.1 b.1, by
-      obtain ⟨_, ⟨hpl, hirr, htr, htot⟩, hpiv⟩ := F.2
+    ⟨fun a b => F.val a.val b.val, by
+      obtain ⟨_, ⟨hpl, hirr, htr, htot⟩, hpiv⟩ := F.property
       refine ⟨⟨fun a => hirr _, fun a b c => htr _ _ _, fun a b => ?_, fun _ _ h => h.elim⟩, ?_⟩
-      · rcases htot a.1 b.1 a.2 b.2 with h | h | h
+      · rcases htot a.val b.val a.property b.property with h | h | h
         · exact Or.inl h
         · exact Or.inr (Or.inl h)
         · exact Or.inr (Or.inr (Subtype.ext h))
       · obtain ⟨h1, h2⟩ := (isPivotal_iff hpl (fun _ _ => Iff.rfl) hp).mp (hpiv f hf)
         exact ⟨votingGame_eq_one.mpr h2, votingGame_eq_zero.mpr h1⟩⟩
   invFun G :=
-    ⟨fun x y => ∃ hx hy, G.1 ⟨x, hx⟩ ⟨y, hy⟩, by
-      obtain ⟨⟨hirr, htr, htot, _⟩, h1, h0⟩ := G.2
-      have hpl : ∀ x y, (∃ hx hy, G.1 ⟨x, hx⟩ ⟨y, hy⟩) → VTPlayer x ∧ VTPlayer y :=
+    ⟨fun x y => ∃ hx hy, G.val ⟨x, hx⟩ ⟨y, hy⟩, by
+      obtain ⟨⟨hirr, htr, htot, _⟩, h1, h0⟩ := G.property
+      have hpl : ∀ x y, (∃ hx hy, G.val ⟨x, hx⟩ ⟨y, hy⟩) → VTPlayer x ∧ VTPlayer y :=
         fun _ _ ⟨hx, hy, _⟩ => ⟨hx, hy⟩
       refine ⟨h, ⟨hpl, fun x ⟨_, _, hx⟩ => hirr _ hx, fun x y z ⟨hx, _, hxy⟩ ⟨_, hz, hyz⟩ =>
         ⟨hx, hz, htr _ _ _ hxy hyz⟩, fun x y hx hy => ?_⟩, fun g hg => ?_⟩
@@ -302,12 +302,12 @@ private noncomputable def shapleyOrderEquivPivotal (h : VTWellFormed A) {f : A} 
       · obtain ⟨f₀, _, _, hu⟩ := h.2.2
         have hgf : g = f := (hu g hg).trans (hu f hf).symm
         subst hgf
-        exact (isPivotal_iff hpl (fun a b => ⟨fun e => ⟨a.2, b.2, e⟩,
+        exact (isPivotal_iff hpl (fun a b => ⟨fun e => ⟨a.property, b.property, e⟩,
           fun ⟨_, _, e⟩ => e⟩) hp).mpr ⟨votingGame_eq_zero.mp h0, votingGame_eq_one.mp h1⟩⟩
   left_inv F := Subtype.ext (funext fun x => funext fun y => propext
-    ⟨fun ⟨_, _, e⟩ => e, fun e => ⟨(F.2.2.1.1 _ _ e).1, (F.2.2.1.1 _ _ e).2, e⟩⟩)
+    ⟨fun ⟨_, _, e⟩ => e, fun e => ⟨(F.property.2.1.1 _ _ e).1, (F.property.2.1.1 _ _ e).2, e⟩⟩)
   right_inv G := Subtype.ext (funext fun a => funext fun b => propext
-    ⟨fun ⟨_, _, e⟩ => e, fun e => ⟨a.2, b.2, e⟩⟩)
+    ⟨fun ⟨_, _, e⟩ => e, fun e => ⟨a.property, b.property, e⟩⟩)
 
 /-- **#Shapley–Shubik computes a Shapley value**: on a well-formed instance,
 the count is `n !` times the Shapley value of the focus in the game of the

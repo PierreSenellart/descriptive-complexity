@@ -93,7 +93,7 @@ theorem paletteColorableOn_iff [Finite A] (Cfl : A → A → Prop) (Kp : A → P
     refine ⟨fun x => e ⟨col x, hcol x⟩, fun x y hxy hc => ?_⟩
     exact hproper x y hxy (congrArg Subtype.val (e.injective hc))
   · rintro ⟨c, hproper⟩
-    refine ⟨fun x => (e.symm (c x)).1, fun x => (e.symm (c x)).2, fun x y hxy hc => ?_⟩
+    refine ⟨fun x => (e.symm (c x)).val, fun x => (e.symm (c x)).property, fun x y hxy hc => ?_⟩
     exact hproper x y hxy (e.symm.injective (Subtype.ext hc))
 
 /-- `ColorableOn` only depends on the extension of the conflict relation. -/

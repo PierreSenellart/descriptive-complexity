@@ -100,9 +100,9 @@ private theorem realize_dnfTermKernel {A : Type} [Language.sat.Structure A]
           (RelMap satNegIn ![c, x] → ¬(satAssignEquiv A).symm ρ x) := by
   let := satAssignBlock.structure ρ
   have hsub : ∀ (w : Fin 1 → A),
-      RelMap (L := satSOLang) (M := A) kNuSym w ↔ ρ satNuSym.1 fun _ => w 0 := by
+      RelMap (L := satSOLang) (M := A) kNuSym w ↔ ρ satNuSym.val fun _ => w 0 := by
     intro w
-    change ρ satNuSym.1 _ ↔ ρ satNuSym.1 _
+    change ρ satNuSym.val _ ↔ ρ satNuSym.val _
     exact iff_of_eq (congrArg _ (funext fun j => congrArg w (Subsingleton.elim _ _)))
   rw [dnfTermKernel]
   simp only [Sentence.Realize, Formula.realize_iAlls, Formula.realize_imp,
@@ -223,15 +223,15 @@ theorem sharpSat_add_sharpDnf [Finite A] (e : A ≃ B)
   have h3 : {ν : A → Prop // SatModel A ν} ⊕
       {ν : A → Prop // (∀ x, ν x → SatOccurs A x) ∧ ¬SatModel A ν} ≃
         {ν : A → Prop // ∀ x, ν x → SatOccurs A x} :=
-    { toFun := Sum.elim (fun ν => ⟨ν.1, ν.2.2⟩) fun ν => ⟨ν.1, ν.2.1⟩
+    { toFun := Sum.elim (fun ν => ⟨ν.val, ν.property.2⟩) fun ν => ⟨ν.val, ν.property.1⟩
       invFun := fun ν =>
-        if h : SatModel A ν.1 then Sum.inl ⟨ν.1, h⟩ else Sum.inr ⟨ν.1, ν.2, h⟩
+        if h : SatModel A ν.val then Sum.inl ⟨ν.val, h⟩ else Sum.inr ⟨ν.val, ν.property, h⟩
       left_inv := by
         rintro (⟨ν, h⟩ | ⟨ν, h1, h2⟩)
         · simp [h]
         · simp [h2]
       right_inv := fun ν => by
-        by_cases h : SatModel A ν.1 <;> simp [h] }
+        by_cases h : SatModel A ν.val <;> simp [h] }
   rw [← card_subsets_eq_two_pow, ← Nat.card_congr h3, Nat.card_sum, h2, sharpSat_apply]
 
 end DeMorgan

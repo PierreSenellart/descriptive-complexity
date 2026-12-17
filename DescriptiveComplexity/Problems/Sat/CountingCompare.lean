@@ -126,7 +126,7 @@ private theorem realize_selKernel (b : Bool) (ρ : satAssignBlock.Assignment A) 
   have hsub : ∀ (w : Fin 1 → A),
       RelMap (L := selSOLang) (M := A) kNuSelSym w ↔ (satAssignEquiv A).symm ρ (w 0) := by
     intro w
-    change ρ satNuSym.1 _ ↔ ρ satNuSym.1 _
+    change ρ satNuSym.val _ ↔ ρ satNuSym.val _
     exact iff_of_eq (congrArg _ (funext fun j => congrArg w (Subsingleton.elim _ _)))
   rw [selKernel, SelModel]
   refine Formula.realize_inf.trans (and_congr ((LHom.realize_onSentence (φ := selHom) A
@@ -282,10 +282,10 @@ private def modelsEquiv :
         SatModel ((pairTseitinInterp B B' φ φ').Map A) ν} ≃
       {ν : (sharpTseitinInterp (PB B B') (PK B B' φ φ')).Map A → Prop //
         SatModel ((sharpTseitinInterp (PB B B') (PK B B' φ φ')).Map A) ν} where
-  toFun ν := ⟨fun y => ν.1 (satEquiv.symm y), by
-    have h := (satModel_equiv satEquiv.symm ν.1).mpr ν.2
+  toFun ν := ⟨fun y => ν.val (satEquiv.symm y), by
+    have h := (satModel_equiv satEquiv.symm ν.val).mpr ν.property
     exact h⟩
-  invFun ν := ⟨fun x => ν.1 (satEquiv x), (satModel_equiv satEquiv ν.1).mpr ν.2⟩
+  invFun ν := ⟨fun x => ν.val (satEquiv x), (satModel_equiv satEquiv ν.val).mpr ν.property⟩
   left_inv ν := rfl
   right_inv ν := rfl
 
@@ -297,7 +297,7 @@ Registered in the Lax archive as
 [`Lax175070.CountingValues.sharpSelSat_eq`](https://laxarchive.org/lax-175070/Lax175070.CountingValues.html#s-Lax175070.CountingValues.sharpSelSat_eq). -/
 theorem sharpSelSat_eq (b : Bool) :
     SharpSelSAT b ((pairTseitinInterp B B' φ φ').Map A) =
-      Nat.card {w : Witness (PB B B') (PK B B' φ φ') A // pairSel w.1 ↔ b = true} := by
+      Nat.card {w : Witness (PB B B') (PK B B' φ φ') A // pairSel w.val ↔ b = true} := by
   obtain ⟨a₀, ha₀⟩ : ∃ a₀ : A, IsBot a₀ := Finite.exists_min (id : A → A)
   rw [sharpSelSat_apply]
   -- the selected point, kept opaque: unfolding it makes the elaborator evaluate the dimension
@@ -325,22 +325,22 @@ theorem sharpSelSat_eq (b : Bool) :
       SatModel ((pairTseitinInterp B B' φ φ').Map A) ν)
     fun ν => ν pt ↔ b = true).symm
   have e3 : {ν : {ν : (pairTseitinInterp B B' φ φ').Map A → Prop //
-        SatModel ((pairTseitinInterp B B' φ φ').Map A) ν} // ν.1 pt ↔ b = true} ≃
+        SatModel ((pairTseitinInterp B B' φ φ').Map A) ν} // ν.val pt ↔ b = true} ≃
       {ν : {ν : (sharpTseitinInterp (PB B B') (PK B B' φ φ')).Map A → Prop //
         SatModel ((sharpTseitinInterp (PB B B') (PK B B' φ φ')).Map A) ν} //
-          ν.1 (satEquiv.symm.symm pt) ↔ b = true} :=
+          ν.val (satEquiv.symm.symm pt) ↔ b = true} :=
     Equiv.subtypeEquiv modelsEquiv fun ν => Iff.rfl
   have e4 : {ν : {ν : (sharpTseitinInterp (PB B B') (PK B B' φ φ')).Map A → Prop //
         SatModel ((sharpTseitinInterp (PB B B') (PK B B' φ φ')).Map A) ν} //
-          ν.1 (satEquiv.symm.symm pt) ↔ b = true} ≃
+          ν.val (satEquiv.symm.symm pt) ↔ b = true} ≃
       {μ : {μ : (PB B B').Assignment A // RealizeWith μ (PK B B' φ φ') finZeroElim} //
-        μ.1 (pairZ B B') finZeroElim ↔ b = true} := by
+        μ.val (pairZ B B') finZeroElim ↔ b = true} := by
     refine Equiv.subtypeEquiv (sharpModelEquiv (PB B B') (PK B B' φ φ') A ha₀) fun ν => ?_
     subst hpt
     exact Iff.rfl
   have e5 : {μ : {μ : (PB B B').Assignment A // RealizeWith μ (PK B B' φ φ') finZeroElim} //
-        μ.1 (pairZ B B') finZeroElim ↔ b = true} ≃
-      {w : Witness (PB B B') (PK B B' φ φ') A // pairSel w.1 ↔ b = true} :=
+        μ.val (pairZ B B') finZeroElim ↔ b = true} ≃
+      {w : Witness (PB B B') (PK B B' φ φ') A // pairSel w.val ↔ b = true} :=
     Equiv.subtypeEquiv (Equiv.subtypeEquivRight fun μ =>
       (realize_iff_realizeWith (PB B B') (PK B B' φ φ') μ).symm) fun μ => Iff.rfl
   exact Nat.card_congr (e1.trans (e2.trans (e3.trans (e4.trans e5))))

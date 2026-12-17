@@ -232,15 +232,15 @@ variable {A : Type} [Language.sat.Structure A] [LinearOrder A]
 clause vertices, one per clause. -/
 private def markedEquivClause (hne : ¬∃ c : A, EmptyCl c) :
     {v : satToClique.Map A // MGMarked v} ≃ {c : A // IsCl c} where
-  toFun v := ⟨v.1.2 0, by
+  toFun v := ⟨v.val.2 0, by
     obtain ⟨⟨t, w⟩, hm⟩ := v
     have hm' := (satToClique_marked t w).mp hm
     cases t with
     | pos => exact absurd hm' hne
     | neg => exact absurd hm' hne
     | cl => exact (hm'.resolve_right hne).2⟩
-  invFun c := ⟨(SatCliqueTag.cl, ![c.1, c.1]),
-    (satToClique_marked _ _).mpr (Or.inl ⟨rfl, c.2⟩)⟩
+  invFun c := ⟨(SatCliqueTag.cl, ![c.val, c.val]),
+    (satToClique_marked _ _).mpr (Or.inl ⟨rfl, c.property⟩)⟩
   left_inv := by
     rintro ⟨⟨t, w⟩, hm⟩
     have hm' := (satToClique_marked t w).mp hm
@@ -347,9 +347,9 @@ theorem satisfiable_iff_hasLargeClique [Finite A] [Nonempty A] :
             rw [hs', ← hx, litTrue_not] at h2
             exact h2 h1
       · refine (markedEquivClause hne).toEmbedding.trans
-          ⟨fun c => ⟨(SatCliqueTag.ofSign (sg c.1), ![c.1, xw c.1]), c.2, rfl, rfl⟩,
+          ⟨fun c => ⟨(SatCliqueTag.ofSign (sg c.val), ![c.val, xw c.val]), c.property, rfl, rfl⟩,
             fun c c' h => ?_⟩
-        exact Subtype.ext (show c.1 = c'.1 from
+        exact Subtype.ext (show c.val = c'.val from
           congrArg (fun v : satToClique.Map A => v.2 0) (congrArg Subtype.val h))
     · -- From a large clique, read off a satisfying assignment.
       rintro ⟨S, hS, ⟨e⟩⟩
@@ -367,8 +367,8 @@ theorem satisfiable_iff_hasLargeClique [Finite A] [Nonempty A] :
               MGMarked (A := satToClique.Map A) (SatCliqueTag.cl, ![d, d]) :=
             fun d hd => (satToClique_marked _ _).mpr (Or.inl ⟨rfl, hd⟩)
           have he : e ⟨_, hm c hc⟩ = e ⟨_, hm c' hc'⟩ :=
-            Subtype.ext ((honly _ (e ⟨_, hm c hc⟩).2).trans
-              (honly _ (e ⟨_, hm c' hc'⟩).2).symm)
+            Subtype.ext ((honly _ (e ⟨_, hm c hc⟩).property).trans
+              (honly _ (e ⟨_, hm c' hc'⟩).property).symm)
           exact congrFun (congrArg (fun v : satToClique.Map A => v.2)
             (congrArg Subtype.val (e.injective he))) 0
         by_cases hcl : ∃ c : A, IsCl c
@@ -389,7 +389,7 @@ theorem satisfiable_iff_hasLargeClique [Finite A] [Nonempty A] :
         have := Fintype.ofFinite A
         have := Fintype.ofFinite (satToClique.Map A)
         have hφinj : Function.Injective (fun v : {v // S v} =>
-            (⟨v.1.2 0, (hjunk v.1 v.2).isCl⟩ : {c : A // IsCl c})) := by
+            (⟨v.val.2 0, (hjunk v.val v.property).isCl⟩ : {c : A // IsCl c})) := by
           rintro ⟨v, hv⟩ ⟨v', hv'⟩ h
           have hcc' : v.2 0 = v'.2 0 := congrArg Subtype.val h
           by_contra hne'

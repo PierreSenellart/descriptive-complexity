@@ -688,7 +688,7 @@ private theorem exists_pos_bitRank (hlin : IsLinOrd (TMLe (A := A))) :
     have hne : ∃ p : A, TMPosn p := by
       by_contra hcon
       push Not at hcon
-      have : IsEmpty {p : A // TMPosn p} := ⟨fun x => hcon x.1 x.2⟩
+      have : IsEmpty {p : A // TMPosn p} := ⟨fun x => hcon x.val x.property⟩
       rw [Nat.card_of_isEmpty] at hj
       omega
     obtain ⟨t, ht⟩ := exists_minPos hlin hne

@@ -65,12 +65,12 @@ variable {X} {m n : ℕ} (sel : Fin n → Fin m)
 `sel j`. -/
 def roundIx (X : ExpExpansion L) : (X.B.replicate n).ι → (repMerged X.pointBlock m).ι :=
   fun p => (repSym X.pointBlock (Sum.inr p.2)
-    (rfl : X.pointBlock.arity (Sum.inr p.2) = X.B.arity p.2) m (sel p.1)).1
+    (rfl : X.pointBlock.arity (Sum.inr p.2) = X.B.arity p.2) m (sel p.1)).val
 
 theorem roundIx_arity (X : ExpExpansion L) :
     ∀ p, (repMerged X.pointBlock m).arity (roundIx sel X p) = (X.B.replicate n).arity p :=
   fun p => (repSym X.pointBlock (Sum.inr p.2)
-    (rfl : X.pointBlock.arity (Sum.inr p.2) = X.B.arity p.2) m (sel p.1)).2
+    (rfl : X.pointBlock.arity (Sum.inr p.2) = X.B.arity p.2) m (sel p.1)).property
 
 /-- The vocabulary map reading a sentence over `n` copies of the expansion's
 block inside the quantifier prefix, copy `j` at round `sel j`. -/
@@ -127,11 +127,11 @@ variable (i : Fin m)
 
 /-- Round `i`'s block, as an index map into the prefix. -/
 def roundOneIx (X : ExpExpansion L) : X.pointBlock.ι → (repMerged X.pointBlock m).ι :=
-  fun x => (repSym X.pointBlock x rfl m i).1
+  fun x => (repSym X.pointBlock x rfl m i).val
 
 theorem roundOneIx_arity (X : ExpExpansion L) :
     ∀ x, (repMerged X.pointBlock m).arity (roundOneIx i X x) = X.pointBlock.arity x :=
-  fun x => (repSym X.pointBlock x rfl m i).2
+  fun x => (repSym X.pointBlock x rfl m i).property
 
 /-- The vocabulary map reading a sentence about one guessed point at round
 `i`. -/

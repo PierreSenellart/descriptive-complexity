@@ -349,7 +349,7 @@ noncomputable def stratify (e : StepDef (K.sum Language.order))
 
 /-- The symbol of a relation variable, in an extension. -/
 def sym (x : e.Ext e') {r : ℕ} (j : e.B.lang.Relations r) : e'.B.lang.Relations r :=
-  ⟨x.emb j.1, (x.arity_emb j.1).trans j.2⟩
+  ⟨x.emb j.val, (x.arity_emb j.val).trans j.property⟩
 
 end StepDef.Ext
 
@@ -358,7 +358,7 @@ end StepDef.Ext
 def StepDef.Computes (e : StepDef (K.sum Language.order)) {r : ℕ} (j : e.B.lang.Relations r)
     (R : ∀ (A : Type) [K.Structure A] [LinearOrder A], (Fin r → A) → Prop) : Prop :=
   ∀ (A : Type) [K.Structure A] [LinearOrder A] [Finite A] [Nonempty A] (x : Fin r → A),
-    e.inflLimit A j.1 (fun k => x (Fin.cast j.2 k)) ↔ R A x
+    e.inflLimit A j.val (fun k => x (Fin.cast j.property k)) ↔ R A x
 
 theorem StepDef.Computes.ext {e e' : StepDef (K.sum Language.order)} {r : ℕ}
     {j : e.B.lang.Relations r}

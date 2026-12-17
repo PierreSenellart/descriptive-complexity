@@ -233,11 +233,11 @@ noncomputable def sentenceDef (φ : RawFormula V.σ 0 []) : StepDef (L.sum Langu
 theorem sentenceDef_holds (S : OrderedStructure V.σ) (hS : 0 < S.size)
     (φ : Lax.FixedPointSyntax.Sentence V.σ) :
     letI := ofOrdered V S
-    (sentenceDef V φ.1).IFPHolds (Fin S.size) ↔
-      eval φ.1 S Fin.elim0 (fun r => r.elim0) := by
+    (sentenceDef V φ.val).IFPHolds (Fin S.size) ↔
+      eval φ.val S Fin.elim0 (fun r => r.elim0) := by
   let := ofOrdered V S
-  let p := compile φ.1 (baseRel V) (baseVar (L := L))
-  have hval := val_compile S hS φ.1 φ.2 (K := L) (baseRel V) (baseVar (L := L))
+  let p := compile φ.val (baseRel V) (baseVar (L := L))
+  have hval := val_compile S hS φ.val φ.property (K := L) (baseRel V) (baseVar (L := L))
     (fun _ r => r.elim0) ?_ (fun r => r.elim0) Fin.elim0
   · refine Iff.trans ?_ hval
     let := p.B.structure₁ (L := L.sum Language.order) (p.sd.inflLimit (Fin S.size))

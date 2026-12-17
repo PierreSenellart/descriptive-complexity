@@ -244,18 +244,18 @@ theorem FPDefinable.digitDefinable {L : Language.{0, 0}} [L.IsRelational]
     (fun τ A _ _ v => bitsOf (d.value A) (toLex (τ, toLex v) : Fin (M + 1) ×ₗ Lex (Fin ℓ → A)))
     (fun τ A _ _ _ _ v => realize_finalF x₁ hjD hℓ hχ τ A v)
   refine ⟨⟨IFPLfp.trBlock e₂, IFPLfp.kk e₂, IFPLfp.trRules e₂, M + 1, Nat.succ_pos M, ℓ,
-    fun τ => IFPLfp.rIx e₂ (j τ).1, fun τ τ' hτ => hjinj (Sum.inl.inj hτ),
-    fun τ => (j τ).2⟩, fun A _ _ _ _ => ?_⟩
+    fun τ => IFPLfp.rIx e₂ (j τ).val, fun τ τ' hτ => hjinj (Sum.inl.inj hτ),
+    fun τ => (j τ).property⟩, fun A _ _ _ _ => ?_⟩
   -- the digits of the definition are those of the value
   have hholds : ∀ q : Fin (M + 1) ×ₗ Lex (Fin ℓ → A),
       DigitLFPDef.Holds (L := L) ⟨IFPLfp.trBlock e₂, IFPLfp.kk e₂, IFPLfp.trRules e₂, M + 1,
-        Nat.succ_pos M, ℓ, fun τ => IFPLfp.rIx e₂ (j τ).1,
-        fun τ τ' hτ => hjinj (Sum.inl.inj hτ), fun τ => (j τ).2⟩ A q ↔
+        Nat.succ_pos M, ℓ, fun τ => IFPLfp.rIx e₂ (j τ).val,
+        fun τ τ' hτ => hjinj (Sum.inl.inj hτ), fun τ => (j τ).property⟩ A q ↔
         bitsOf (d.value A) q := by
     rintro ⟨τ, v⟩
     refine Iff.trans ?_ (hj τ A v)
     change SOBlock.homAssign (IFPLfp.rIx e₂) (IFPLfp.trArity_rIx e₂)
-      (lfpAssign (IFPLfp.trRules e₂)) (j τ).1 (fun k => v (Fin.cast (j τ).2 k)) ↔ _
+      (lfpAssign (IFPLfp.trRules e₂)) (j τ).val (fun k => v (Fin.cast (j τ).property k)) ↔ _
     rw [IFPLfp.homAssign_lfpAssign_trRules]
   -- the value has fewer digits than there are positions
   have hlt : d.value A < 2 ^ Nat.card (Fin (M + 1) ×ₗ Lex (Fin ℓ → A)) := by

@@ -334,7 +334,7 @@ noncomputable def litF (s : Bool) :
             | Sum.inr _ =>
                 if (s = false ∧ k = 0) ∨ (s = true ∧ k = 1) then eqTupF u x else ⊥
             | Sum.inl i =>
-                if i = r.1 ∧ ((s = true ∧ k = 0) ∨ (s = false ∧ k = 1)) then
+                if i = r.val ∧ ((s = true ∧ k = 0) ∨ (s = false ∧ k = 1)) then
                   atomLitF ((le_maxCtx _).trans h) ts u x
                 else ⊥))
   | _, .imp f₁ f₂, h, _, p, k, vt, u, x =>
@@ -391,6 +391,7 @@ section RealizeLit
 
 variable {A : Type} [L.Structure A] [LinearOrder A] {v : γ → A}
 
+set_option linter.longDeclaration false in
 /-- Realization of the literal formulas. -/
 theorem realize_litF (s : Bool) :
     ∀ {n : ℕ} (f : (L.sum B.lang).BoundedFormula Empty n) (hctx : maxCtx f ≤ D)
@@ -450,7 +451,7 @@ theorem realize_litF (s : Bool) :
               exact ⟨hsk, he⟩
       | inr r =>
           rcases vt with i | ⟨m', q⟩
-          · change (if i = r.1 ∧ ((s = true ∧ k = 0) ∨ (s = false ∧ k = 1)) then
+          · change (if i = r.val ∧ ((s = true ∧ k = 0) ∨ (s = false ∧ k = 1)) then
                 atomLitF ((le_maxCtx _).trans hctx) ts u x
               else ⊥).Realize v ↔ _
             rw [realize_ite_bot, realize_atomLitF]
@@ -459,7 +460,7 @@ theorem realize_litF (s : Bool) :
               exact Or.inr ⟨rfl, hal, hsk⟩
             · rintro (⟨h, -⟩ | ⟨h, hal, hsk⟩)
               · exact absurd h (by rintro ⟨⟩)
-              · obtain rfl : i = r.1 := Sum.inl_injective h
+              · obtain rfl : i = r.val := Sum.inl_injective h
                 exact ⟨⟨rfl, hsk⟩, hal⟩
           · obtain ⟨rfl⟩ := q
             change (if (s = false ∧ k = 0) ∨ (s = true ∧ k = 1) then eqTupF u x

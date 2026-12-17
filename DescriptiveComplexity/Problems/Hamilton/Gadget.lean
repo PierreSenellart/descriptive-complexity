@@ -316,7 +316,7 @@ def IAdjRaw (p q : HTag × (Fin 2 → A)) : Prop :=
 
 /-- **The adjacency of the interpreted graph**: `DescriptiveComplexity.hamInterp`
 realizes exactly the intended edges `DescriptiveComplexity.IAdjRaw`. -/
-private theorem dgArc_iff (p q : hamInterp.MapRel A) : DGArc p q ↔ IAdjRaw p.1 q.1 := by
+private theorem dgArc_iff (p q : hamInterp.MapRel A) : DGArc p q ↔ IAdjRaw p.val q.val := by
   obtain ⟨⟨t, w⟩, hp⟩ := p
   obtain ⟨⟨t', w'⟩, hq⟩ := q
   change RelMap (M := hamInterp.MapRel A) dgArc ![⟨(t, w), hp⟩, ⟨(t', w'), hq⟩] ↔ _
@@ -340,8 +340,8 @@ private theorem iAdjRaw_symm (p q : HTag × (Fin 2 → A)) : IAdjRaw p q ↔ IAd
 
 /-- `DGArc` on the interpreted graph is symmetric, so the symmetric reading
 `DescriptiveComplexity.DGEdge` used by HAMILTON CIRCUIT coincides with it. -/
-theorem dgEdge_iff (p q : hamInterp.MapRel A) : DGEdge p q ↔ IAdjRaw p.1 q.1 := by
-  rw [DGEdge, dgArc_iff, dgArc_iff, iAdjRaw_symm q.1 p.1, or_self]
+theorem dgEdge_iff (p q : hamInterp.MapRel A) : DGEdge p q ↔ IAdjRaw p.val q.val := by
+  rw [DGEdge, dgArc_iff, dgArc_iff, iAdjRaw_symm q.val p.val, or_self]
 
 end Adjacency
 
@@ -364,19 +364,19 @@ private def hubPt {m : A} (hmin : ∀ a : A, m ≤ a) (hnm : ∀ y : A, ¬MGMark
     (hne : ∀ y z : A, ¬HEdge y z) : hamInterp.MapRel A :=
   ⟨(.hub, ![m, m]), (dom_hub ![m, m]).mpr ⟨rfl, by simpa using hmin, hnm, hne⟩⟩
 
-@[simp] theorem gPt_tag (t : HTag) (ht) {a b : A} (h : HEdge a b) : (gPt t ht h).1.1 = t := rfl
-@[simp] theorem gPt_fst (t : HTag) (ht) {a b : A} (h : HEdge a b) : (gPt t ht h).1.2 0 = a := rfl
-@[simp] theorem gPt_snd (t : HTag) (ht) {a b : A} (h : HEdge a b) : (gPt t ht h).1.2 1 = b := rfl
-@[simp] theorem selPt_tag {m : A} (h : MGMarked m) : (selPt h).1.1 = HTag.sel := rfl
-@[simp] theorem selPt_fst {m : A} (h : MGMarked m) : (selPt h).1.2 0 = m := rfl
+@[simp] theorem gPt_tag (t : HTag) (ht) {a b : A} (h : HEdge a b) : (gPt t ht h).val.1 = t := rfl
+@[simp] theorem gPt_fst (t : HTag) (ht) {a b : A} (h : HEdge a b) : (gPt t ht h).val.2 0 = a := rfl
+@[simp] theorem gPt_snd (t : HTag) (ht) {a b : A} (h : HEdge a b) : (gPt t ht h).val.2 1 = b := rfl
+@[simp] theorem selPt_tag {m : A} (h : MGMarked m) : (selPt h).val.1 = HTag.sel := rfl
+@[simp] theorem selPt_fst {m : A} (h : MGMarked m) : (selPt h).val.2 0 = m := rfl
 
 /-- Every vertex of the interpreted graph is a gadget vertex, a selector, or the
 hub. -/
 private theorem point_cases (p : hamInterp.MapRel A) :
-    (∃ (t : HTag) (ht : t ≠ .sel ∧ t ≠ .hub) (h : HEdge (p.1.2 0) (p.1.2 1)),
+    (∃ (t : HTag) (ht : t ≠ .sel ∧ t ≠ .hub) (h : HEdge (p.val.2 0) (p.val.2 1)),
         p = gPt t ht h) ∨
-      (∃ h : MGMarked (p.1.2 0), p.1.2 0 = p.1.2 1 ∧ p = selPt h) ∨
-      p.1.1 = HTag.hub := by
+      (∃ h : MGMarked (p.val.2 0), p.val.2 0 = p.val.2 1 ∧ p = selPt h) ∨
+      p.val.1 = HTag.hub := by
   obtain ⟨⟨t, w⟩, hd⟩ := p
   have hw : w = ![w 0, w 1] := by
     funext i; fin_cases i <;> rfl

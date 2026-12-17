@@ -275,7 +275,7 @@ def relGuard {m l : ℕ} (r : L.Relations l)
 assignment and a context tuple. -/
 def blockAtom (μ : B.Assignment A) {m l : ℕ} (r : B.lang.Relations l)
     (ts : Fin l → (L.sum B.lang).Term (Empty ⊕ Fin m)) (w : Fin m → A) : Prop :=
-  μ r.1 fun k => (termToL (ts (Fin.cast r.2 k))).realize (Sum.elim isEmptyElim w)
+  μ r.val fun k => (termToL (ts (Fin.cast r.property k))).realize (Sum.elim isEmptyElim w)
 
 /-- The truth value of an arbitrary atom of the kernel. -/
 def atomHolds (μ : B.Assignment A) {m l : ℕ} (R : (L.sum B.lang).Relations l)
@@ -360,7 +360,7 @@ private theorem realizeWith_rel {n l : ℕ} (R : (L.sum B.lang).Relations l)
       rw [relGuard]
       simp only [realize_termToL]
   | inr r =>
-      change μ r.1 (fun j => (ts (Fin.cast r.2 j)).realize (Sum.elim isEmptyElim w)) ↔
+      change μ r.val (fun j => (ts (Fin.cast r.property j)).realize (Sum.elim isEmptyElim w)) ↔
         blockAtom μ r ts w
       rw [blockAtom]
       simp only [realize_termToL]
@@ -487,7 +487,7 @@ def LitSem (s : Bool) :
        | Sum.inr r =>
            (v = Sum.inr ⟨n, ⟨rfl⟩⟩ ∧ x = u ∧
               ((s = false ∧ k = 0) ∨ (s = true ∧ k = 1))) ∨
-           (v = Sum.inl r.1 ∧
+           (v = Sum.inl r.val ∧
               atomLit ts (pref ((le_maxCtx _).trans h) u) x ∧
               ((s = true ∧ k = 0) ∨ (s = false ∧ k = 1))))
   | n, .imp f₁ f₂, h, _, p, k, u, v, x =>
@@ -562,6 +562,7 @@ def padVal (a₀ : A) {n : ℕ} {f : (L.sum B.lang).BoundedFormula Empty n}
     (tv : (B.ι ⊕ Σ m, NodeAt f m) → (Fin D → A) → Prop) : NodeVal A f :=
   fun m q w => tv (Sum.inr ⟨m, q⟩) (pad a₀ w)
 
+set_option linter.longDeclaration false in
 /-- **Clause satisfaction is gate satisfaction**: a valuation of the
 propositional variables makes every clause of the Tseitin encoding true iff
 the valuation it induces on positions (through canonical padding) satisfies

@@ -111,8 +111,8 @@ def blockPairLHom : ((L₀.sum B.lang).sum B.lang) →ᴸ (L₀.sum B.double.lan
   onRelation {_} r :=
     match r with
     | Sum.inl (Sum.inl s) => Sum.inl s
-    | Sum.inl (Sum.inr s) => Sum.inr ⟨Sum.inl s.1, s.2⟩
-    | Sum.inr s => Sum.inr ⟨Sum.inr s.1, s.2⟩
+    | Sum.inl (Sum.inr s) => Sum.inr ⟨Sum.inl s.val, s.property⟩
+    | Sum.inr s => Sum.inr ⟨Sum.inr s.val, s.property⟩
 
 /-- The renaming of a single expansion by a block into the expansion by the
 doubled block, landing in the *first* copy. -/
@@ -124,7 +124,7 @@ def blockFstLHom : (L₀.sum B.lang) →ᴸ (L₀.sum B.double.lang) where
   onRelation {_} r :=
     match r with
     | Sum.inl s => Sum.inl s
-    | Sum.inr s => Sum.inr ⟨Sum.inl s.1, s.2⟩
+    | Sum.inr s => Sum.inr ⟨Sum.inl s.val, s.property⟩
 
 variable {A : Type} [instA : L₀.Structure A]
 

@@ -53,18 +53,18 @@ def domOfSizeEquiv (u : B ≃ A) {AdjB : B → B → Prop} {KB : B → Prop}
     (hadj : ∀ b b', AdjB b b' ↔ AdjA (u b) (u b')) (hK : ∀ b, KB b ↔ KA (u b)) :
     {D : B → Prop // Finite B ∧ DomOfSizeOn AdjB KB D} ≃
       {D : A → Prop // Finite A ∧ DomOfSizeOn AdjA KA D} where
-  toFun D := ⟨fun a => D.1 (u.symm a), u.finite_iff.mp D.2.1, fun v => by
-      rcases D.2.2.1 (u.symm v) with h | ⟨w, hw, hadjw⟩
+  toFun D := ⟨fun a => D.val (u.symm a), u.finite_iff.mp D.property.1, fun v => by
+      rcases D.property.2.1 (u.symm v) with h | ⟨w, hw, hadjw⟩
       · exact Or.inl h
       · have h := (hadj w (u.symm v)).mp hadjw
         exact Or.inr ⟨u w, by simpa using hw, by simpa using h⟩,
-    (ncard_setOf_symm u D.1).symm.trans (D.2.2.2.trans (ncard_setOf_equiv u hK))⟩
-  invFun T := ⟨fun b => T.1 (u b), u.finite_iff.mpr T.2.1, fun v => by
-      rcases T.2.2.1 (u v) with h | ⟨w, hw, hadjw⟩
+    (ncard_setOf_symm u D.val).symm.trans (D.property.2.2.trans (ncard_setOf_equiv u hK))⟩
+  invFun T := ⟨fun b => T.val (u b), u.finite_iff.mpr T.property.1, fun v => by
+      rcases T.property.2.1 (u v) with h | ⟨w, hw, hadjw⟩
       · exact Or.inl h
       · exact Or.inr ⟨u.symm w, by simpa using hw, (hadj _ _).mpr (by simpa using hadjw)⟩,
-    ((ncard_setOf_equiv u (KB := fun b => T.1 (u b)) (KA := T.1) fun _ => Iff.rfl).trans
-      T.2.2.2).trans (ncard_setOf_equiv u hK).symm⟩
+    ((ncard_setOf_equiv u (KB := fun b => T.val (u b)) (KA := T.val) fun _ => Iff.rfl).trans
+      T.property.2.2).trans (ncard_setOf_equiv u hK).symm⟩
   left_inv D := Subtype.ext (funext fun b => by simp)
   right_inv T := Subtype.ext (funext fun a => by simp)
 

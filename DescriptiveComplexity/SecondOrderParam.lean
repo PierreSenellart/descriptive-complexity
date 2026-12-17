@@ -39,7 +39,7 @@ def SOBlock.withParam (B : SOBlock) : SOBlock where
 more. -/
 def SOBlock.paramSym (B : SOBlock) {m : ℕ} (r : B.lang.Relations m) :
     B.withParam.lang.Relations (m + 1) :=
-  ⟨r.1, congrArg (· + 1) r.2⟩
+  ⟨r.val, congrArg (· + 1) r.property⟩
 
 variable {N : Type}
 
@@ -54,14 +54,14 @@ theorem SOBlock.relMap_paramSym (B : SOBlock) (ρ : B.withParam.Assignment N) (c
     (b : B.lang.Relations m) (w : Fin (m + 1) → N) (hw : w 0 = c) :
     (@RelMap B.withParam.lang N (B.withParam.structure ρ) (m + 1) (B.paramSym b) w ↔
       @RelMap B.lang N (B.structure (B.atParam ρ c)) m b fun i => w i.succ) := by
-  have hvec : (fun j => w (Fin.cast (congrArg (· + 1) b.2) j)) =
-      Fin.cons c fun j => w (Fin.cast b.2 j).succ := by
+  have hvec : (fun j => w (Fin.cast (congrArg (· + 1) b.property) j)) =
+      Fin.cons c fun j => w (Fin.cast b.property j).succ := by
     funext j
     refine Fin.cases ?_ (fun k => ?_) j
     · rw [Fin.cons_zero]
       exact (congrArg w (Fin.ext rfl)).trans hw
     · rw [Fin.cons_succ]
       exact congrArg w (Fin.ext rfl)
-  exact iff_of_eq (congrArg (ρ b.1) hvec)
+  exact iff_of_eq (congrArg (ρ b.val) hvec)
 
 end DescriptiveComplexity

@@ -262,6 +262,7 @@ variable (hLoopsIn : (wideData (Univ A R P dt.KIx dt.dd)).ReachesIn wL
         { st with sav := ixMark elt v, tgt := ixMark elt mT }) (ixMark elt v))
       (PR.syElt PR.blank)⟩)
 
+set_option linter.longDeclaration false in
 include hrules hR hlin hix hinj hmono hup htop hbot hv hvi hwkSt hmirSt hbotSt
   hTh hvh hT hTi hgap hwP hwR hwK
   hLoopsIn hbT holdmir in

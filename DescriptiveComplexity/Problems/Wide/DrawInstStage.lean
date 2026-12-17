@@ -307,6 +307,7 @@ variable (hv : WMSetLt WMLe v (RF.cell gbot)) (hvi : WMIncr WMLe v v')
 variable (hwkSt : st.wk = fun r => r = v)
 variable (mD₀ : Univ A R P dt.KIx dt.dd → Prop) (f₀ : dt.CtlIx → A)
 
+set_option linter.longDeclaration false in
 include hrules hR hlin hord hbot hv hvi hwkSt in
 /-- **One copy loop's run**: from its entry checkpoint at the marker to the
 exit phase one cell to its right, the TARGET block of the position holding

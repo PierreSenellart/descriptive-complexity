@@ -82,15 +82,15 @@ def cliqueOfSizeEquiv (u : B ≃ A) {AdjB : B → B → Prop} {KB : B → Prop}
     (hadj : ∀ b b', b ≠ b' → (AdjB b b' ↔ AdjA (u b) (u b'))) (hK : ∀ b, KB b ↔ KA (u b)) :
     {S : B → Prop // Finite B ∧ CliqueOfSizeOn AdjB KB S} ≃
       {S : A → Prop // Finite A ∧ CliqueOfSizeOn AdjA KA S} where
-  toFun S := ⟨fun a => S.1 (u.symm a), u.finite_iff.mp S.2.1, fun x y hx hy hxy => by
+  toFun S := ⟨fun a => S.val (u.symm a), u.finite_iff.mp S.property.1, fun x y hx hy hxy => by
       have h := (hadj (u.symm x) (u.symm y) fun h => hxy (u.symm.injective h)).mp
-        (S.2.2.1 _ _ hx hy fun h => hxy (u.symm.injective h))
+        (S.property.2.1 _ _ hx hy fun h => hxy (u.symm.injective h))
       simpa using h,
-    (ncard_setOf_symm u S.1).symm.trans (S.2.2.2.trans (ncard_setOf_equiv u hK))⟩
-  invFun T := ⟨fun b => T.1 (u b), u.finite_iff.mpr T.2.1,
-    fun b b' hb hb' hne => (hadj b b' hne).mpr (T.2.2.1 _ _ hb hb' (u.injective.ne hne)),
-    ((ncard_setOf_equiv u (KB := fun b => T.1 (u b)) (KA := T.1) fun _ => Iff.rfl).trans
-      T.2.2.2).trans (ncard_setOf_equiv u hK).symm⟩
+    (ncard_setOf_symm u S.val).symm.trans (S.property.2.2.trans (ncard_setOf_equiv u hK))⟩
+  invFun T := ⟨fun b => T.val (u b), u.finite_iff.mpr T.property.1,
+    fun b b' hb hb' hne => (hadj b b' hne).mpr (T.property.2.1 _ _ hb hb' (u.injective.ne hne)),
+    ((ncard_setOf_equiv u (KB := fun b => T.val (u b)) (KA := T.val) fun _ => Iff.rfl).trans
+      T.property.2.2).trans (ncard_setOf_equiv u hK).symm⟩
   left_inv S := Subtype.ext (funext fun b => by simp)
   right_inv T := Subtype.ext (funext fun a => by simp)
 
@@ -110,15 +110,16 @@ def coverComplEquiv (Adjp : A → A → Prop) (Kp : A → Prop) :
     {C : A → Prop // Finite A ∧ CoverOfSizeOn Adjp Kp C} ≃
       {S : A → Prop //
         Finite A ∧ CliqueOfSizeOn (fun x y => ¬Adjp x y) (fun x => ¬Kp x) S} where
-  toFun C := ⟨fun x => ¬C.1 x, C.2.1,
-    fun x y hx hy hxy hadj => (C.2.2.1 x y hxy hadj).elim hx hy, by
-      have := C.2.1
-      exact (ncard_not_eq_iff C.1 Kp).mpr C.2.2.2⟩
-  invFun S := ⟨fun x => ¬S.1 x, S.2.1, fun x y hxy hadj => by
+  toFun C := ⟨fun x => ¬C.val x, C.property.1,
+    fun x y hx hy hxy hadj => (C.property.2.1 x y hxy hadj).elim hx hy, by
+      have := C.property.1
+      exact (ncard_not_eq_iff C.val Kp).mpr C.property.2.2⟩
+  invFun S := ⟨fun x => ¬S.val x, S.property.1, fun x y hxy hadj => by
       by_contra h
-      exact S.2.2.1 x y (not_not.mp (not_or.mp h).1) (not_not.mp (not_or.mp h).2) hxy hadj, by
-      have := S.2.1
-      exact (ncard_not_eq_iff (fun x => ¬S.1 x) Kp).mp (by simpa using S.2.2.2)⟩
+      exact S.property.2.1 x y (not_not.mp (not_or.mp h).1)
+        (not_not.mp (not_or.mp h).2) hxy hadj, by
+      have := S.property.1
+      exact (ncard_not_eq_iff (fun x => ¬S.val x) Kp).mp (by simpa using S.property.2.2)⟩
   left_inv C := Subtype.ext (funext fun x => propext not_not)
   right_inv S := Subtype.ext (funext fun x => propext not_not)
 

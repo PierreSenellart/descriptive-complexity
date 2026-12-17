@@ -100,7 +100,7 @@ def SOBlock.Assignment (B : SOBlock) (A : Type) : Type :=
 def SOBlock.structure (B : SOBlock) {A : Type} (ρ : B.Assignment A) :
     B.lang.Structure A where
   funMap f := isEmptyElim f
-  RelMap := fun {_} r x => ρ r.1 fun j => x (Fin.cast r.2 j)
+  RelMap := fun {_} r x => ρ r.val fun j => x (Fin.cast r.property j)
 
 /-- The base language expanded by the vocabularies of a list of blocks. -/
 def soLang (L : Language.{0, 0}) : List SOBlock → Language.{0, 0}
@@ -170,7 +170,7 @@ def SOBlock.extendEquiv (B : SOBlock) {A A' : Type} [L.Structure A] [L.Structure
       cases R with
       | inl r => exact StrongHomClass.map_rel e r x
       | inr r =>
-        change B.mapAssign e.toEquiv ρ r.1 _ ↔ ρ r.1 _
+        change B.mapAssign e.toEquiv ρ r.val _ ↔ ρ r.val _
         rw [SOBlock.mapAssign]
         refine iff_of_eq (congrArg _ (funext fun j => ?_))
         exact e.toEquiv.symm_apply_apply _ }

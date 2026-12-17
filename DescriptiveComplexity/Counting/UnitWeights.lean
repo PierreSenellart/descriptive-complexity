@@ -110,10 +110,10 @@ theorem weightedWorlds_unitWeight [L.IsRelational] [Finite A] [Nonempty A] (φ :
     IsWeightedWorld ρ ∧ @Sentence.Realize L A (worldStructure ρ) φ}
   have hsum : (∑ᶠ ρ : {ρ : (worldBlock L).Assignment A //
         IsWeightedWorld ρ ∧ @Sentence.Realize L A (worldStructure ρ) φ},
-      ∏ᶠ q : Fact L A, factWeight ρ.1 q) =
+      ∏ᶠ q : Fact L A, factWeight ρ.val q) =
       ∑ᶠ _ : {ρ : (worldBlock L).Assignment A //
         IsWeightedWorld ρ ∧ @Sentence.Realize L A (worldStructure ρ) φ}, 1 :=
-    finsum_congr fun ρ => (finprod_congr fun q => hw ρ.1 q).trans finprod_one
+    finsum_congr fun ρ => (finprod_congr fun q => hw ρ.val q).trans finprod_one
   rw [weightedWorlds_eq_weightSum hlin, possibleWorlds_apply, hsum,
     finsum_eq_sum_of_fintype, Finset.sum_const, Finset.card_univ, smul_eq_mul, mul_one,
     ← Nat.card_eq_fintype_card]

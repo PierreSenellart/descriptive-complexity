@@ -111,7 +111,7 @@ variable {A : Type} [L.Structure A] [LinearOrder A]
 
 /-- The block assignment carrying a point. -/
 def pointAssign (p : X.Map A) : X.pointBlock.Assignment A :=
-  SOBlock.tagAssign p.1.1 p.1.2
+  SOBlock.tagAssign p.val.1 p.val.2
 
 @[simp]
 theorem roundAssign_apply [Finite A] [Nonempty A] (pts : Fin m → X.Map A) (i : Fin m) :
@@ -123,7 +123,7 @@ def IsPointAssign (σ : X.pointBlock.Assignment A) : Prop :=
   ∃ (t : X.Tag) (ρ : X.B.Assignment A), σ = SOBlock.tagAssign t ρ ∧ DomHolds (X := X) (t, ρ)
 
 private theorem isPointAssign_pointAssign (p : X.Map A) : IsPointAssign (pointAssign p) :=
-  ⟨p.1.1, p.1.2, rfl, p.2⟩
+  ⟨p.val.1, p.val.2, rfl, p.property⟩
 
 /-- **A guarded block is a point, existentially.** -/
 theorem exists_point_iff (P : X.pointBlock.Assignment A → Prop) :

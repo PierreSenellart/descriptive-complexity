@@ -67,7 +67,7 @@ omit [LinearOrder A] [Fintype A] in
 /-- The number of variables is at most the number of occurrences. -/
 private theorem card_satOccurs_le
     [Finite A] : Nat.card {x : A // SatOccurs A x} ≤ Nat.card (Occ A) :=
-  Nat.card_le_card_of_injective (fun x => Occ.dummy x.1 x.2 true) fun _ _ h =>
+  Nat.card_le_card_of_injective (fun x => Occ.dummy x.val x.property true) fun _ _ h =>
     Subtype.ext (congrArg Occ.x h)
 
 omit [LinearOrder A] [Fintype A] in
@@ -75,7 +75,7 @@ omit [LinearOrder A] [Fintype A] in
 theorem sharpOneInSat_le [Finite A] : SharpOneInSAT A ≤ 2 ^ Nat.card (Occ A) := by
   rw [sharpOneInSat_apply]
   refine le_trans (Nat.card_le_card_of_injective
-    (fun ν : {ν : A → Prop // OneInModel A ν} => (⟨ν.1, ν.2.2⟩ :
+    (fun ν : {ν : A → Prop // OneInModel A ν} => (⟨ν.val, ν.property.2⟩ :
       {ν : A → Prop // ∀ x, ν x → SatOccurs A x})) fun ν ν' h => Subtype.ext (by
         have := congrArg Subtype.val h
         exact this)) ?_

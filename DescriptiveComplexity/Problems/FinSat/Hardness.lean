@@ -2347,6 +2347,7 @@ private theorem atom_translation [L.IsRelational] [Finite A] [Nonempty A] (ha₀
       push Not at hc
       exact h ⟨_, (hfilt false w).mp hw, hc⟩
 
+set_option linter.longDeclaration false in
 /-- **The translated kernel computes the kernel**: at every position of the
 kernel the node of the encoded sentence at polarity `true` holds exactly when
 the subformula there does, and the node at polarity `false` exactly when it does
@@ -2477,30 +2478,30 @@ theorem gval_kernel [L.IsRelational] [Finite A] [Nonempty A] (ha₀ : IsBot a₀
         have hk : kernelNode φ p.2 = .blockAtom r fun j => termLevel (ts j) := hnode
         have hq : qLevel B φ p = none := by rw [qLevel, hk]
         have he : eqArgs B φ p = none := by rw [eqArgs, hk]
-        have hs : blockSym B φ p = some r.1 := by rw [blockSym, symOf, hk]
+        have hs : blockSym B φ p = some r.val := by rw [blockSym, symOf, hk]
         have hcn : ¬isConn B φ p := by rw [isConn, hk]; exact not_false
         have hba : ∀ (pol : Bool),
-            argTup B φ a₀ r.1 (argAssign B φ v (ndPt B φ a₀ p pol) (Classical.arbitrary M)) =
-              fun j => (Tseitin.termToL (ts (Fin.cast r.2 j))).realize
+            argTup B φ a₀ r.val (argAssign B φ v (ndPt B φ a₀ p pol) (Classical.arbitrary M)) =
+              fun j => (Tseitin.termToL (ts (Fin.cast r.property j))).realize
                 (Sum.elim isEmptyElim (pref hn (envOf B φ a₀ v))) := by
           intro pol
           funext j
-          have hjk : (j : ℕ) < k := lt_of_lt_of_le j.isLt r.2.le
-          obtain ⟨l, hl, hlt⟩ := termLevel_some (B := B) (ts (Fin.cast r.2 j))
+          have hjk : (j : ℕ) < k := lt_of_lt_of_le j.isLt r.property.le
+          obtain ⟨l, hl, hlt⟩ := termLevel_some (B := B) (ts (Fin.cast r.property j))
           have harg : blockArg B φ p (j : ℕ) =
               some ((⟨l, lt_of_lt_of_le hlt hn⟩ : Fin (Tseitin.maxCtx φ)) : ℕ) := by
             rw [blockArg, argOf, hk]
             dsimp only
             rw [dite_eq_left hjk]
             exact hl
-          rw [argTup_argAssign B φ ha₀ v p pol r.1 hs _ j _ harg,
+          rw [argTup_argAssign B φ ha₀ v p pol r.val hs _ j _ harg,
             realize_of_termLevel hl hlt]
           exact (congrArg (fun z => v (dbvarPt B φ a₀ z)) (Fin.ext rfl)).symm
-        obtain ⟨hpos, hneg⟩ := gval_nd_blockAtom B φ ha₀ μ v p r.1 (Classical.arbitrary M)
+        obtain ⟨hpos, hneg⟩ := gval_nd_blockAtom B φ ha₀ μ v p r.val (Classical.arbitrary M)
           hq he hs hcn
         have hR : Tseitin.RealizeWith μ (BoundedFormula.rel (Sum.inr r) ts)
             (pref hn (envOf B φ a₀ v)) ↔
-            μ r.1 fun j => (Tseitin.termToL (ts (Fin.cast r.2 j))).realize
+            μ r.val fun j => (Tseitin.termToL (ts (Fin.cast r.property j))).realize
               (Sum.elim isEmptyElim (pref hn (envOf B φ a₀ v))) :=
           (Tseitin.realizeWith_rel μ (Sum.inr r) ts _).trans Iff.rfl
         rw [hR]

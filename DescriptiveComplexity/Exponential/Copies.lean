@@ -134,7 +134,8 @@ def twoLHom' : (L.sum (B.replicate 2).lang) →ᴸ ((L.sum B.lang).sum B.lang) w
     match r with
     | Sum.inl s => Sum.inl (Sum.inl s)
     | Sum.inr s =>
-        if s.1.1 = 0 then Sum.inl (Sum.inr ⟨s.1.2, s.2⟩) else Sum.inr ⟨s.1.2, s.2⟩
+        if s.val.1 = 0 then Sum.inl (Sum.inr ⟨s.val.2, s.property⟩)
+          else Sum.inr ⟨s.val.2, s.property⟩
 
 theorem twoLHom'_isExpansionOn (ρs : Fin 2 → B.Assignment A) :
     @LHom.IsExpansionOn _ _ (B.twoLHom' L) A

@@ -109,8 +109,8 @@ theorem ACIT_mem_coRP : ACIT ∈ coRP := by
   by_cases hz : ComputesZero A
   · have h0 : Nat.card {ρ : pitB.Assignment A // @Accepts A _ (pitB.structure ρ) _ _} = 0 :=
       Nat.card_eq_zero.mpr (Or.inl ⟨fun ρ => by
-        let := pitB.structure ρ.1
-        exact not_accepts hz ρ.2⟩)
+        let := pitB.structure ρ.val
+        exact not_accepts hz ρ.property⟩)
     rw [h0]
     exact ⟨Or.inl rfl, iff_of_false (not_not.mpr hz) fun h => h rfl⟩
   · by_cases hn : 1 < Nat.card A
@@ -118,8 +118,8 @@ theorem ACIT_mem_coRP : ACIT ∈ coRP := by
       refine ⟨Or.inr (by omega), iff_of_true hz (by omega)⟩
     · have hall : Nat.card {ρ : pitB.Assignment A // ¬@Accepts A _ (pitB.structure ρ) _ _} = 0 :=
         Nat.card_eq_zero.mpr (Or.inl ⟨fun ρ => by
-          let := pitB.structure ρ.1
-          exact ρ.2 (accepts_of_card_le_one hz hn)⟩)
+          let := pitB.structure ρ.val
+          exact ρ.property (accepts_of_card_le_one hz hn)⟩)
       refine ⟨Or.inr (by omega), iff_of_true hz (by omega)⟩
 
 end DescriptiveComplexity

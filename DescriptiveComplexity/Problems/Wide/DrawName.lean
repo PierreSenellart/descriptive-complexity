@@ -277,9 +277,9 @@ theorem blk_encAsgTup_iff (hzo : zero ≠ one)
     (hp : wmBlk m (Tag.arg (toLex b) : Tag R' P' dt.KIx) =
       encMap dt.ly zero one p)
     (i : dt.X.B.ι) (w : Fin (dt.X.B.arity i) → A) :
-    regBit m (wmSeg (dt.blkElt b (encAsgTup dt.ly zero one i w))) ↔ p.1.2 i w := by
+    regBit m (wmSeg (dt.blkElt b (encAsgTup dt.ly zero one i w))) ↔ p.val.2 i w := by
   rw [dt.regBit_blkElt hlin, hp]
-  exact mem_encPt_asg dt.ly hzo p.1 i w
+  exact mem_encPt_asg dt.ly hzo p.val i w
 
 omit [LinearOrder R'] [LinearOrder P'] in
 /-- **A tag witness's question is the point's tag test.** -/
@@ -290,9 +290,9 @@ theorem blk_encTagTup_iff (hzo : zero ≠ one)
     (hp : wmBlk m (Tag.arg (toLex b) : Tag R' P' dt.KIx) =
       encMap dt.ly zero one p)
     (t : dt.X.Tag) :
-    regBit m (wmSeg (dt.blkElt b (encTagTup dt.ly zero one t))) ↔ p.1.1 = t := by
+    regBit m (wmSeg (dt.blkElt b (encTagTup dt.ly zero one t))) ↔ p.val.1 = t := by
   rw [dt.regBit_blkElt hlin, hp]
-  exact mem_encPt_tag dt.ly hzo p.1 t
+  exact mem_encPt_tag dt.ly hzo p.val t
 
 end Read
 

@@ -297,8 +297,8 @@ noncomputable def ptInterpEquiv :
     letI := X.ptReduct M
     X.clsPart (X.markPtSet M) ≃[X.E] (X.ptInterp).MapRel M :=
   letI := X.ptReduct M
-  { toFun := fun y => ⟨((), fun _ => y.1), (mem_ptInterp_dom () _).mpr y.2⟩
-    invFun := fun z => ⟨z.1.2 0, (mem_ptInterp_dom () _).mp z.2⟩
+  { toFun := fun y => ⟨((), fun _ => y.val), (mem_ptInterp_dom () _).mpr y.property⟩
+    invFun := fun z => ⟨z.val.2 0, (mem_ptInterp_dom () _).mp z.property⟩
     left_inv := fun _ => rfl
     right_inv := fun z => Subtype.ext (Prod.ext rfl (funext fun i => by
       fin_cases i

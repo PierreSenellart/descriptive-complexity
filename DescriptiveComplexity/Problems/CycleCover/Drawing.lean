@@ -53,7 +53,7 @@ variable {A : Type} [Language.sat.Structure A] [LinearOrder A]
 
 /-- The universe of the interpretation of the occurrences is the occurrences. -/
 noncomputable def occInterpEquiv : occInterp.MapRel A ≃ Occ A where
-  toFun p := occOf p.1.1.1 p.1.1.2 (p.1.2 0) (p.1.2 1) (realize_occDomF.mp p.2)
+  toFun p := occOf p.val.1.1 p.val.1.2 (p.val.2 0) (p.val.2 1) (realize_occDomF.mp p.property)
   invFun o := ⟨(occTag o, ![(occPair o).1, (occPair o).2]), by
     have h := occDom_occTag o
     exact realize_occDomF.mpr (by simpa using h)⟩
@@ -79,8 +79,8 @@ private noncomputable def levelOfPos (q : Occ A × Fin 3) : Level A :=
 
 private theorem levelOfPos_injective : Function.Injective (levelOfPos (A := A)) := by
   rintro ⟨o, k⟩ ⟨o', k'⟩ h
-  have h1 := congrArg (fun ℓ : Level A => ℓ.1.1) h
-  have h2 := congrArg (fun ℓ : Level A => ℓ.1.2) h
+  have h1 := congrArg (fun ℓ : Level A => ℓ.val.1) h
+  have h2 := congrArg (fun ℓ : Level A => ℓ.val.2) h
   change LevelTag.pos (occTag o) k = LevelTag.pos (occTag o') k' at h1
   change ![(occPair o).1, (occPair o).2] = ![(occPair o').1, (occPair o').2] at h2
   obtain ⟨ht, hk⟩ := Prod.mk.inj (Option.some.inj h1)
@@ -187,7 +187,8 @@ def pin (p : A × A) : Fin 6 → A :=
 
 /-- The tuple of a rung. -/
 noncomputable def rungTuple (q : RungA A) : Fin 6 → A :=
-  ![(vPair q.src).1, (vPair q.src).2, (vPair q.tgt).1, (vPair q.tgt).2, q.lvl.1.2 0, q.lvl.1.2 1]
+  ![(vPair q.src).1, (vPair q.src).2, (vPair q.tgt).1, (vPair q.tgt).2, q.lvl.val.2 0,
+    q.lvl.val.2 1]
 
 /-- The least element. -/
 noncomputable def least : A := univ.min' univ_nonempty
@@ -210,17 +211,17 @@ noncomputable def drawEquiv : drawInterp.MapRel A ≃ (V A ⊕ RungA A) ⊕ Unit
         change (drawDomF (Sum.inl (Sum.inl (vTag n)))).Realize (pin (vPair n))
         rw [realize_drawDomF_base]
         exact ⟨vDom_vTag n, rfl, rfl, rfl, rfl⟩⟩
-    | Sum.inl (Sum.inr q) => ⟨(Sum.inl (Sum.inr (vTag q.src, vTag q.tgt, q.lvl.1.1, q.idx)),
+    | Sum.inl (Sum.inr q) => ⟨(Sum.inl (Sum.inr (vTag q.src, vTag q.tgt, q.lvl.val.1, q.idx)),
         rungTuple q), by
-        change (drawDomF (Sum.inl (Sum.inr (vTag q.src, vTag q.tgt, q.lvl.1.1, q.idx)))).Realize
+        change (drawDomF (Sum.inl (Sum.inr (vTag q.src, vTag q.tgt, q.lvl.val.1, q.idx)))).Realize
           (rungTuple q)
         rw [realize_drawDomF_rung]
         refine ⟨vDom_vTag q.src, vDom_vTag q.tgt, levelDom_of q.lvl, fun h h' h'' => ?_⟩
         change q.idx.val < widths attachedM (vOf (vTag q.src) (vPair q.src).1
           (vPair q.src).2 h) (vOf (vTag q.tgt) (vPair q.tgt).1 (vPair q.tgt).2 h')
-          (mkLevel q.lvl.1.1 (q.lvl.1.2 0) (q.lvl.1.2 1) h'')
+          (mkLevel q.lvl.val.1 (q.lvl.val.2 0) (q.lvl.val.2 1) h'')
         rw [vOf_vTag, vOf_vTag, mkLevel_eq]
-        exact q.2⟩
+        exact q.property⟩
     | Sum.inr () => ⟨(Sum.inr (), fun _ => least), by
         change (drawDomF (Sum.inr ())).Realize fun _ => least
         rw [realize_drawDomF_extra]
@@ -243,7 +244,7 @@ noncomputable def drawEquiv : drawInterp.MapRel A ≃ (V A ⊕ RungA A) ⊕ Unit
     · have h := realize_drawDomF_rung.mp hw
       refine Subtype.ext (Prod.ext ?_ (funext fun i => ?_))
       · change Sum.inl (Sum.inr (vTag (vOf t (w 0) (w 1) h.1), vTag (vOf t' (w 2) (w 3) h.2.1),
-          (mkLevel l (w 4) (w 5) h.2.2.1).1.1, j)) = _
+          (mkLevel l (w 4) (w 5) h.2.2.1).val.1, j)) = _
         rw [vTag_vOf, vTag_vOf]
         rfl
       · change rungTuple ⟨(vOf t (w 0) (w 1) h.1, vOf t' (w 2) (w 3) h.2.1,
@@ -293,8 +294,8 @@ private theorem mkLevel_eq_iff {t t' : LevelTag} {c x c' x' : A} (h : LevelDom t
     mkLevel t c x h = mkLevel t' c' x' h' ↔ t = t' ∧ (c, x) = (c', x') := by
   constructor
   · intro he
-    have h1 := congrArg (fun ℓ : Level A => ℓ.1.1) he
-    have h2 := congrArg (fun ℓ : Level A => ℓ.1.2) he
+    have h1 := congrArg (fun ℓ : Level A => ℓ.val.1) he
+    have h2 := congrArg (fun ℓ : Level A => ℓ.val.2) he
     exact ⟨h1, Prod.ext (congrFun h2 0) (congrFun h2 1)⟩
   · rintro ⟨rfl, h2⟩
     obtain ⟨rfl, rfl⟩ := Prod.mk.inj h2
@@ -318,13 +319,13 @@ def DrawEdge (y y' : (V A ⊕ RungA A) ⊕ Unit) : Prop :=
   | _, _ => False
 
 private theorem drawEquiv_symm_node (n : V A) :
-    (drawEquiv.symm (Sum.inl (Sum.inl n)) : drawInterp.MapRel A).1 =
+    (drawEquiv.symm (Sum.inl (Sum.inl n)) : drawInterp.MapRel A).val =
       (Sum.inl (Sum.inl (vTag n)), pin (vPair n)) :=
   rfl
 
 private theorem drawEquiv_symm_rung (q : RungA A) :
-    (drawEquiv.symm (Sum.inl (Sum.inr q)) : drawInterp.MapRel A).1 =
-      (Sum.inl (Sum.inr (vTag q.src, vTag q.tgt, q.lvl.1.1, q.idx)), rungTuple q) :=
+    (drawEquiv.symm (Sum.inl (Sum.inr q)) : drawInterp.MapRel A).val =
+      (Sum.inl (Sum.inr (vTag q.src, vTag q.tgt, q.lvl.val.1, q.idx)), rungTuple q) :=
   rfl
 
 /-- **The arcs of the drawing are the edges of the ladder graph**, and the
@@ -338,9 +339,9 @@ theorem drawArc_iff (y y' : (V A ⊕ RungA A) ⊕ Unit) :
   · -- node to rung
     set v : Fin 2 × Fin 6 → A := fun pr =>
       ((![drawEquiv.symm (Sum.inl (Sum.inl n)), drawEquiv.symm (Sum.inl (Sum.inr q'))] :
-        Fin 2 → drawInterp.MapRel A) pr.1).1.2 pr.2 with hv
+        Fin 2 → drawInterp.MapRel A) pr.1).val.2 pr.2 with hv
     change (drawArcF (Sum.inl (Sum.inl (vTag n)))
-      (Sum.inl (Sum.inr (vTag q'.src, vTag q'.tgt, q'.lvl.1.1, q'.idx)))).Realize v ↔
+      (Sum.inl (Sum.inr (vTag q'.src, vTag q'.tgt, q'.lvl.val.1, q'.idx)))).Realize v ↔
       LadderEdge 3 (widths attachedM) (Sum.inl n) (Sum.inr q')
     rw [ladderEdge_inl_inr]
     simp only [drawArcF]
@@ -348,7 +349,7 @@ theorem drawArc_iff (y y' : (V A ⊕ RungA A) ⊕ Unit) :
     · rw [Formula.realize_inf, Formula.realize_inf, realize_eqF, realize_eqF,
         realize_levelMinF (v := v) (c := (1, 4)) (x := (1, 5)) (levelDom_of q'.lvl)]
       change (vPair n).1 = (vPair q'.src).1 ∧ (vPair n).2 = (vPair q'.src).2 ∧
-        mkLevel q'.lvl.1.1 (q'.lvl.1.2 0) (q'.lvl.1.2 1) (levelDom_of q'.lvl) = ⊥ ↔
+        mkLevel q'.lvl.val.1 (q'.lvl.val.2 0) (q'.lvl.val.2 1) (levelDom_of q'.lvl) = ⊥ ↔
         q'.src = n ∧ q'.lvl = ⊥
       rw [mkLevel_eq]
       rw [v_eq_iff, ← ht]
@@ -363,8 +364,8 @@ theorem drawArc_iff (y y' : (V A ⊕ RungA A) ⊕ Unit) :
   · -- rung to node
     set v : Fin 2 × Fin 6 → A := fun pr =>
       ((![drawEquiv.symm (Sum.inl (Sum.inr q)), drawEquiv.symm (Sum.inl (Sum.inl n'))] :
-        Fin 2 → drawInterp.MapRel A) pr.1).1.2 pr.2 with hv
-    change (drawArcF (Sum.inl (Sum.inr (vTag q.src, vTag q.tgt, q.lvl.1.1, q.idx)))
+        Fin 2 → drawInterp.MapRel A) pr.1).val.2 pr.2 with hv
+    change (drawArcF (Sum.inl (Sum.inr (vTag q.src, vTag q.tgt, q.lvl.val.1, q.idx)))
       (Sum.inl (Sum.inl (vTag n')))).Realize v ↔
       LadderEdge 3 (widths attachedM) (Sum.inr q) (Sum.inl n')
     rw [ladderEdge_inr_inl]
@@ -373,7 +374,7 @@ theorem drawArc_iff (y y' : (V A ⊕ RungA A) ⊕ Unit) :
     · rw [Formula.realize_inf, Formula.realize_inf, realize_eqF, realize_eqF,
         realize_levelMaxF (v := v) (c := (0, 4)) (x := (0, 5)) (levelDom_of q.lvl)]
       change (vPair q.tgt).1 = (vPair n').1 ∧ (vPair q.tgt).2 = (vPair n').2 ∧
-        mkLevel q.lvl.1.1 (q.lvl.1.2 0) (q.lvl.1.2 1) (levelDom_of q.lvl) = ⊤ ↔
+        mkLevel q.lvl.val.1 (q.lvl.val.2 0) (q.lvl.val.2 1) (levelDom_of q.lvl) = ⊤ ↔
         q.tgt = n' ∧ q.lvl = ⊤
       rw [mkLevel_eq]
       rw [v_eq_iff, ht]
@@ -386,9 +387,9 @@ theorem drawArc_iff (y y' : (V A ⊕ RungA A) ⊕ Unit) :
   · -- rung to rung
     set v : Fin 2 × Fin 6 → A := fun pr =>
       ((![drawEquiv.symm (Sum.inl (Sum.inr q)), drawEquiv.symm (Sum.inl (Sum.inr q'))] :
-        Fin 2 → drawInterp.MapRel A) pr.1).1.2 pr.2 with hv
-    change (drawArcF (Sum.inl (Sum.inr (vTag q.src, vTag q.tgt, q.lvl.1.1, q.idx)))
-      (Sum.inl (Sum.inr (vTag q'.src, vTag q'.tgt, q'.lvl.1.1, q'.idx)))).Realize v ↔
+        Fin 2 → drawInterp.MapRel A) pr.1).val.2 pr.2 with hv
+    change (drawArcF (Sum.inl (Sum.inr (vTag q.src, vTag q.tgt, q.lvl.val.1, q.idx)))
+      (Sum.inl (Sum.inr (vTag q'.src, vTag q'.tgt, q'.lvl.val.1, q'.idx)))).Realize v ↔
       LadderEdge 3 (widths attachedM) (Sum.inr q) (Sum.inr q')
     rw [ladderEdge_inr_inr]
     simp only [drawArcF, Formula.realize_sup]
@@ -396,13 +397,13 @@ theorem drawArc_iff (y y' : (V A ⊕ RungA A) ⊕ Unit) :
     simp only [realize_eqF, Formula.realize_inf]
     rw [realize_levelCovF (v := v) (c := (0, 4)) (x := (0, 5)) (c' := (1, 4)) (x' := (1, 5))
       (levelDom_of q.lvl) (levelDom_of q'.lvl)]
-    change ((vTag q.src, vTag q.tgt, q.lvl.1.1, q.idx) =
-        (vTag q'.src, vTag q'.tgt, q'.lvl.1.1, q'.idx) ∧ ∀ i, rungTuple q i = rungTuple q' i) ∨
+    change ((vTag q.src, vTag q.tgt, q.lvl.val.1, q.idx) =
+        (vTag q'.src, vTag q'.tgt, q'.lvl.val.1, q'.idx) ∧ ∀ i, rungTuple q i = rungTuple q' i) ∨
       ((vTag q.src = vTag q'.src ∧ vTag q.tgt = vTag q'.tgt) ∧
         (vPair q.src).1 = (vPair q'.src).1 ∧ (vPair q.src).2 = (vPair q'.src).2 ∧
         (vPair q.tgt).1 = (vPair q'.tgt).1 ∧ (vPair q.tgt).2 = (vPair q'.tgt).2 ∧
-        mkLevel q.lvl.1.1 (q.lvl.1.2 0) (q.lvl.1.2 1) (levelDom_of q.lvl) ⋖
-          mkLevel q'.lvl.1.1 (q'.lvl.1.2 0) (q'.lvl.1.2 1) (levelDom_of q'.lvl)) ↔ _
+        mkLevel q.lvl.val.1 (q.lvl.val.2 0) (q.lvl.val.2 1) (levelDom_of q.lvl) ⋖
+          mkLevel q'.lvl.val.1 (q'.lvl.val.2 0) (q'.lvl.val.2 1) (levelDom_of q'.lvl)) ↔ _
     rw [mkLevel_eq, mkLevel_eq]
     constructor
     · rintro (⟨htags, hw⟩ | ⟨⟨hs, ht⟩, h0, h1, h2, h3, hc⟩)
@@ -424,12 +425,12 @@ theorem drawArc_iff (y y' : (V A ⊕ RungA A) ⊕ Unit) :
         exact ⟨⟨congrArg vTag hs, congrArg vTag ht⟩, congrArg (fun n => (vPair n).1) hs,
           congrArg (fun n => (vPair n).2) hs, congrArg (fun n => (vPair n).1) ht,
           congrArg (fun n => (vPair n).2) ht, hc⟩
-  · change (drawArcF (Sum.inl (Sum.inr (vTag q.src, vTag q.tgt, q.lvl.1.1, q.idx)))
+  · change (drawArcF (Sum.inl (Sum.inr (vTag q.src, vTag q.tgt, q.lvl.val.1, q.idx)))
       (Sum.inr ())).Realize _ ↔ _
     exact iff_of_false (by simp [drawArcF]) (by simp [DrawEdge])
   · change (drawArcF (Sum.inr ()) (Sum.inl (Sum.inl (vTag n')))).Realize _ ↔ _
     exact iff_of_false (by simp [drawArcF]) (by simp [DrawEdge])
-  · change (drawArcF (Sum.inr ()) (Sum.inl (Sum.inr (vTag q'.src, vTag q'.tgt, q'.lvl.1.1,
+  · change (drawArcF (Sum.inr ()) (Sum.inl (Sum.inr (vTag q'.src, vTag q'.tgt, q'.lvl.val.1,
       q'.idx)))).Realize _ ↔ _
     exact iff_of_false (by simp [drawArcF]) (by simp [DrawEdge])
   · change (drawArcF (Sum.inr ()) (Sum.inr ())).Realize _ ↔ _

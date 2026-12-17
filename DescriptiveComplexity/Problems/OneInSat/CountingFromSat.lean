@@ -677,18 +677,18 @@ input**, bijectively. -/
 noncomputable def modelEquiv :
     {ν : A → Prop // SatModel A ν} ≃
       {μ : interp.Map A → Prop // OneInModel (interp.Map A) μ} where
-  toFun ν := ⟨fun e => canon ν.1 e ∧ SatOccurs (interp.Map A) e,
+  toFun ν := ⟨fun e => canon ν.val e ∧ SatOccurs (interp.Map A) e,
     oneInModel_restrict (oneInProper_iff_gateVal.mpr
-      (gateVal_canon (SharpSatToThreeSat.satModel_occ ν.2)))⟩
-  invFun μ := ⟨varVal μ.1, by
-    have hpv := (oneInProper_iff_gateVal.mp μ.2.1).prefixVal
+      (gateVal_canon (SharpSatToThreeSat.satModel_occ ν.property)))⟩
+  invFun μ := ⟨varVal μ.val, by
+    have hpv := (oneInProper_iff_gateVal.mp μ.property.1).prefixVal
     refine ⟨fun c hc => ?_, fun x hx => ?_⟩
     · obtain ⟨x, s, hocc, hT⟩ := hpv.exists_litTrue hc
       cases s
       · exact ⟨x, Or.inr ⟨hocc.2, hT⟩⟩
       · exact ⟨x, Or.inl ⟨hocc.2, hT⟩⟩
     · exact (SharpSatToThreeSat.satOccurs_iff_occIn x).mpr
-        ((satOccurs_iff _ _).mp (μ.2.2 _ hx)).2⟩
+        ((satOccurs_iff _ _).mp (μ.property.2 _ hx)).2⟩
   left_inv := by
     rintro ⟨ν, hν⟩
     refine Subtype.ext (funext fun x => propext ⟨fun h => h.1, fun h => ⟨h, ?_⟩⟩)

@@ -473,7 +473,7 @@ private theorem ixGatedAt_iff_isEnc (RF : RegFile (Univ A R P dt.KIx dt.dd))
       intro hb hm
       exact hdiag hb (by rw [ixAddr_id] at *; exact hm)
     · obtain ⟨p, hp⟩ := henc ℓ
-      have htagEq : dt.ixTagAt (PR := PR) (elt := elt) j st ℓ = p.1.1 :=
+      have htagEq : dt.ixTagAt (PR := PR) (elt := elt) j st ℓ = p.val.1 :=
         dt.dspTagOf_encMap hzo hp
       refine ⟨fun t' => ?_, ?_⟩
       · rw [htagEq]
@@ -536,7 +536,7 @@ private theorem ixIGPassP_iff_isEnc
           ∃ (i : dt.X.B.ι) (w : Fin (dt.X.B.arity i) → A),
             (elt u).2 = encAsgTup dt.ly PR.zero PR.one i w := by
         rcases hmem with h | ⟨i, w, -, h⟩
-        · exact Or.inl ⟨p.1.1, h⟩
+        · exact Or.inl ⟨p.val.1, h⟩
         · exact Or.inr ⟨i, w, h⟩
       refine ⟨?_, ?_⟩
       · rcases hshape with ⟨t, ht⟩ | ⟨i, w, hw⟩

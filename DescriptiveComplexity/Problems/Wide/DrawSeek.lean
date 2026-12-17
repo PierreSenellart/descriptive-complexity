@@ -74,6 +74,7 @@ variable {PR : Prog A R P Q W K dd}
 
 /-! ### The seek at an arbitrary file -/
 
+set_option linter.longDeclaration false in
 theorem reachesIn_ixSeekTo {I : Type} [Finite I] {ile : I → I → Prop}
     (F : IxFile (Univ A R P K dd) I ile) (hR : PR.table.Reads)
     (hlin : IsLinOrd (WMLe (A := Univ A R P K dd))) (hix : IsLinOrd ile)
@@ -355,6 +356,7 @@ theorem reachesIn_ixSeekTo {I : Type} [Finite I] {ile : I → I → Prop}
   rw [wideRank_bot hlin, Nat.sub_zero]
   omega
 
+set_option linter.longDeclaration false in
 /-- **The seek loop**, the budget forgotten. -/
 theorem reaches_fileSeekTo (F : RegFile (Univ A R P K dd)) (hR : PR.table.Reads)
     (hlin : IsLinOrd (WMLe (A := Univ A R P K dd)))

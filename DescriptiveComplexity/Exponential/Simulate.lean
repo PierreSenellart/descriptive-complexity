@@ -171,7 +171,7 @@ private theorem realize_slotTagF {s : PtSlot X H} {σ : H.Assignment A} {p : X.P
 
 private theorem realize_slotGuardF (s : PtSlot X H) (σ : H.Assignment A) :
     (@Sentence.Realize _ A (H.structure₁ (L := L.sum Language.order) σ) (slotGuardF s) ↔
-      ∃ p : X.Map A, s.At σ p.1) := by
+      ∃ p : X.Map A, s.At σ p.val) := by
   refine (s.realize_lhom σ _).trans ?_
   refine (realize_pointGuardF (X := X) (s.read σ)).trans ?_
   constructor
@@ -489,7 +489,7 @@ private theorem cfgSlot_read (s : S) (μ : (repMerged X.pointBlock k).Assignment
 
 /-- **The `i`-th round of a configuration holds the `i`-th point.** -/
 private theorem cfgSlot_at (s : S) (pts : Fin k → X.Map A) (i : Fin k) :
-    (cfgSlot X k S i).At (cfgAssign X k S s pts) (pts i).1 :=
+    (cfgSlot X k S i).At (cfgAssign X k S s pts) (pts i).val :=
   homAssign_roundOneIx i X (roundAssign pts)
 
 omit [L.Structure A] [LinearOrder A] in
@@ -531,7 +531,7 @@ private theorem realize_cfgGuardF (σ : (cfgBlock X k S).Assignment A) :
   · rintro ⟨htag, hrounds⟩
     obtain ⟨s, μ, rfl⟩ := (SOBlock.realize_tagGuardF (L := L.sum Language.order) σ).mp htag
     have hpt : ∀ i : Fin k, ∃ p : X.Map A,
-        (cfgSlot X k S i).At (SOBlock.tagAssign s μ) p.1 := fun i =>
+        (cfgSlot X k S i).At (SOBlock.tagAssign s μ) p.val := fun i =>
       (realize_slotGuardF _ _).mp (hrounds _ (List.mem_map.mpr ⟨i, List.mem_finRange i, rfl⟩))
     choose pts hpts using hpt
     obtain ⟨ρs, rfl⟩ := repBlockAssign_surjective X.pointBlock A k μ
@@ -539,7 +539,7 @@ private theorem realize_cfgGuardF (σ : (cfgBlock X k S).Assignment A) :
       funext i
       have h : (cfgSlot X k S i).read
           (SOBlock.tagAssign s (repBlockAssign X.pointBlock A k ρs)) =
-            SOBlock.tagAssign (pts i).1.1 (pts i).1.2 := hpts i
+            SOBlock.tagAssign (pts i).val.1 (pts i).val.2 := hpts i
       rw [cfgSlot_read, homAssign_roundOneIx] at h
       exact h
     exact ⟨s, pts,
@@ -623,8 +623,8 @@ omit [Finite A] [Nonempty A] in
 /-- With a trivial domain, quantifying over the points of the expanded universe
 is quantifying over every tagged assignment. -/
 private theorem forall_point_of_total (htot : ∀ p : X.Point A, DomHolds (X := X) p)
-    (P : X.Point A → Prop) : (∀ q : X.Map A, P q.1) ↔ ∀ q : X.Point A, P q :=
-  ⟨fun h q => h ⟨q, htot q⟩, fun h q => h q.1⟩
+    (P : X.Point A → Prop) : (∀ q : X.Map A, P q.val) ↔ ∀ q : X.Point A, P q :=
+  ⟨fun h q => h ⟨q, htot q⟩, fun h q => h q.val⟩
 
 private theorem realize_testF (s : M.State) (pts : Fin k → X.Map A)
     {φ : (X.E.sum Language.order).Formula (Fin k)} (hqf : φ.IsQF) :
@@ -678,13 +678,13 @@ private theorem realize_moveF (htot : ∀ p : X.Point A, DomHolds (X := X) p)
       mv.Holds x j (y j)) := by
   let := X.mapLinearOrder A
   have hx : ∀ i : Fin k, (stepSlot X k M.State 0 i).At
-      ((cfgBlock X k M.State).replicateAssign σs) (x i).1 := by
+      ((cfgBlock X k M.State).replicateAssign σs) (x i).val := by
     intro i
     refine stepSlot_at X k M.State σs 0 i ?_
     rw [h₀]
     exact cfgSlot_at X k M.State s₀ x i
   have hy : ∀ i : Fin k, (stepSlot X k M.State 1 i).At
-      ((cfgBlock X k M.State).replicateAssign σs) (y i).1 := by
+      ((cfgBlock X k M.State).replicateAssign σs) (y i).val := by
     intro i
     refine stepSlot_at X k M.State σs 1 i ?_
     rw [h₁]
@@ -695,21 +695,21 @@ private theorem realize_moveF (htot : ∀ p : X.Point A, DomHolds (X := X) p)
     exact ⟨fun h => (Subtype.ext h).symm, fun h => congrArg Subtype.val h.symm⟩
   | toMin =>
     refine (realize_minPtF (hy j)).trans ?_
-    exact (forall_point_of_total htot fun q => (X.pointLinearOrder A).le (y j).1 q).symm
+    exact (forall_point_of_total htot fun q => (X.pointLinearOrder A).le (y j).val q).symm
   | toMax =>
     refine (realize_maxPtF (hy j)).trans ?_
-    exact (forall_point_of_total htot fun q => (X.pointLinearOrder A).le q (y j).1).symm
+    exact (forall_point_of_total htot fun q => (X.pointLinearOrder A).le q (y j).val).symm
   | copy i =>
     refine (realize_eqPtF (hx i) (hy j)).trans ?_
     exact ⟨fun h => (Subtype.ext h).symm, fun h => congrArg Subtype.val h.symm⟩
   | succ i =>
     refine (realize_covPtF (hx i) (hy j)).trans (and_congr Iff.rfl ?_)
     exact (forall_point_of_total htot fun q =>
-      ¬((X.pointLinearOrder A).lt (x i).1 q ∧ (X.pointLinearOrder A).lt q (y j).1)).symm
+      ¬((X.pointLinearOrder A).lt (x i).val q ∧ (X.pointLinearOrder A).lt q (y j).val)).symm
   | pred i =>
     refine (realize_covPtF (hy j) (hx i)).trans (and_congr Iff.rfl ?_)
     exact (forall_point_of_total htot fun q =>
-      ¬((X.pointLinearOrder A).lt (y j).1 q ∧ (X.pointLinearOrder A).lt q (x i).1)).symm
+      ¬((X.pointLinearOrder A).lt (y j).val q ∧ (X.pointLinearOrder A).lt q (x i).val)).symm
 
 private theorem realize_transF (htot : ∀ p : X.Point A, DomHolds (X := X) p)
     (σs : Fin 2 → (cfgBlock X k M.State).Assignment A) (s : M.State) (x : Fin k → X.Map A)
@@ -818,13 +818,13 @@ private theorem isSrc_autoSpec (htot : ∀ p : X.Point A, DomHolds (X := X) p)
     rw [realize_listInf]
     constructor
     · intro h j
-      exact (forall_point_of_total htot fun q => (X.pointLinearOrder A).le (x j).1 q).mpr
+      exact (forall_point_of_total htot fun q => (X.pointLinearOrder A).le (x j).val q).mpr
         ((realize_minPtF (cfgSlot_at X k M.State s x j)).mp
           (h _ (List.mem_map.mpr ⟨j, List.mem_finRange j, rfl⟩)))
     · intro h ψ hψ
       obtain ⟨j, -, rfl⟩ := List.mem_map.mp hψ
       exact (realize_minPtF (cfgSlot_at X k M.State s x j)).mpr
-        ((forall_point_of_total htot fun q => (X.pointLinearOrder A).le (x j).1 q).mp (h j))
+        ((forall_point_of_total htot fun q => (X.pointLinearOrder A).le (x j).val q).mp (h j))
   let := (cfgBlock X k M.State).structure₁ (L := L.sum Language.order) σ
   change (@Formula.Realize _ A _ _
     ((ctrlF X k M.State M.start ⊓ cfgGuardF X k M.State) ⊓

@@ -47,9 +47,9 @@ def exactCoverEquiv (A : Type) [Language.setSystem.Structure A] :
         @Sentence.Realize setFamilySOLang A
           (@sumStructure _ _ A _ (familyGuessBlock.structure ρ)) sharpExactCoverKernel} ≃
       {G : A → Prop // ExactCoverBy (SSElem (A := A)) SSFam SSMem G} where
-  toFun ρ := ⟨fun s => ρ.1 .guess ![s], ((realize_sharpExactCoverKernel ρ.1).mp ρ.2).1⟩
-  invFun G := ⟨familyGuessOf G.1,
-    (realize_sharpExactCoverKernel _).mpr ⟨G.2, fun _ _ h => h⟩⟩
+  toFun ρ := ⟨fun s => ρ.val .guess ![s], ((realize_sharpExactCoverKernel ρ.val).mp ρ.property).1⟩
+  invFun G := ⟨familyGuessOf G.val,
+    (realize_sharpExactCoverKernel _).mpr ⟨G.property, fun _ _ h => h⟩⟩
   left_inv := by
     rintro ⟨ρ, hρ⟩
     have hinj := ((realize_sharpExactCoverKernel ρ).mp hρ).2

@@ -446,7 +446,7 @@ theorem DP_subset_PP : DP ⊆ PP := by
   refine ⟨B, φ, _, prodKernel B' B φ' ⊤, fun A _ _ _ _ => ⟨trivial, ?_⟩⟩
   rw [witnessCount_prodKernel]
   have hle : witnessCount B φ A ≤ witnessCount (L := L.sum Language.order) B ⊤ A :=
-    Nat.card_le_card_of_injective (fun w => ⟨w.1, by intro hh; exact hh⟩)
+    Nat.card_le_card_of_injective (fun w => ⟨w.val, by intro hh; exact hh⟩)
       fun w w' h => Subtype.ext (Subtype.mk.inj h)
   refine (hST A).trans ((and_congr (hφ A).2 (hφ' A).2).trans ?_)
   change 0 < witnessCount B φ A ∧ witnessCount B' φ' A = 0 ↔

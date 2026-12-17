@@ -70,17 +70,17 @@ private def fasOfSizeOnEmbEquiv (emb : W → M) (hinj : Function.Injective emb)
     (hK : ∀ p q, KM p q ↔ ∃ u v, p = emb u ∧ q = emb v ∧ KW u v) :
     {F : M → M → Prop // FasOfSizeOn AdjM KM F} ≃
       {F : W → W → Prop // FasOfSizeOn AdjW KW F} where
-  toFun F := ⟨fun u v => F.1 (emb u) (emb v), fun u v h => by
-      obtain ⟨u', v', hu, hv, h'⟩ := (hadj _ _).mp (F.2.1 _ _ h)
+  toFun F := ⟨fun u v => F.val (emb u) (emb v), fun u v h => by
+      obtain ⟨u', v', hu, hv, h'⟩ := (hadj _ _).mp (F.property.1 _ _ h)
       rw [hinj hu, hinj hv]
       exact h', fun u hu => by
-      have hlift : ∀ a b, Relation.TransGen (UncutArc AdjW fun u v => F.1 (emb u) (emb v)) a b →
-          Relation.TransGen (UncutArc AdjM F.1) (emb a) (emb b) := by
+      have hlift : ∀ a b, Relation.TransGen (UncutArc AdjW fun u v => F.val (emb u) (emb v)) a b →
+          Relation.TransGen (UncutArc AdjM F.val) (emb a) (emb b) := by
         intro a b hab
         induction hab with
         | single h => exact .single ⟨(hadj _ _).mpr ⟨_, _, rfl, rfl, h.1⟩, h.2⟩
         | tail _ h ih => exact ih.tail ⟨(hadj _ _).mpr ⟨_, _, rfl, rfl, h.1⟩, h.2⟩
-      exact F.2.2.1 (emb u) (hlift u u hu), by
+      exact F.property.2.1 (emb u) (hlift u u hu), by
       have himg : ∀ {P : M → M → Prop} {P' : W → W → Prop},
           (∀ p q, P p q ↔ ∃ u v, p = emb u ∧ q = emb v ∧ P' u v) →
           {p : M × M | P p.1 p.2}.ncard = {p : W × W | P' p.1 p.2}.ncard := by
@@ -94,16 +94,16 @@ private def fasOfSizeOnEmbEquiv (emb : W → M) (hinj : Function.Injective emb)
           · rintro ⟨⟨u, v⟩, h, rfl⟩
             exact (hP _ _).mpr ⟨u, v, rfl, rfl, h⟩
         rw [hset, Set.ncard_image_of_injective _ (hinj.prodMap hinj)]
-      have h₁ := himg (P := F.1) (P' := fun u v => F.1 (emb u) (emb v)) fun p q =>
+      have h₁ := himg (P := F.val) (P' := fun u v => F.val (emb u) (emb v)) fun p q =>
         ⟨fun h => by
-          obtain ⟨u, v, hu, hv, -⟩ := (hadj _ _).mp (F.2.1 _ _ h)
+          obtain ⟨u, v, hu, hv, -⟩ := (hadj _ _).mp (F.property.1 _ _ h)
           exact ⟨u, v, hu, hv, hu ▸ hv ▸ h⟩, fun ⟨u, v, hu, hv, h⟩ => hu ▸ hv ▸ h⟩
-      exact h₁.symm.trans (F.2.2.2.trans (himg hK))⟩
-  invFun F := ⟨fun p q => ∃ u v, p = emb u ∧ q = emb v ∧ F.1 u v,
-    fun p q ⟨u, v, hu, hv, h⟩ => (hadj _ _).mpr ⟨u, v, hu, hv, F.2.1 _ _ h⟩, fun p hp => by
+      exact h₁.symm.trans (F.property.2.2.trans (himg hK))⟩
+  invFun F := ⟨fun p q => ∃ u v, p = emb u ∧ q = emb v ∧ F.val u v,
+    fun p q ⟨u, v, hu, hv, h⟩ => (hadj _ _).mpr ⟨u, v, hu, hv, F.property.1 _ _ h⟩, fun p hp => by
       have hlift : ∀ a b, Relation.TransGen
-          (UncutArc AdjM fun p q => ∃ u v, p = emb u ∧ q = emb v ∧ F.1 u v) a b →
-          ∃ u v, a = emb u ∧ b = emb v ∧ Relation.TransGen (UncutArc AdjW F.1) u v := by
+          (UncutArc AdjM fun p q => ∃ u v, p = emb u ∧ q = emb v ∧ F.val u v) a b →
+          ∃ u v, a = emb u ∧ b = emb v ∧ Relation.TransGen (UncutArc AdjW F.val) u v := by
         intro a b hab
         induction hab with
         | single h =>
@@ -118,7 +118,7 @@ private def fasOfSizeOnEmbEquiv (emb : W → M) (hinj : Function.Injective emb)
       obtain ⟨u, v, hu, hv, hT⟩ := hlift p p hp
       have huv : u = v := hinj (hu.symm.trans hv)
       subst huv
-      exact F.2.2.1 u hT, by
+      exact F.property.2.1 u hT, by
       have himg : ∀ {P : M → M → Prop} {P' : W → W → Prop},
           (∀ p q, P p q ↔ ∃ u v, p = emb u ∧ q = emb v ∧ P' u v) →
           {p : M × M | P p.1 p.2}.ncard = {p : W × W | P' p.1 p.2}.ncard := by
@@ -132,15 +132,15 @@ private def fasOfSizeOnEmbEquiv (emb : W → M) (hinj : Function.Injective emb)
           · rintro ⟨⟨u, v⟩, h, rfl⟩
             exact (hP _ _).mpr ⟨u, v, rfl, rfl, h⟩
         rw [hset, Set.ncard_image_of_injective _ (hinj.prodMap hinj)]
-      exact (himg fun _ _ => Iff.rfl).trans (F.2.2.2.trans (himg hK).symm)⟩
+      exact (himg fun _ _ => Iff.rfl).trans (F.property.2.2.trans (himg hK).symm)⟩
   left_inv F := Subtype.ext (funext fun p => funext fun q => propext
     ⟨fun ⟨u, v, hu, hv, h⟩ => by
-      have h' : F.1 (emb u) (emb v) := h
+      have h' : F.val (emb u) (emb v) := h
       rw [hu, hv]
       exact h', fun h => by
-      obtain ⟨u, v, hu, hv, -⟩ := (hadj _ _).mp (F.2.1 _ _ h)
+      obtain ⟨u, v, hu, hv, -⟩ := (hadj _ _).mp (F.property.1 _ _ h)
       refine ⟨u, v, hu, hv, ?_⟩
-      change F.1 (emb u) (emb v)
+      change F.val (emb u) (emb v)
       rw [← hu, ← hv]
       exact h⟩)
   right_inv F := Subtype.ext (funext fun u => funext fun v => propext

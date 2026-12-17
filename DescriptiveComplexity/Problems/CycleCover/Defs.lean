@@ -74,13 +74,13 @@ private theorem isCycleCover_of_equiv {R : A → A → Prop} (e : A ≃ A) (he :
 arcs.** -/
 private noncomputable def cycleCoverEquiv [Finite A] (R : A → A → Prop) :
     {F : A → A → Prop // IsCycleCover R F} ≃ {e : A ≃ A // ∀ x, R x (e x)} where
-  toFun F := ⟨Equiv.ofBijective F.2.toFun (Finite.injective_iff_bijective.mp
-    F.2.toFun_injective), fun x => F.2.2.2 x _ (F.2.rel_toFun x)⟩
-  invFun e := ⟨fun x y => e.1 x = y, isCycleCover_of_equiv e.1 e.2⟩
+  toFun F := ⟨Equiv.ofBijective F.property.toFun (Finite.injective_iff_bijective.mp
+    F.property.toFun_injective), fun x => F.property.2.2 x _ (F.property.rel_toFun x)⟩
+  invFun e := ⟨fun x y => e.val x = y, isCycleCover_of_equiv e.val e.property⟩
   left_inv F := Subtype.ext (funext fun x => funext fun _ => propext
-    ⟨fun h => h ▸ F.2.rel_toFun x, fun h => (F.2.eq_toFun h).symm⟩)
+    ⟨fun h => h ▸ F.property.rel_toFun x, fun h => (F.property.eq_toFun h).symm⟩)
   right_inv e := Subtype.ext (Equiv.ext fun x =>
-    ((isCycleCover_of_equiv e.1 e.2).eq_toFun (rfl : e.1 x = e.1 x)).symm)
+    ((isCycleCover_of_equiv e.val e.property).eq_toFun (rfl : e.val x = e.val x)).symm)
 
 /-- **The number of cycle covers is the permanent of the adjacency matrix.** -/
 private theorem card_isCycleCover_eq_bperm [Fintype A] [DecidableEq A] (R : A → A → Prop)

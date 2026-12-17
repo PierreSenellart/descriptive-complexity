@@ -192,9 +192,9 @@ def rawAlg (σ : Lax.OrderedStructures.Vocabulary) (ρ : List ℕ)
   truth := ⟨.truth, hT⟩
   equal x y := ⟨.equal x y, hE x y⟩
   atom := atom
-  neg φ := ⟨.neg φ.1, hN φ.2⟩
-  conj φ ψ := ⟨.conj φ.1 ψ.1, hC φ.2 ψ.2⟩
-  ex φ := ⟨.exists' φ.1, hX φ.2⟩
+  neg φ := ⟨.neg φ.val, hN φ.property⟩
+  conj φ ψ := ⟨.conj φ.val ψ.val, hC φ.property ψ.property⟩
+  ex φ := ⟨.exists' φ.val, hX φ.property⟩
   new _ := 0
   shift _ := Fin.succ
 

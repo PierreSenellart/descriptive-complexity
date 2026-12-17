@@ -58,13 +58,13 @@ variable (dt) in
 /-- **The registers the rounds end at**: those standing for an element of an
 inner block. -/
 private def RegKin (u : dt.RegIx (A := A) (R' := R') (P' := P')) : Prop :=
-  ∃ j : Fin dt.ki, tagBlk (u.1).1 = some (Sum.inr j)
+  ∃ j : Fin dt.ki, tagBlk (u.val).1 = some (Sum.inr j)
 
 omit [LinearOrder A] [LinearOrder R'] [LinearOrder P'] [Finite A] [Finite R']
   [Finite P'] [Finite dt.KIx] in
 /-- **A register of an inner block stands for an inner argument element.** -/
 private theorem argIn_of_regKin {u : dt.RegIx (A := A) (R' := R') (P' := P')}
-    (hu : dt.RegKin u) : ∃ j : Fin dt.ki, (u.1).1 = argIn dt.ko j := by
+    (hu : dt.RegKin u) : ∃ j : Fin dt.ki, (u.val).1 = argIn dt.ko j := by
   obtain ⟨j, hj⟩ := hu
   exact ⟨j, (tagBlk_eq_some_iff _ _).mp hj⟩
 
@@ -77,7 +77,7 @@ private theorem regKin_up {u v : dt.RegIx (A := A) (R' := R') (P' := P')}
     dt.RegKin v := by
   obtain ⟨j, hj⟩ := argIn_of_regKin hu
   rcases hlt.1 with htag | ⟨htag, -⟩
-  · obtain ⟨j', hj'⟩ := kinSeg.final j (v.1).1 (hj ▸ wmLt_le_iff.mpr htag)
+  · obtain ⟨j', hj'⟩ := kinSeg.final j (v.val).1 (hj ▸ wmLt_le_iff.mpr htag)
     exact ⟨j', by rw [hj']; rfl⟩
   · exact ⟨j, by rw [← htag, hj]; rfl⟩
 
@@ -100,13 +100,13 @@ private theorem exists_regValEnum
       (∀ a, a < Fin.last n → ∃ u,
         ¬dt.InnerFull (dt.regLaid (A := A) (R' := R') (P' := P') h hord).blk (mV a) u) ∧
       (∀ (a : Fin (n + 1)) (t : Tag R' P' dt.KIx) (w : Fin dt.dd → A),
-        ixAddr (fun u : dt.RegIx (A := A) (R' := R') (P' := P') => (u.1 : _))
+        ixAddr (fun u : dt.RegIx (A := A) (R' := R') (P' := P') => (u.val : _))
           (mV a) (t, w) → ∃ j : Fin dt.ki, t = argIn dt.ko j) ∧
       (∀ (a : Fin (n + 1)) (u : dt.RegIx (A := A) (R' := R') (P' := P')),
         mV a u → dt.RegUse u) ∧
       (∀ u : Univ A R' P' dt.KIx dt.dd,
         dt.InnerFull (fun x : Univ A R' P' dt.KIx dt.dd => tagBlk x.1)
-          (ixAddr (fun v : dt.RegIx (A := A) (R' := R') (P' := P') => (v.1 : _))
+          (ixAddr (fun v : dt.RegIx (A := A) (R' := R') (P' := P') => (v.val : _))
             (mV (Fin.last n))) u) ∧
       n + 1 ≤ 2 ^ Nat.card (dt.RegIx (A := A) (R' := R') (P' := P')) := by
   classical
@@ -158,7 +158,7 @@ private theorem exists_regValEnum
     rintro a t w ⟨u, hu, hmu⟩
     obtain ⟨j, hj⟩ := argIn_of_regKin (hsub a u hmu)
     refine ⟨j, ?_⟩
-    have htu : t = (u.1).1 := (congrArg Prod.fst hu).symm
+    have htu : t = (u.val).1 := (congrArg Prod.fst hu).symm
     rw [htu, hj]
   · -- every marked register is one an address uses
     intro a u hu
@@ -258,7 +258,7 @@ private theorem card_regIx_le
   have : Fintype (dt.RegIx (A := A) (R' := R') (P' := P')) := Fintype.ofFinite _
   refine le_trans (Nat.card_le_card_of_injective
     (f := fun u : dt.RegIx (A := A) (R' := R') (P' := P') =>
-      (match (u.1).1, (u.1).2 with
+      (match (u.val).1, (u.val).2 with
         | Tag.arg k, w => some (k, w)
         | _, _ => none : Option (dt.KIx × (Fin dt.dd → A))))
     ?_) (le_of_eq ?_)

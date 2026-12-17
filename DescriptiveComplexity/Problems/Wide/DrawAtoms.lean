@@ -87,7 +87,7 @@ def relAtom : ∀ {n k : ℕ}, ((X.E.sum Language.order).sum B.lang).Relations k
     MatAtom X B n
   | _, _, Sum.inl (Sum.inl e), ts => .exp e fun j => matVar (ts j)
   | _, _, Sum.inl (Sum.inr .le), ts => .ord (matVar (ts 0)) (matVar (ts 1))
-  | _, _, Sum.inr b, ts => .stage b.1 fun j => matVar (ts (Fin.cast b.2 j))
+  | _, _, Sum.inr b, ts => .stage b.val fun j => matVar (ts (Fin.cast b.property j))
 
 /-- **The classifier**: the kind of an atom, read off the syntax; `none` only
 on non-atoms. -/

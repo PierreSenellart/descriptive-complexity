@@ -71,9 +71,9 @@ def consOneLHom :
   onRelation {_} r :=
     match r with
     | Sum.inl (Sum.inl (Sum.inl s)) => Sum.inl (Sum.inl s)
-    | Sum.inl (Sum.inl (Sum.inr s)) => Sum.inr ⟨Sum.inl s.1, s.2⟩
+    | Sum.inl (Sum.inl (Sum.inr s)) => Sum.inr ⟨Sum.inl s.val, s.property⟩
     | Sum.inl (Sum.inr s) => Sum.inl (Sum.inr s)
-    | Sum.inr s => Sum.inr ⟨Sum.inr s.1, s.2⟩
+    | Sum.inr s => Sum.inr ⟨Sum.inr s.val, s.property⟩
 
 /-- The renaming of a two-copy expansion: the symbols of the guessed block land
 in the left component of the *first* copy of the merged block. -/
@@ -90,10 +90,10 @@ def consTwoLHom :
   onRelation {_} r :=
     match r with
     | Sum.inl (Sum.inl (Sum.inl (Sum.inl s))) => Sum.inl (Sum.inl (Sum.inl s))
-    | Sum.inl (Sum.inl (Sum.inl (Sum.inr s))) => Sum.inl (Sum.inr ⟨Sum.inl s.1, s.2⟩)
+    | Sum.inl (Sum.inl (Sum.inl (Sum.inr s))) => Sum.inl (Sum.inr ⟨Sum.inl s.val, s.property⟩)
     | Sum.inl (Sum.inl (Sum.inr s)) => Sum.inl (Sum.inl (Sum.inr s))
-    | Sum.inl (Sum.inr s) => Sum.inl (Sum.inr ⟨Sum.inr s.1, s.2⟩)
-    | Sum.inr s => Sum.inr ⟨Sum.inr s.1, s.2⟩
+    | Sum.inl (Sum.inr s) => Sum.inl (Sum.inr ⟨Sum.inr s.val, s.property⟩)
+    | Sum.inr s => Sum.inr ⟨Sum.inr s.val, s.property⟩
 
 variable {L B M} {A : Type} [instL : L.Structure A] [LinearOrder A]
 

@@ -379,6 +379,7 @@ private theorem eq_of_covBy_of_covBy {a v z : A} (hv : a < v ∧ ∀ e : A, ¬(a
 
 variable [Finite A]
 
+set_option linter.longDeclaration false in
 /-- **What a sweep decides**: the body, at every value of the walking head. -/
 theorem decides_scanP {d : ℕ} {h hm : Fin K} (hh : (h : ℕ) = d) (hhm : (hm : ℕ) = d + 1)
     {F : HeadProgram L K} {P : (Fin K → A) → Prop}

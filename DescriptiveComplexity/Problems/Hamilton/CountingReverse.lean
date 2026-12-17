@@ -572,14 +572,14 @@ end Circ
 
 /-- A Hamilton circuit of the row graph, read locally. -/
 theorem circ_of_isCircuit {Nxt : {v : Vtx A // Valid v} → {v : Vtx A // Valid v} → Prop}
-    (h : IsCircuit (fun u v : {v : Vtx A // Valid v} => Arc u.1 v.1) Nxt) :
+    (h : IsCircuit (fun u v : {v : Vtx A // Valid v} => Arc u.val v.val) Nxt) :
     Circ fun u v => ∃ (hu : Valid u) (hv : Valid v), Nxt ⟨u, hu⟩ ⟨v, hv⟩ := by
   obtain ⟨htot, hfun, hsurj, hinj, hR, htwo⟩ := h.local
   refine ⟨fun u hu => ?_, fun v hv => ?_, ?_, ?_, ?_, ?_⟩
   · obtain ⟨v, hv⟩ := htot ⟨u, hu⟩
-    exact ⟨v.1, hu, v.2, hv⟩
+    exact ⟨v.val, hu, v.property, hv⟩
   · obtain ⟨u, hu⟩ := hsurj ⟨v, hv⟩
-    exact ⟨u.1, u.2, hv, hu⟩
+    exact ⟨u.val, u.property, hv, hu⟩
   · rintro u v v' ⟨hu, hv, h₁⟩ ⟨hu', hv', h₂⟩
     exact congrArg Subtype.val (hfun _ _ _ h₁ h₂)
   · rintro u u' v ⟨hu, hv, h₁⟩ ⟨hu', hv', h₂⟩
@@ -597,14 +597,14 @@ formula**, bijectively. -/
 noncomputable def modelEquiv :
     {ν : A → Prop // OneInModel A ν} ≃
       {Nxt : {v : Vtx A // Valid v} → {v : Vtx A // Valid v} → Prop //
-        IsCircuit (fun u v : {v : Vtx A // Valid v} => Arc u.1 v.1) Nxt} :=
-  Equiv.ofBijective (fun ν => ⟨fun u v => S ν.1 u.1 v.1, isCircuit_S ν.2.1⟩) (by
+        IsCircuit (fun u v : {v : Vtx A // Valid v} => Arc u.val v.val) Nxt} :=
+  Equiv.ofBijective (fun ν => ⟨fun u v => S ν.val u.val v.val, isCircuit_S ν.property.1⟩) (by
     constructor
     · rintro ⟨ν, hν⟩ ⟨ν', hν'⟩ heq
-      have hrel : ∀ u v : {v : Vtx A // Valid v}, S ν u.1 v.1 ↔ S ν' u.1 v.1 := fun u v =>
+      have hrel : ∀ u v : {v : Vtx A // Valid v}, S ν u.val v.val ↔ S ν' u.val v.val := fun u v =>
         iff_of_eq (congrFun (congrFun (congrArg Subtype.val heq) u) v)
       have key : ∀ {μ μ' : A → Prop}, OneInModel A μ →
-          (∀ u v : {v : Vtx A // Valid v}, S μ u.1 v.1 → S μ' u.1 v.1) →
+          (∀ u v : {v : Vtx A // Valid v}, S μ u.val v.val → S μ' u.val v.val) →
           ∀ x, μ x → μ' x := by
         intro μ μ' hμ hsub x hx
         have hocc := hμ.2 x hx
@@ -616,7 +616,8 @@ noncomputable def modelEquiv :
     · rintro ⟨Nxt, hN⟩
       have hC := circ_of_isCircuit hN
       refine ⟨⟨_, hC.oneInModel⟩, Subtype.ext (funext fun u => funext fun v => propext ?_)⟩
-      refine (hC.eq_S u.2).symm.trans ⟨fun ⟨_, _, h⟩ => h, fun h => ⟨u.2, v.2, h⟩⟩)
+      refine (hC.eq_S u.property).symm.trans
+        ⟨fun ⟨_, _, h⟩ => h, fun h => ⟨u.property, v.property, h⟩⟩)
 
 end Reverse
 

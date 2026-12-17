@@ -282,7 +282,7 @@ private theorem ncard_le_ncard_of_connected {A : Type} [Finite A] {T : A → A �
   obtain ⟨Lt, htrans, hirr, hstep⟩ := (connectedOn_iff_exists_root_order T S).mp hconn r hr
   -- the parent edge of a non-root member, oriented as it occurs in `T`
   have hpar : ∀ x : {x : A // S x ∧ x ≠ r}, ∃ q : A × A, T q.1 q.2 ∧
-      ((q.1 = x.1 ∧ Lt q.2 x.1) ∨ (q.2 = x.1 ∧ Lt q.1 x.1)) := by
+      ((q.1 = x.val ∧ Lt q.2 x.val) ∨ (q.2 = x.val ∧ Lt q.1 x.val)) := by
     rintro ⟨x, hx, hxr⟩
     obtain ⟨y, hlink, hlt⟩ := hstep x hx hxr
     rcases hlink.2.2 with h | h
@@ -297,13 +297,13 @@ private theorem ncard_le_ncard_of_connected {A : Type} [Finite A] {T : A → A �
     · exact Subtype.ext (by rw [← h1, hval, h1'])
     · -- `x` is the source of the shared edge and `x'` its target: each is below the other
       exfalso
-      have e2 : (f x).2 = x'.1 := by rw [hval]; exact h1'
-      have e1 : (f x').1 = x.1 := by rw [← hval]; exact h1
-      exact hirr x.1 (htrans _ _ _ (e1 ▸ hlt') (e2 ▸ hlt))
+      have e2 : (f x).2 = x'.val := by rw [hval]; exact h1'
+      have e1 : (f x').1 = x.val := by rw [← hval]; exact h1
+      exact hirr x.val (htrans _ _ _ (e1 ▸ hlt') (e2 ▸ hlt))
     · exfalso
-      have e2 : (f x').2 = x.1 := by rw [← hval]; exact h1
-      have e1 : (f x).1 = x'.1 := by rw [hval]; exact h1'
-      exact hirr x.1 (htrans _ _ _ (e2 ▸ hlt') (e1 ▸ hlt))
+      have e2 : (f x').2 = x.val := by rw [← hval]; exact h1
+      have e1 : (f x).1 = x'.val := by rw [hval]; exact h1'
+      exact hirr x.val (htrans _ _ _ (e2 ▸ hlt') (e1 ▸ hlt))
     · exact Subtype.ext (by rw [← h1, hval, h1'])
   have hcard : Nat.card {x : A // S x ∧ x ≠ r} ≤ Nat.card {p : A × A // T p.1 p.2} :=
     Nat.card_le_card_of_injective _ hinj

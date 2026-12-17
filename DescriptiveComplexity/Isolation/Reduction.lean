@@ -196,7 +196,7 @@ theorem good_map {V W : Type} (e : V ≃ W) {E : V → V → Prop} {E' : W → W
 variable (A : Type) [Language.stGraph.Structure A] [LinearOrder A] [Finite A] [Nonempty A]
 
 /-- The vertex of the graph an element of the interpreted structure is. -/
-noncomputable def toGV (u : muTC.Map A) : GV A 26 := (u.1.1, fun ix => u.1.2 (ixE ix))
+noncomputable def toGV (u : muTC.Map A) : GV A 26 := (u.val.1, fun ix => u.val.2 (ixE ix))
 
 /-- The interpreted structure is the set of vertices of the graph. -/
 noncomputable def eqv : muTC.Map A ≃ GV A 26 where
@@ -205,7 +205,7 @@ noncomputable def eqv : muTC.Map A ≃ GV A 26 where
     let := muTC.expStructure A
     exact Formula.realize_top.mpr trivial⟩
   left_inv u := Subtype.ext (Prod.ext rfl (funext fun d => by
-    change u.1.2 (ixE (ixE.symm d)) = u.1.2 d
+    change u.val.2 (ixE (ixE.symm d)) = u.val.2 d
     rw [Equiv.apply_symm_apply]))
   right_inv w := Prod.ext rfl (funext fun ix => by
     change w.2 (ixE.symm (ixE ix)) = w.2 ix
@@ -214,16 +214,16 @@ noncomputable def eqv : muTC.Map A ≃ GV A 26 where
 variable {A}
 
 theorem sgEdge_iff (u w : muTC.Map A) :
-    SGEdge u w ↔ EdgeP u.1.1 w.1.1 ⟨A⟩ (fun p => (![u, w] p.1).1.2 p.2) :=
-  (dfn_edgeP u.1.1 w.1.1).choose_spec ⟨A⟩ _
+    SGEdge u w ↔ EdgeP u.val.1 w.val.1 ⟨A⟩ (fun p => (![u, w] p.1).val.2 p.2) :=
+  (dfn_edgeP u.val.1 w.val.1).choose_spec ⟨A⟩ _
 
 theorem sgSource_iff (u : muTC.Map A) :
-    SGSource u ↔ SrcP u.1.1 ⟨A⟩ (fun p => (![u] p.1).1.2 p.2) :=
-  (dfn_srcP u.1.1).choose_spec ⟨A⟩ _
+    SGSource u ↔ SrcP u.val.1 ⟨A⟩ (fun p => (![u] p.1).val.2 p.2) :=
+  (dfn_srcP u.val.1).choose_spec ⟨A⟩ _
 
 theorem sgTarget_iff (u : muTC.Map A) :
-    SGTarget u ↔ TgtP u.1.1 ⟨A⟩ (fun p => (![u] p.1).1.2 p.2) :=
-  (dfn_tgtP u.1.1).choose_spec ⟨A⟩ _
+    SGTarget u ↔ TgtP u.val.1 ⟨A⟩ (fun p => (![u] p.1).val.2 p.2) :=
+  (dfn_tgtP u.val.1).choose_spec ⟨A⟩ _
 
 /-! #### A large universe -/
 

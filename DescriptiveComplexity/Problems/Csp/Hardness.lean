@@ -130,7 +130,7 @@ noncomputable def k3Interp (hS : ¬SchaeferTractable B) :
   d := 3
   dom := (exists_nae hS).choose
   rel {n} r := match n, r with | _, .adj => (exists_edge hS).choose
-  map x := odd x.1
+  map x := odd x.val
   map_surjective b := by
     have hn : ∀ x, (exists_nae hS).choose.Realize x ↔ Nae x := (exists_nae hS).choose_spec
     match b with
@@ -142,7 +142,7 @@ noncomputable def k3Interp (hS : ¬SchaeferTractable B) :
     | _, .adj =>
       have hn : ∀ x, (exists_nae hS).choose.Realize x ↔ Nae x := (exists_nae hS).choose_spec
       refine ((exists_edge hS).choose_spec _).trans ?_
-      exact ⟨fun h => h.2.2, fun h => ⟨(hn _).mp (x 0).2, (hn _).mp (x 1).2, h⟩⟩
+      exact ⟨fun h => h.2.2, fun h => ⟨(hn _).mp (x 0).property, (hn _).mp (x 1).property, h⟩⟩
 
 end SchaeferHard
 

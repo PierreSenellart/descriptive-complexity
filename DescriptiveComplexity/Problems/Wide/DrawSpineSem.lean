@@ -1063,7 +1063,7 @@ theorem gatedAt_of_isEnc (hzo : PR.zero ≠ PR.one)
     rw [shapeAt, passTracks_of_back RF.toIx hpt (RF.cell u)]
     exact dt.testOf_of_encMap RF hzo hlin hp u
   · obtain ⟨p, hp⟩ := henc ℓ
-    have htag : dt.tagAt (PR := PR) j st ℓ = p.1.1 :=
+    have htag : dt.tagAt (PR := PR) j st ℓ = p.val.1 :=
       dt.dspTagOf_encMap hzo hp
     refine ⟨fun t' => ?_, ?_⟩
     · rw [htag]

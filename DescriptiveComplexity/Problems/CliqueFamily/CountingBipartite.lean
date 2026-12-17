@@ -128,9 +128,9 @@ private theorem realize_bisKernel {A : Type} [Language.bipGraph.Structure A]
       BipIndep A ((satAssignEquiv A).symm ρ) := by
   let := satAssignBlock.structure ρ
   have hsub : ∀ (w : Fin 1 → A),
-      RelMap (L := bisSOLang) (M := A) kbSetSym w ↔ ρ satNuSym.1 fun _ => w 0 := by
+      RelMap (L := bisSOLang) (M := A) kbSetSym w ↔ ρ satNuSym.val fun _ => w 0 := by
     intro w
-    change ρ satNuSym.1 _ ↔ ρ satNuSym.1 _
+    change ρ satNuSym.val _ ↔ ρ satNuSym.val _
     exact iff_of_eq (congrArg _ (funext fun j => congrArg w (Subsingleton.elim _ _)))
   rw [bisKernel]
   simp only [Sentence.Realize, Formula.realize_iAlls, Formula.realize_imp,
@@ -215,8 +215,8 @@ private noncomputable def stretchEquiv : stretchInterp.MapRel A ≃
   invFun y :=
     match y with
     | .inl a => ⟨(none, ![a, a, a]), by simp [stretchInterp]⟩
-    | .inr q => ⟨(some q.2.1, ![q.1.1.1, q.1.1.2, q.2.2]),
-        (realize_stretchMidDom _).mpr q.1.2⟩
+    | .inr q => ⟨(some q.2.1, ![q.1.val.1, q.1.val.2, q.2.2]),
+        (realize_stretchMidDom _).mpr q.1.property⟩
   left_inv := by
     rintro ⟨⟨t, w⟩, hw⟩
     cases t with

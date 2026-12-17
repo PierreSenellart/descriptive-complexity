@@ -1163,6 +1163,7 @@ private theorem sw2_loop {p : CPos c} {DN : List (SimSym c)}
     have h1 : m - 1 - S.length = m - (S.length + 1) := by omega
     simp [h1, replicate_glue]
 
+set_option linter.longDeclaration false in
 /-- **Popping a `cons₁` frame**: phase one moves the value into a fresh
 `cons₂` frame at `endL` – consumed at `endR`, so the frame stores it
 mirrored – and closes it with its header; phase two finds the old `cons₁`

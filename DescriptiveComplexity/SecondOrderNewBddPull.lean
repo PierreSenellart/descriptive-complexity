@@ -72,8 +72,8 @@ def newSetSym : (bddBlock d B).lang.Relations d :=
 
 /-- The pulled relation variable selected by a tuple of tags. -/
 def bddPullSym {k : ℕ} (r : B.lang.Relations k) (τ : Fin k → Bool) :
-    (bddBlock d B).lang.Relations (B.arity r.1 * d) :=
-  ⟨Sum.inr ⟨r.1, fun j => τ (Fin.cast r.2 j)⟩, rfl⟩
+    (bddBlock d B).lang.Relations (B.arity r.val * d) :=
+  ⟨Sum.inr ⟨r.val, fun j => τ (Fin.cast r.property j)⟩, rfl⟩
 
 end Block
 
@@ -101,7 +101,7 @@ abbrev newSetHostSym : (bddHost L d B).Relations d :=
 
 /-- A pulled relation variable, as a symbol of the host vocabulary. -/
 abbrev bddBlockHostSym {k : ℕ} (r : B.lang.Relations k) (τ : Fin k → Bool) :
-    (bddHost L d B).Relations (B.arity r.1 * d) :=
+    (bddHost L d B).Relations (B.arity r.val * d) :=
   Sum.inr (bddPullSym d B r τ)
 
 /-- **The domain formula**: an original point is a diagonal tuple, so that each
@@ -129,7 +129,7 @@ noncomputable def bddRelF :
       | .old => if _τ 0 = false then ⊤ else ⊥
   | _, Sum.inr r, τ =>
       Relations.formula (bddBlockHostSym L d B r τ) fun mm =>
-        Term.var (Fin.cast r.2 (finProdFinEquiv.symm mm).1, (finProdFinEquiv.symm mm).2)
+        Term.var (Fin.cast r.property (finProdFinEquiv.symm mm).1, (finProdFinEquiv.symm mm).2)
 
 /-- **The extended universe, interpreted in the instance**: two tags and
 dimension `d`, the original elements on the diagonal and the invented values
@@ -295,8 +295,8 @@ private theorem realize_bddRelF_block {k : ℕ} (r : B.lang.Relations k) (τ : F
     (w : Fin k × Fin d → A) :
     letI := bddHostStruc (L := L) A ρ
     (bddRelF L d B (Sum.inr r) τ).Realize w ↔
-      ρ (Sum.inr ⟨r.1, fun j => τ (Fin.cast r.2 j)⟩)
-        (fun mm => w (Fin.cast r.2 (finProdFinEquiv.symm mm).1,
+      ρ (Sum.inr ⟨r.val, fun j => τ (Fin.cast r.property j)⟩)
+        (fun mm => w (Fin.cast r.property (finProdFinEquiv.symm mm).1,
           (finProdFinEquiv.symm mm).2)) := by
   let := bddHostStruc (L := L) A ρ
   rw [bddRelF, Formula.realize_rel]
@@ -330,7 +330,7 @@ private noncomputable def bddTargetEquiv (e : Fin m → Fin d → A) (he : Funct
         (bddInterp L d B).MapRel A))
       ⟨fun x y h => bddPoint_injective he (congrArg Subtype.val h),
         fun z => by
-          obtain ⟨x, hx⟩ := bddPoint_surjective ρ hN z.1.1 z.1.2 z.2
+          obtain ⟨x, hx⟩ := bddPoint_surjective ρ hN z.val.1 z.val.2 z.property
           exact ⟨x, Subtype.ext hx⟩⟩
     map_fun' := fun f _ => isEmptyElim f
     map_rel' := fun {k} R x => by
@@ -512,7 +512,7 @@ theorem sorealize_bddPull (φ : (bddTarget L B).Sentence) (A : Type) [L.Structur
         · intro hv
           exact ⟨eq ⟨v, hv⟩, congrArg Subtype.val (Equiv.symm_apply_apply eq ⟨v, hv⟩)⟩
         · rintro ⟨i, rfl⟩
-          exact (eq.symm i).2
+          exact (eq.symm i).property
       exact (realize_bddTransfer he ρ hN _ rfl φ).mpr
         (((bddInterp L d B).realize_pullRelSentence φ A).mp hρ)
 

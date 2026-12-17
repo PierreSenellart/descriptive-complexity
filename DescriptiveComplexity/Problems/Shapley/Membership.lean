@@ -191,10 +191,10 @@ noncomputable def shapleyEquiv :
         @Sentence.Realize shSOLang A
           (@sumStructure _ _ A _ (shapleyGuessBlock.structure ρ)) sharpShapleyKernel} ≃
       {F : A → A → Prop // ShapleyOrder A F} where
-  toFun ρ := ⟨ShOrd ρ.1, shapleyOrder_of_cert ((realize_sharpShapleyKernel ρ.1).mp ρ.2)⟩
-  invFun F := ⟨shapleyCertOf F.1 (exists_shapleyCert F.2).choose
-      (exists_shapleyCert F.2).choose_spec.choose,
-    (realize_sharpShapleyKernel _).mpr (exists_shapleyCert F.2).choose_spec.choose_spec.2⟩
+  toFun ρ := ⟨ShOrd ρ.val, shapleyOrder_of_cert ((realize_sharpShapleyKernel ρ.val).mp ρ.property)⟩
+  invFun F := ⟨shapleyCertOf F.val (exists_shapleyCert F.property).choose
+      (exists_shapleyCert F.property).choose_spec.choose,
+    (realize_sharpShapleyKernel _).mpr (exists_shapleyCert F.property).choose_spec.choose_spec.2⟩
   left_inv := by
     rintro ⟨ρ, hρ⟩
     have hcert := (realize_sharpShapleyKernel ρ).mp hρ

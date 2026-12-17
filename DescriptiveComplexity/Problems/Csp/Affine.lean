@@ -202,8 +202,8 @@ tuple `v (0, ·)` is a constraint of the relation of the equation, and the
 constant occurs an odd number of times at the positions of its parity
 equation. -/
 def AdjP {A : Type} [L.Structure A] (t : Row B) (v : Fin 2 × Fin (arityBound L) → A) : Prop :=
-  (∀ k, v (1, k) = v (1, z0)) ∧ RelMap t.1.1.2 (fun j => v (0, pos t.1.1 j)) ∧
-    Odd (t.1.2.1.filter fun k => v (0, pos t.1.1 k) = v (1, z0)).card
+  (∀ k, v (1, k) = v (1, z0)) ∧ RelMap t.val.1.2 (fun j => v (0, pos t.val.1 j)) ∧
+    Odd (t.val.2.1.filter fun k => v (0, pos t.val.1 k) = v (1, z0)).card
 
 omit [L.IsRelational] in
 open Classical in
@@ -211,18 +211,18 @@ theorem defines_adjP (t : Row B) :
     Defines LEnv.A (fun x : LEnv L => x.str) fun x (v : Fin 2 × Fin (arityBound L) → x.A) =>
       AdjP t v := by
   refine (Defines.fall fun k => Defines.eq ((1 : Fin 2), k) ((1 : Fin 2), z0)).and
-    (((Defines.formula (Relations.formula t.1.1.2 fun j =>
-      Term.var ((0 : Fin 2), pos t.1.1 j))).congr
-      fun _ _ => Iff.rfl).and ((Defines.fex fun U : Finset (Fin t.1.1.1) =>
+    (((Defines.formula (Relations.formula t.val.1.2 fun j =>
+      Term.var ((0 : Fin 2), pos t.val.1 j))).congr
+      fun _ _ => Iff.rfl).and ((Defines.fex fun U : Finset (Fin t.val.1.1) =>
         (Defines.prop (Odd U.card)).and (Defines.fall fun k => (Defines.prop (k ∈ U)).iff
-          ((Defines.prop (k ∈ t.1.2.1)).and
-            (Defines.eq ((0 : Fin 2), pos t.1.1 k) ((1 : Fin 2), z0))))).congr
+          ((Defines.prop (k ∈ t.val.2.1)).and
+            (Defines.eq ((0 : Fin 2), pos t.val.1 k) ((1 : Fin 2), z0))))).congr
             fun x v => ?_))
   constructor
   · intro h
     exact ⟨_, h, fun k => by rw [Finset.mem_filter]⟩
   · rintro ⟨U, hU, hk⟩
-    have : U = t.1.2.1.filter fun k => v (0, pos t.1.1 k) = v (1, z0) :=
+    have : U = t.val.2.1.filter fun k => v (0, pos t.val.1 k) = v (1, z0) :=
       Finset.ext fun k => by rw [hk k, Finset.mem_filter]
     rwa [← this]
 
@@ -232,7 +232,7 @@ noncomputable def adjF (t : Row B) : L.Formula (Fin 2 × Fin (arityBound L)) :=
 
 /-- The formula of the constraint of an equation. -/
 noncomputable def atomF (t : Row B) : L.Formula (Fin 1 × Fin (arityBound L)) :=
-  Relations.formula t.1.1.2 fun j => Term.var ((0 : Fin 1), pos t.1.1 j)
+  Relations.formula t.val.1.2 fun j => Term.var ((0 : Fin 1), pos t.val.1 j)
 
 /-- **The interpretation**: the untagged tuples are the unknowns, the constant
 ones standing for the elements; the tuples tagged by an equation `(R, S, c)`
@@ -247,7 +247,7 @@ noncomputable def interp :
       | _, _ => ⊥
     | _, .marked => fun tg =>
       match tg 0 with
-      | some t => if t.1.2.2 = true then atomF B t else ⊥
+      | some t => if t.val.2.2 = true then atomF B t else ⊥
       | none => ⊥
 
 variable {A : Type} [L.Structure A]
@@ -264,8 +264,8 @@ omit [L.IsRelational] in
 open Classical in
 theorem mgAdj_iff (p q : (interp B).Map A) :
     MGAdj p q ↔ ∃ t : Row B, p.1 = some t ∧ q.1 = none ∧ (∀ k, q.2 k = q.2 z0) ∧
-      RelMap t.1.1.2 (fun j => p.2 (pos t.1.1 j)) ∧
-        Odd (t.1.2.1.filter fun k => p.2 (pos t.1.1 k) = q.2 z0).card := by
+      RelMap t.val.1.2 (fun j => p.2 (pos t.val.1 j)) ∧
+        Odd (t.val.2.1.filter fun k => p.2 (pos t.val.1 k) = q.2 z0).card := by
   classical
   obtain ⟨_ | tp, wp⟩ := p <;> obtain ⟨_ | tq, wq⟩ := q
   · exact ⟨fun h => h.elim, fun ⟨_, h, _⟩ => by cases h⟩
@@ -282,8 +282,8 @@ theorem mgAdj_iff (p q : (interp B).Map A) :
 
 omit [L.IsRelational] in
 theorem mgMarked_iff (p : (interp B).Map A) :
-    MGMarked p ↔ ∃ t : Row B, p.1 = some t ∧ t.1.2.2 = true ∧
-      RelMap t.1.1.2 (fun j => p.2 (pos t.1.1 j)) := by
+    MGMarked p ↔ ∃ t : Row B, p.1 = some t ∧ t.val.2.2 = true ∧
+      RelMap t.val.1.2 (fun j => p.2 (pos t.val.1 j)) := by
   obtain ⟨_ | ⟨⟨R, S, c⟩, hv⟩, w⟩ := p
   · exact ⟨fun h => h.elim, fun ⟨_, h, _⟩ => by cases h⟩
   · cases c
@@ -302,9 +302,9 @@ elements occurring an odd number of times at the positions of its parity
 equation and whose unknown is set to one. -/
 theorem adj_set (X : Set ((interp B).Map A)) (h : A → Bool)
     (hX : ∀ a, varPt B a ∈ X ↔ h a = true) (t : Row B) (w : Fin (arityBound L) → A)
-    (hR : RelMap t.1.1.2 (fun j => w (pos t.1.1 j))) :
+    (hR : RelMap t.val.1.2 (fun j => w (pos t.val.1 j))) :
     {q | MGAdj (rowPt B t w) q ∧ q ∈ X} =
-      varPt B '' {a | Odd (t.1.2.1.filter fun k => w (pos t.1.1 k) = a).card ∧ h a = true} := by
+      varPt B '' {a | Odd (t.val.2.1.filter fun k => w (pos t.val.1 k) = a).card ∧ h a = true} := by
   ext q
   constructor
   · rintro ⟨hq, hqX⟩
@@ -341,7 +341,7 @@ theorem csp_iff_xorSat (hmin : IsPolymorphism (L := L) Bool min3) [Finite A] [No
     have := hmin n R ![a, b, c] fun i => match i with | 0 => ha | 1 => hb | 2 => hc
     simpa [min3] using this
   have hnot : ∀ (t : Row B) (w : Fin (arityBound L) → A) (X : Set ((interp B).Map A)),
-      ¬RelMap t.1.1.2 (fun j => w (pos t.1.1 j)) →
+      ¬RelMap t.val.1.2 (fun j => w (pos t.val.1 j)) →
         ¬(Odd {q | MGAdj (rowPt B t w) q ∧ q ∈ X}.ncard ↔
           MGMarked (rowPt B t w)) → False := by
     intro t w X hR hne
@@ -371,11 +371,11 @@ theorem csp_iff_xorSat (hmin : IsPolymorphism (L := L) Bool min3) [Finite A] [No
       cases ht
     · have hpe : p = rowPt B t p.2 := Prod.ext hp rfl
       rw [hpe]
-      by_cases hR : RelMap t.1.1.2 (fun j => p.2 (pos t.1.1 j))
+      by_cases hR : RelMap t.val.1.2 (fun j => p.2 (pos t.val.1 j))
       · rw [adj_set B X₀ f hX₀ t p.2 hR, Set.ncard_image_of_injective _ (varPt_injective B),
           odd_ncard_iff]
-        have hB := f.map_rel t.1.1.2 _ hR
-        refine (t.2 _ hB).trans ⟨fun hc => (mgMarked_iff B _).mpr ⟨t, rfl, hc, hR⟩,
+        have hB := f.map_rel t.val.1.2 _ hR
+        refine (t.property _ hB).trans ⟨fun hc => (mgMarked_iff B _).mpr ⟨t, rfl, hc, hR⟩,
           fun hm => ?_⟩
         obtain ⟨t', ht, hc, -⟩ := (mgMarked_iff B _).mp hm
         obtain rfl : t' = t := Option.some.inj (ht.symm.trans rfl)
@@ -388,9 +388,9 @@ theorem csp_iff_xorSat (hmin : IsPolymorphism (L := L) Bool min3) [Finite A] [No
     intro n R x hx
     refine mem_of_affValid (hcl n R) _ fun S c hval => ?_
     let t : Row B := ⟨⟨⟨n, R⟩, S, c⟩, hval⟩
-    have hR : RelMap t.1.1.2 (fun j => extT t.1.1 x (pos t.1.1 j)) := by
+    have hR : RelMap t.val.1.2 (fun j => extT t.val.1 x (pos t.val.1 j)) := by
       simpa only [extT_pos] using hx
-    have key := hX (rowPt B t (extT t.1.1 x))
+    have key := hX (rowPt B t (extT t.val.1 x))
     rw [adj_set B X (fun a => decide (varPt B a ∈ X)) (fun a => decide_eq_true_iff.symm) t _ hR,
       Set.ncard_image_of_injective _ (varPt_injective B), odd_ncard_iff] at key
     simp only [extT_pos] at key

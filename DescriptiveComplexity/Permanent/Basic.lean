@@ -133,9 +133,9 @@ private theorem glue_mem_iff {I : Finset α} {S : Finset β} (e₁ : I ≃ S)
     (e₂ : {a // a ∉ I} ≃ {b // b ∉ S}) (a : α) : a ∈ I ↔ glue I S e₁ e₂ a ∈ S := by
   by_cases ha : a ∈ I
   · rw [glue_apply_of_mem e₁ e₂ ha]
-    exact iff_of_true ha (e₁ ⟨a, ha⟩).2
+    exact iff_of_true ha (e₁ ⟨a, ha⟩).property
   · rw [glue_apply_of_not_mem e₁ e₂ ha]
-    exact iff_of_false ha (e₂ ⟨a, ha⟩).2
+    exact iff_of_false ha (e₂ ⟨a, ha⟩).property
 
 omit [DecidableEq α] in
 /-- A bijection sends the rows in `I` exactly to the columns in `S` when
@@ -191,8 +191,8 @@ theorem bperm_laplace (M : α → β → R) (I : Finset α) :
     · rw [glue_apply_of_not_mem _ _ ha]
       rfl
   · refine Prod.ext (Equiv.ext fun a => Subtype.ext ?_) (Equiv.ext fun a => Subtype.ext ?_)
-    · exact (glue_apply_of_mem p.1 p.2 a.2).trans (congrArg (fun x => (p.1 x : β)) rfl)
-    · exact (glue_apply_of_not_mem p.1 p.2 a.2).trans (congrArg (fun x => (p.2 x : β)) rfl)
+    · exact (glue_apply_of_mem p.1 p.2 a.property).trans (congrArg (fun x => (p.1 x : β)) rfl)
+    · exact (glue_apply_of_not_mem p.1 p.2 a.property).trans (congrArg (fun x => (p.2 x : β)) rfl)
   · convert (Fintype.prod_subtype_mul_prod_subtype (· ∈ I) fun a => M a (e a)).symm using 2 <;>
       exact Finset.prod_congr (congrArg (@Finset.univ _) (Subsingleton.elim _ _)) fun a _ => rfl
 
@@ -211,7 +211,7 @@ theorem bperm_laplace_of_support (M : α → β → R) (I : Finset α) (T : Fins
     push Not at h
     exact hST ((mem_powersetCard.mpr ⟨h, (mem_powersetCard.mp hS).2⟩))
   rw [bperm_eq_zero_of_zero_col (fun (a : I) (b : S) => M a b) ⟨b, hbS⟩
-    fun a => hT a a.2 b hbT, zero_mul]
+    fun a => hT a a.property b hbT, zero_mul]
 
 /-- **Block factorization**: when the rows in `I` are supported on as many
 columns `J`, the permanent is the permanent of the block `I × J` times the

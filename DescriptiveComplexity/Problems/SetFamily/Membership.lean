@@ -415,22 +415,22 @@ theorem setCover_sigmaSODefinable : SigmaSODefinable 1 SetCover := by
     refine ⟨fun i => match i with
       | .guess => fun w : Fin 1 → A => G (w 0)
       | .inj => fun w : Fin 2 → A =>
-          ∃ h : G (w 0), (e ⟨w 0, h⟩ : {x // SSMarked x}).1 = w 1, ?_⟩
+          ∃ h : G (w 0), (e ⟨w 0, h⟩ : {x // SSMarked x}).val = w 1, ?_⟩
     refine (realize_setCoverKernel _).mpr
       ⟨fun s hs => hGfam s hs, fun x hx => hcov x hx,
-        fun s hs => ⟨(e ⟨s, hs⟩).1, ⟨hs, rfl⟩, (e ⟨s, hs⟩).2⟩, ?_⟩
+        fun s hs => ⟨(e ⟨s, hs⟩).val, ⟨hs, rfl⟩, (e ⟨s, hs⟩).property⟩, ?_⟩
     rintro s s' y ⟨h, hs⟩ ⟨h', hs'⟩
     exact congrArg Subtype.val (e.injective (Subtype.ext (hs.trans hs'.symm)))
   · rintro ⟨ρ, hρ⟩
     obtain ⟨h1, h2, h3, h4⟩ := (realize_setCoverKernel ρ).mp hρ
     have hch : ∀ s : {x : A // ρ .guess ![x]},
-        ∃ y : A, ρ .inj ![s.1, y] ∧ SSMarked y := fun s => h3 s.1 s.2
+        ∃ y : A, ρ .inj ![s.val, y] ∧ SSMarked y := fun s => h3 s.val s.property
     choose f hf1 hf2 using hch
     refine ⟨‹Finite A›, (coversOn_iff_embedding _ _ _ _).mpr
       ⟨fun a => ρ .guess ![a], fun s hs => h1 s hs, fun x hx => h2 x hx,
         ⟨⟨fun s => ⟨f s, hf2 s⟩, fun s s' hss' => ?_⟩⟩⟩⟩
     have hval : f s = f s' := congrArg Subtype.val hss'
-    refine Subtype.ext (h4 s.1 s'.1 (f s) (hf1 s) ?_)
+    refine Subtype.ext (h4 s.val s'.val (f s) (hf1 s) ?_)
     rw [hval]
     exact hf1 s'
 
@@ -447,23 +447,23 @@ theorem setPacking_sigmaSODefinable : SigmaSODefinable 1 SetPacking := by
     refine ⟨fun i => match i with
       | .guess => fun w : Fin 1 → A => G (w 0)
       | .inj => fun w : Fin 2 → A =>
-          ∃ h : SSMarked (w 0), (e ⟨w 0, h⟩ : {s // G s}).1 = w 1, ?_⟩
+          ∃ h : SSMarked (w 0), (e ⟨w 0, h⟩ : {s // G s}).val = w 1, ?_⟩
     refine (realize_setPackingKernel _).mpr
       ⟨fun s hs => hGfam s hs, fun s s' x hs hs' hne hx => hdisj s s' hs hs' hne x hx,
-        fun y hy => ⟨(e ⟨y, hy⟩).1, ⟨hy, rfl⟩, (e ⟨y, hy⟩).2⟩, ?_⟩
+        fun y hy => ⟨(e ⟨y, hy⟩).val, ⟨hy, rfl⟩, (e ⟨y, hy⟩).property⟩, ?_⟩
     rintro y y' s ⟨h, hs⟩ ⟨h', hs'⟩
     exact congrArg Subtype.val (e.injective (Subtype.ext (hs.trans hs'.symm)))
   · rintro ⟨ρ, hρ⟩
     obtain ⟨h1, h2, h3, h4⟩ := (realize_setPackingKernel ρ).mp hρ
     have hch : ∀ y : {x : A // SSMarked x},
-        ∃ s : A, ρ .inj ![y.1, s] ∧ ρ .guess ![s] := fun y => h3 y.1 y.2
+        ∃ s : A, ρ .inj ![y.val, s] ∧ ρ .guess ![s] := fun y => h3 y.val y.property
     choose f hf1 hf2 using hch
     refine ⟨‹Finite A›, (packsOn_iff_embedding _ _ _ _).mpr
       ⟨fun a => ρ .guess ![a], fun s hs => h1 s hs,
         fun s s' hs hs' hne x hx => h2 s s' x hs hs' hne hx,
         ⟨⟨fun y => ⟨f y, hf2 y⟩, fun y y' hyy' => ?_⟩⟩⟩⟩
     have hval : f y = f y' := congrArg Subtype.val hyy'
-    refine Subtype.ext (h4 y.1 y'.1 (f y) (hf1 y) ?_)
+    refine Subtype.ext (h4 y.val y'.val (f y) (hf1 y) ?_)
     rw [hval]
     exact hf1 y'
 

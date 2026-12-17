@@ -50,7 +50,7 @@ def halfLeft : L.sum B.lang →ᴸ L.sum (SOBlock.cons B B).lang where
   onRelation := fun {_} r =>
     match r with
     | Sum.inl r => Sum.inl r
-    | Sum.inr r => Sum.inr ⟨Sum.inl r.1, r.2⟩
+    | Sum.inr r => Sum.inr ⟨Sum.inl r.val, r.property⟩
 
 /-- The block, read as the right half of the doubled block. -/
 def halfRight : L.sum B.lang →ᴸ L.sum (SOBlock.cons B B).lang where
@@ -61,7 +61,7 @@ def halfRight : L.sum B.lang →ᴸ L.sum (SOBlock.cons B B).lang where
   onRelation := fun {_} r =>
     match r with
     | Sum.inl r => Sum.inl r
-    | Sum.inr r => Sum.inr ⟨Sum.inr r.1, r.2⟩
+    | Sum.inr r => Sum.inr ⟨Sum.inr r.val, r.property⟩
 
 variable {L B} {A : Type} (instL : L.Structure A) (ρ μ : B.Assignment A)
 

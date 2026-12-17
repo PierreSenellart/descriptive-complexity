@@ -78,9 +78,9 @@ private theorem realize_indepKernel {A : Type} [Language.graph.Structure A]
       IndepSet (fun x y : A => RelMap Language.adj ![x, y]) ((satAssignEquiv A).symm ρ) := by
   let := satAssignBlock.structure ρ
   have hsub : ∀ (w : Fin 1 → A),
-      RelMap (L := indepSOLang) (M := A) kisSetSym w ↔ ρ satNuSym.1 fun _ => w 0 := by
+      RelMap (L := indepSOLang) (M := A) kisSetSym w ↔ ρ satNuSym.val fun _ => w 0 := by
     intro w
-    change ρ satNuSym.1 _ ↔ ρ satNuSym.1 _
+    change ρ satNuSym.val _ ↔ ρ satNuSym.val _
     exact iff_of_eq (congrArg _ (funext fun j => congrArg w (Subsingleton.elim _ _)))
   rw [indepKernel]
   simp only [Sentence.Realize, Formula.realize_iAlls, Formula.realize_imp,
@@ -149,9 +149,9 @@ variable {A : Type} [Language.markedGraph.Structure A] [LinearOrder A]
 /-- The points of the graph with leaves: a vertex or a leaf. -/
 private noncomputable def pendEquiv : pendInterp.MapRel A ≃ A ⊕ A × A where
   toFun x :=
-    match x.1.1 with
-    | false => .inl (x.1.2 0)
-    | true => .inr (x.1.2 0, x.1.2 1)
+    match x.val.1 with
+    | false => .inl (x.val.2 0)
+    | true => .inr (x.val.2 0, x.val.2 1)
   invFun y :=
     match y with
     | .inl a => ⟨(false, ![a, a]), by simp [pendInterp]⟩

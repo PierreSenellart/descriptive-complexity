@@ -126,10 +126,10 @@ def circuitEquiv (u : A ≃ B) {RA : A → A → Prop} {RB : B → B → Prop}
     (hR : ∀ a a', RA a a' ↔ RB (u a) (u a')) :
     {Nxt : A → A → Prop // Finite A ∧ IsCircuit RA Nxt} ≃
       {Nxt : B → B → Prop // Finite B ∧ IsCircuit RB Nxt} where
-  toFun N := ⟨fun b b' => N.1 (u.symm b) (u.symm b'), u.finite_iff.mp N.2.1,
-    N.2.2.of_equiv u hR⟩
-  invFun T := ⟨fun a a' => T.1 (u a) (u a'), u.finite_iff.mpr T.2.1, by
-    have h := T.2.2.of_equiv u.symm (RB := RA) fun b b' => by
+  toFun N := ⟨fun b b' => N.val (u.symm b) (u.symm b'), u.finite_iff.mp N.property.1,
+    N.property.2.of_equiv u hR⟩
+  invFun T := ⟨fun a a' => T.val (u a) (u a'), u.finite_iff.mpr T.property.1, by
+    have h := T.property.2.of_equiv u.symm (RB := RA) fun b b' => by
       rw [hR]
       simp
     simpa using h⟩
@@ -168,7 +168,7 @@ theorem linOrd_eq_of_cycSucc {Le Le' : A → A → Prop} (h : IsLinOrd Le) (h' :
       have c₂ := (cycSucc_iff g hg _ _).mp ((hc _ _).mp c₁)
       rw [e, Equiv.symm_apply_apply, hnext] at c₂
       exact c₂
-  have hfg : f = g := Equiv.ext fun i => key i.1 i.2
+  have hfg : f = g := Equiv.ext fun i => key i.val i.isLt
   funext x y
   apply propext
   have a := hf (f.symm x) (f.symm y)
@@ -250,13 +250,14 @@ theorem card_rootedTour_eq [LinearOrder A] [Nonempty A] (R : A → A → Prop) :
       Nat.card {Nxt : A → A → Prop // IsCircuit R Nxt} := by
   obtain ⟨a₀, ha₀⟩ : ∃ a₀ : A, IsBot a₀ := Finite.exists_min (id : A → A)
   refine Nat.card_congr (Equiv.ofBijective
-    (fun Le => ⟨CycSucc Le.1, Le.1, Le.2.1, fun _ _ => Iff.rfl,
-      fun x y h => h.elim (Le.2.2.1 x y) fun ⟨hmax, hmin⟩ => Le.2.2.2.1 y x hmin hmax⟩)
+    (fun Le => ⟨CycSucc Le.val, Le.val, Le.property.1, fun _ _ => Iff.rfl,
+      fun x y h => h.elim (Le.property.2.1 x y) fun ⟨hmax, hmin⟩ =>
+        Le.property.2.2.1 y x hmin hmax⟩)
     ⟨?_, ?_⟩)
   · intro L L' hval
-    have hc : CycSucc L.1 = CycSucc L'.1 := congrArg Subtype.val hval
-    exact Subtype.ext (linOrd_eq_of_cycSucc L.2.1 L'.2.1 (L.2.2.2.2 a₀ ha₀)
-      (L'.2.2.2.2 a₀ ha₀) fun x y => iff_of_eq (congrFun (congrFun hc x) y))
+    have hc : CycSucc L.val = CycSucc L'.val := congrArg Subtype.val hval
+    exact Subtype.ext (linOrd_eq_of_cycSucc L.property.1 L'.property.1 (L.property.2.2.2 a₀ ha₀)
+      (L'.property.2.2.2 a₀ ha₀) fun x y => iff_of_eq (congrFun (congrFun hc x) y))
   · rintro ⟨Nxt, Le₀, h₀, hiff, hR⟩
     obtain ⟨Le, hlin, hmin, hcyc⟩ := exists_rooted_order h₀ a₀
     refine ⟨⟨Le, hlin, fun x y h => hR _ _ ((hiff _ _).mpr ((hcyc _ _).mp (Or.inl h))),

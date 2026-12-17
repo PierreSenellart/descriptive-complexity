@@ -91,7 +91,7 @@ instance clsPartStructure (S : Set N) : X.E.Structure (X.clsPart S) where
   RelMap {n} r xs :=
     match n, r, xs with
     | 0, r, _ => ∃ x : N, x ∈ S ∧ RelMap (X.nullSym r) fun _ => x
-    | (_ + 1), r, xs => RelMap (X.origSym r) fun i => (xs i).1
+    | (_ + 1), r, xs => RelMap (X.origSym r) fun i => (xs i).val
 
 variable {X}
 
@@ -101,7 +101,7 @@ theorem relMap_clsPart_zero {S : Set N} (r : X.E.Relations 0) (xs : Fin 0 → X.
 
 theorem relMap_clsPart_succ {S : Set N} {m : ℕ} (r : X.E.Relations (m + 1))
     (xs : Fin (m + 1) → X.clsPart S) :
-    RelMap r xs ↔ RelMap (X.origSym r) fun i => (xs i).1 :=
+    RelMap r xs ↔ RelMap (X.origSym r) fun i => (xs i).val :=
   Iff.rfl
 
 variable (X)
@@ -123,14 +123,14 @@ variable {N N' : Type} [X.orderFree.E.Structure N] [X.orderFree.E.Structure N']
 /-- A part is carried along an isomorphism of the ambient structures, over the
 original vocabulary. -/
 noncomputable def clsPartEquiv : X.clsPart S ≃[X.E] X.clsPart (e '' S) where
-  toFun x := ⟨e x.1, ⟨x.1, x.2, rfl⟩⟩
-  invFun y := ⟨e.symm y.1, by
-    obtain ⟨x, hx, hex⟩ := y.2
-    have : e.symm y.1 = x := by rw [← hex, e.symm_apply_apply]
+  toFun x := ⟨e x.val, ⟨x.val, x.property, rfl⟩⟩
+  invFun y := ⟨e.symm y.val, by
+    obtain ⟨x, hx, hex⟩ := y.property
+    have : e.symm y.val = x := by rw [← hex, e.symm_apply_apply]
     rw [this]
     exact hx⟩
-  left_inv x := Subtype.ext (e.symm_apply_apply x.1)
-  right_inv y := Subtype.ext (e.apply_symm_apply y.1)
+  left_inv x := Subtype.ext (e.symm_apply_apply x.val)
+  right_inv y := Subtype.ext (e.apply_symm_apply y.val)
   map_fun' f := isEmptyElim f
   map_rel' {n} r x := by
     match n, r with
@@ -144,7 +144,7 @@ noncomputable def clsPartEquiv : X.clsPart S ≃[X.E] X.clsPart (e '' S) where
           (StrongHomClass.map_rel e (X.nullSym r) fun _ => z).mpr hzr⟩
     | (m + 1), r =>
       refine Iff.trans (relMap_clsPart_succ r _) (Iff.trans ?_ (relMap_clsPart_succ r x).symm)
-      exact StrongHomClass.map_rel e (X.origSym r) fun i => (x i).1
+      exact StrongHomClass.map_rel e (X.origSym r) fun i => (x i).val
 
 /-- Membership of a transported copy. -/
 theorem isCls_image (h : IsCls X S) : IsCls X (e '' S) := by
@@ -217,7 +217,7 @@ private noncomputable def clsEquiv {S : Set (X.orderFree.Map A)}
   have hbij : Function.Bijective (toCls hS) := by
     constructor
     · intro x y h
-      exact copyIn_injective (congrArg (fun z : X.clsPart S => z.1) h)
+      exact copyIn_injective (congrArg (fun z : X.clsPart S => z.val) h)
     · rintro ⟨y, hy⟩
       obtain ⟨x, rfl⟩ := hS ▸ hy
       exact ⟨x, rfl⟩

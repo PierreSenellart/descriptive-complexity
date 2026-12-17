@@ -978,7 +978,7 @@ omit [∀ (n : ℕ) (R : L.Relations n) (x : Fin n → A), Decidable (RelMap R x
 /-- **Correctness of the drawing**: the drawn instance is a yes-instance of
 the halting problem exactly when the source structure is one. -/
 private theorem holds_haltMap_iff {P : DecisionProblem L}
-    (hF : ∀ v : List.Vector ℕ 3, cF.eval v.1 = pure <$> foldSpec v)
+    (hF : ∀ v : List.Vector ℕ 3, cF.eval v.val = pure <$> foldSpec v)
     (hP : ∀ N n : ℕ, (cP.eval [N, n]).Dom ↔ P.toPred V (structOfBits V (n - 1) N)) :
     HALT ((haltTuringInterp V cF cP).Map A) ↔ P A := by
   classical

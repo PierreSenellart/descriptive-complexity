@@ -35,11 +35,11 @@ such elements. -/
 theorem card_subsets_eq_two_pow {α : Type} [Finite α] (p : α → Prop) :
     Nat.card {ν : α → Prop // ∀ x, ν x → p x} = 2 ^ Nat.card {x // p x} := by
   have e : {ν : α → Prop // ∀ x, ν x → p x} ≃ ({x // p x} → Prop) :=
-    { toFun := fun ν x => ν.1 x.1
+    { toFun := fun ν x => ν.val x.val
       invFun := fun μ => ⟨fun a => ∃ h : p a, μ ⟨a, h⟩, fun _ ⟨h, _⟩ => h⟩
       left_inv := fun ν => Subtype.ext (funext fun a =>
-        propext ⟨fun ⟨_, hν⟩ => hν, fun hν => ⟨ν.2 a hν, hν⟩⟩)
-      right_inv := fun μ => funext fun x => propext ⟨fun ⟨_, h⟩ => h, fun h => ⟨x.2, h⟩⟩ }
+        propext ⟨fun ⟨_, hν⟩ => hν, fun hν => ⟨ν.property a hν, hν⟩⟩)
+      right_inv := fun μ => funext fun x => propext ⟨fun ⟨_, h⟩ => h, fun h => ⟨x.property, h⟩⟩ }
   rw [Nat.card_congr e, Nat.card_fun, Nat.card_eq_fintype_card, Fintype.card_prop]
 
 section Digits

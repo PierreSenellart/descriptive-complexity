@@ -140,7 +140,7 @@ theorem circuitNumber_of_embedding (φ : X → Y) (hφ : Function.Injective φ)
     intro x
     rw [outRank, outRank]
     symm
-    refine Nat.card_eq_of_bijective (fun x' => ⟨φ x'.1, (hlow x x'.1).mpr x'.2⟩) ⟨?_, ?_⟩
+    refine Nat.card_eq_of_bijective (fun x' => ⟨φ x'.val, (hlow x x'.val).mpr x'.property⟩) ⟨?_, ?_⟩
     · intro a b h
       exact Subtype.ext (hφ (congrArg Subtype.val h))
     · rintro ⟨y, hy⟩
@@ -240,7 +240,7 @@ private noncomputable def RelOrderedParsimoniousReduction.unrelCircuitNumber
     refine circuitNumber_of_embedding
       (X := f.toRelInterpretation.MapRel A) (Y := f.toRelInterpretation.guard.Map A)
       Subtype.val Subtype.val_injective (fun R xs => ?_) (fun R ys h i => ?_)
-    · exact (f.toRelInterpretation.relMap_guard R _).trans (and_iff_left fun i => (xs i).2)
+    · exact (f.toRelInterpretation.relMap_guard R _).trans (and_iff_left fun i => (xs i).property)
     · exact ⟨⟨ys i, ((f.toRelInterpretation.relMap_guard R ys).mp h).2 i⟩, rfl⟩
 
 end Unrel

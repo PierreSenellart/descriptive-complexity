@@ -74,7 +74,7 @@ abbrev invRelSym (L : Language.{0, 0}) (k : ℕ) (B : SOBlock) {n : ℕ}
 /-- The coordinate selection of a block atom, extended to a rearrangement of
 all `k` pebbles (fixing the pebbles beyond the atom's arity). -/
 def blockSel {l : ℕ} (sel : Fin l → Fin k) : Fin k → Fin k :=
-  fun q => if hq : (q : ℕ) < l then sel ⟨q.1, hq⟩ else q
+  fun q => if hq : (q : ℕ) < l then sel ⟨q.val, hq⟩ else q
 
 private theorem blockSel_castLE {l : ℕ} (sel : Fin l → Fin k) {a : ℕ} (ha : a ≤ k)
     (hal : a = l) (j : Fin a) :
@@ -112,7 +112,7 @@ noncomputable def pebbleCompile [L.IsRelational] {m : ℕ} (g : Fin m → Fin k)
                 (invRelSym L k B
                   (.rearr (blockSel fun p => Sum.elim g h (ts p).varOf)))
                 ![Term.var (Sum.inl 0), Term.var (Sum.inr 0)] ⊓
-              Relations.formula (varInSym (invLang L k) (classBlock B) rv.1)
+              Relations.formula (varInSym (invLang L k) (classBlock B) rv.val)
                 fun _ => Term.var (Sum.inr 0))
   | _, .imp f₁ f₂, h => pebbleCompile g f₁ h ⟹ pebbleCompile g f₂ h
   | _, .all ψ, h =>
@@ -158,6 +158,7 @@ theorem realize_subAtom (p : Fin k) (val c : Fin 1 → InvMap S k A) :
   rw [Formula.realize_rel]
   exact Iff.rfl
 
+set_option linter.longDeclaration false in
 /-- **Exactness of the pebble compiler**: over an invariant block assignment
 `ρ` on `A` and its unary image `X` on the classes, the compiled formula holds
 at the class of `v` exactly when the original formula holds at the pebble
@@ -237,7 +238,7 @@ theorem realize_pebbleCompile {m : ℕ} {ρ : B.Assignment A}
                 (invRelSym L k B
                   (.rearr (blockSel fun p => Sum.elim g h (x p))))
                 ![Term.var (Sum.inl 0), Term.var (Sum.inr 0)] ⊓
-              Relations.formula (varInSym (invLang L k) (classBlock B) rv.1)
+              Relations.formula (varInSym (invLang L k) (classBlock B) rv.val)
                 fun _ => Term.var (Sum.inr 0)) := by
         simp only [pebbleCompile, Language.Term.varOf]
       have hcomp : (@Formula.Realize _ (InvMap S k A)
@@ -246,50 +247,50 @@ theorem realize_pebbleCompile {m : ℕ} {ρ : B.Assignment A}
             fun p => Term.var (x p)) h) fun _ => InvMap.mk S v) ↔
           ∃ c : Fin 1 → InvMap S k A,
             (InvMap.rearrRel (blockSel fun p => Sum.elim g h (x p))
-              (InvMap.mk S v) (c 0) ∧ X rv.1 fun _ => c 0) := by
+              (InvMap.mk S v) (c 0) ∧ X rv.val fun _ => c 0) := by
         rw [he]
         let := (classBlock B).structure₁ (L := invLang L k) X
         rw [Formula.realize_iExs]
         exact exists_congr fun c =>
-          realize_rearrBody (blockSel fun p => Sum.elim g h (x p)) rv.1
+          realize_rearrBody (blockSel fun p => Sum.elim g h (x p)) rv.val
             (fun _ => InvMap.mk S v) c
       refine hcomp.trans ?_
       have hRHS : (@BoundedFormula.Realize _ A (B.structure₁ (L := L) ρ) _ _
           (BoundedFormula.rel (Sum.inr rv) fun p => Term.var (x p))
           (fun i => v (g i)) fun j => v (h j)) ↔
-          ρ rv.1 fun j => v (Sum.elim g h (x (Fin.cast rv.2 j))) :=
-        iff_of_eq (congrArg (ρ rv.1)
-          (funext fun j => congrFun hval (x (Fin.cast rv.2 j))))
+          ρ rv.val fun j => v (Sum.elim g h (x (Fin.cast rv.property j))) :=
+        iff_of_eq (congrArg (ρ rv.val)
+          (funext fun j => congrFun hval (x (Fin.cast rv.property j))))
       rw [hRHS]
-      have hσ : ∀ j : Fin (B.arity rv.1),
-          blockSel (fun p => Sum.elim g h (x p)) (Fin.castLE (harity rv.1) j) =
-            Sum.elim g h (x (Fin.cast rv.2 j)) :=
-        fun j => blockSel_castLE _ (harity rv.1) rv.2 j
+      have hσ : ∀ j : Fin (B.arity rv.val),
+          blockSel (fun p => Sum.elim g h (x p)) (Fin.castLE (harity rv.val) j) =
+            Sum.elim g h (x (Fin.cast rv.property j)) :=
+        fun j => blockSel_castLE _ (harity rv.val) rv.property j
       constructor
       · rintro ⟨c, hre, hXc⟩
         obtain ⟨w, hw⟩ := InvMap.exists_rep (c 0)
         rw [← hw] at hre hXc
         have hre' : EquivK (atomicAgreeOn S A k)
             (fun p => v (blockSel (fun p' => Sum.elim g h (x p')) p)) w := hre
-        have hXw : ρ rv.1 fun p => w (Fin.castLE (harity rv.1) p) :=
-          (hX rv.1 w).mp hXc
-        have hinv := hρ rv.1 (Fin.castLE (harity rv.1))
+        have hXw : ρ rv.val fun p => w (Fin.castLE (harity rv.val) p) :=
+          (hX rv.val w).mp hXc
+        have hinv := hρ rv.val (Fin.castLE (harity rv.val))
           (equivK_atomicAgreeOn_equivalence.symm hre')
         have harg : (fun p => v (blockSel (fun p' => Sum.elim g h (x p'))
-              (Fin.castLE (harity rv.1) p))) =
-            fun j => v (Sum.elim g h (x (Fin.cast rv.2 j))) :=
+              (Fin.castLE (harity rv.val) p))) =
+            fun j => v (Sum.elim g h (x (Fin.cast rv.property j))) :=
           funext fun j => congrArg v (hσ j)
-        exact (iff_of_eq (congrArg (ρ rv.1) harg)).mp (hinv.mp hXw)
+        exact (iff_of_eq (congrArg (ρ rv.val) harg)).mp (hinv.mp hXw)
       · intro hρv
         refine ⟨fun _ => InvMap.mk S
           fun p => v (blockSel (fun p' => Sum.elim g h (x p')) p), ?_, ?_⟩
         · exact equivK_atomicAgreeOn_equivalence.refl _
-        · refine (hX rv.1 _).mpr ?_
+        · refine (hX rv.val _).mpr ?_
           have harg : (fun p => v (blockSel (fun p' => Sum.elim g h (x p'))
-                (Fin.castLE (harity rv.1) p))) =
-              fun j => v (Sum.elim g h (x (Fin.cast rv.2 j))) :=
+                (Fin.castLE (harity rv.val) p))) =
+              fun j => v (Sum.elim g h (x (Fin.cast rv.property j))) :=
             funext fun j => congrArg v (hσ j)
-          exact (iff_of_eq (congrArg (ρ rv.1) harg)).mpr hρv
+          exact (iff_of_eq (congrArg (ρ rv.val) harg)).mpr hρv
   | @imp n f₁ f₂ ih₁ ih₂ =>
     intro g h hinj hdisj hroom hS v
     let := B.structure₁ (L := L) ρ
@@ -536,7 +537,7 @@ private theorem invAssign_injOn {B : SOBlock} {S : Set (Σ n, L.Relations n)} {A
       ((iff_of_eq (congrFun (congrFun h i) fun _ => InvMap.mk S u)).trans
         (invAssign_mk h₂ i u))
   have hy : ∃ u : Fin k → A, (fun p => u (Fin.castLE (harity i) p)) = y := by
-    refine ⟨fun q => if hq : (q : ℕ) < B.arity i then y ⟨q.1, hq⟩ else
+    refine ⟨fun q => if hq : (q : ℕ) < B.arity i then y ⟨q.val, hq⟩ else
       Classical.arbitrary A, funext fun p => ?_⟩
     change (if hq : ((Fin.castLE (harity i) p : Fin k) : ℕ) < B.arity i then
       y ⟨((Fin.castLE (harity i) p : Fin k) : ℕ), hq⟩ else

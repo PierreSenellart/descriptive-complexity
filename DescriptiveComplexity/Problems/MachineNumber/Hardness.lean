@@ -381,8 +381,9 @@ private theorem cellRank_cellPt (hv : VarOrder A)
   rw [cellRank, varRank]
   symm
   refine Nat.card_eq_of_bijective
-    (fun y => ⟨cellPt y.1, (lowerCell_iff hv x _).mpr
-      ⟨y.1, rfl, y.2.1, y.2.2.1, (hB x y.1 hx y.2.1).mp y.2.2.2⟩⟩) ⟨?_, ?_⟩
+    (fun y => ⟨cellPt y.val, (lowerCell_iff hv x _).mpr
+      ⟨y.val, rfl, y.property.1, y.property.2.1, (hB x y.val hx y.property.1).mp y.property.2.2⟩⟩)
+        ⟨?_, ?_⟩
   · intro y y' h
     exact Subtype.ext (cellPt_injective (congrArg Subtype.val h))
   · rintro ⟨q, hq⟩

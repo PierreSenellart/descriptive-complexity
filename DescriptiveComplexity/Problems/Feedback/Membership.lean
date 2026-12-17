@@ -145,17 +145,17 @@ theorem feedbackVertexSet_sigmaSODefinable : SigmaSODefinable 1 FeedbackVertexSe
       | .set => fun w : Fin 1 → A => C (w 0)
       | .lt => fun w : Fin 2 → A => Lt (w 0) (w 1)
       | .inj => fun w : Fin 2 → A =>
-          ∃ h : C (w 0), (e ⟨w 0, h⟩ : {x // MGMarked x}).1 = w 1, ?_⟩
+          ∃ h : C (w 0), (e ⟨w 0, h⟩ : {x // MGMarked x}).val = w 1, ?_⟩
     refine (realize_feedbackKernel _).mpr
       ⟨htrans, hirr,
         fun x y hadj hx hy => hmono x y ⟨hx, hy, hadj⟩,
-        fun x hx => ⟨(e ⟨x, hx⟩).1, ⟨hx, rfl⟩, (e ⟨x, hx⟩).2⟩, ?_⟩
+        fun x hx => ⟨(e ⟨x, hx⟩).val, ⟨hx, rfl⟩, (e ⟨x, hx⟩).property⟩, ?_⟩
     rintro x x' y ⟨h, hy⟩ ⟨h', hy'⟩
     exact congrArg Subtype.val (e.injective (Subtype.ext (hy.trans hy'.symm)))
   · rintro ⟨ρ, hρ⟩
     obtain ⟨htrans, hirr, harc, htot, hinj⟩ := (realize_feedbackKernel ρ).mp hρ
     have hch : ∀ x : {x : A // ρ .set ![x]},
-        ∃ y : A, ρ .inj ![x.1, y] ∧ MGMarked y := fun x => htot x.1 x.2
+        ∃ y : A, ρ .inj ![x.val, y] ∧ MGMarked y := fun x => htot x.val x.property
     choose f hf1 hf2 using hch
     refine ⟨‹Finite A›, (feedbackOn_iff_certificate _ _).mpr
       ⟨fun a => ρ .set ![a],
@@ -163,7 +163,7 @@ theorem feedbackVertexSet_sigmaSODefinable : SigmaSODefinable 1 FeedbackVertexSe
           fun a b hab => harc a b hab.2.2 hab.1 hab.2.1⟩,
         ⟨⟨fun x => ⟨f x, hf2 x⟩, fun x x' hxx' => ?_⟩⟩⟩⟩
     have hval : f x = f x' := congrArg Subtype.val hxx'
-    refine Subtype.ext (hinj x.1 x'.1 (f x) (hf1 x) ?_)
+    refine Subtype.ext (hinj x.val x'.val (f x) (hf1 x) ?_)
     rw [hval]
     exact hf1 x'
 
@@ -269,10 +269,11 @@ theorem feedbackArcSet_sigmaSODefinable : SigmaSODefinable 1 FeedbackArcSet := b
       | .lt => fun w : Fin 2 → A => Lt (w 0) (w 1)
       | .inj => fun w : Fin 4 → A =>
           ∃ h : F (w 0) (w 1),
-            (e ⟨(w 0, w 1), h⟩ : {p : A × A // MAGMarked p.1 p.2}).1 = (w 2, w 3), ?_⟩
+            (e ⟨(w 0, w 1), h⟩ : {p : A × A // MAGMarked p.1 p.2}).val = (w 2, w 3), ?_⟩
     refine (realize_feedbackArcKernel _).mpr
       ⟨htrans, hirr, fun x y hadj hcut => hmono x y ⟨hadj, hcut⟩, fun a b hab =>
-        ⟨(e ⟨(a, b), hab⟩).1.1, (e ⟨(a, b), hab⟩).1.2, ⟨hab, rfl⟩, (e ⟨(a, b), hab⟩).2⟩, ?_⟩
+        ⟨(e ⟨(a, b), hab⟩).val.1, (e ⟨(a, b), hab⟩).val.2, ⟨hab, rfl⟩, (e ⟨(a, b), hab⟩).property⟩,
+          ?_⟩
     rintro a b a' b' c d ⟨h, hcd⟩ ⟨h', hcd'⟩
     have heq := e.injective (Subtype.ext (hcd.trans hcd'.symm) :
       (e ⟨(a, b), h⟩ : {p : A × A // MAGMarked p.1 p.2}) = e ⟨(a', b'), h'⟩)
@@ -281,7 +282,7 @@ theorem feedbackArcSet_sigmaSODefinable : SigmaSODefinable 1 FeedbackArcSet := b
   · rintro ⟨ρ, hρ⟩
     obtain ⟨htrans, hirr, harc, htot, hinj⟩ := (realize_feedbackArcKernel ρ).mp hρ
     have hch : ∀ p : {p : A × A // ρ .cut ![p.1, p.2]},
-        ∃ q : A × A, ρ .inj ![p.1.1, p.1.2, q.1, q.2] ∧ MAGMarked q.1 q.2 := by
+        ∃ q : A × A, ρ .inj ![p.val.1, p.val.2, q.1, q.2] ∧ MAGMarked q.1 q.2 := by
       rintro ⟨⟨a, b⟩, hab⟩
       obtain ⟨c, d, h₁, h₂⟩ := htot a b hab
       exact ⟨(c, d), h₁, h₂⟩
@@ -292,7 +293,7 @@ theorem feedbackArcSet_sigmaSODefinable : SigmaSODefinable 1 FeedbackArcSet := b
           fun a b hab => harc a b hab.1 hab.2⟩,
         ⟨⟨fun p => ⟨f p, hf2 p⟩, fun p p' hpp' => ?_⟩⟩⟩⟩
     have hval : f p = f p' := congrArg Subtype.val hpp'
-    obtain ⟨h₁, h₂⟩ := hinj p.1.1 p.1.2 p'.1.1 p'.1.2 (f p).1 (f p).2 (hf1 p)
+    obtain ⟨h₁, h₂⟩ := hinj p.val.1 p.val.2 p'.val.1 p'.val.2 (f p).1 (f p).2 (hf1 p)
       (by rw [hval]; exact hf1 p')
     exact Subtype.ext (Prod.ext h₁ h₂)
 

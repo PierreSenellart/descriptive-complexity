@@ -143,18 +143,19 @@ private theorem card_naeModel_eq_two_mul [Finite A] {q : A} (hq : SatOccurs A q)
       2 * Nat.card {ν : A → Prop // NAEModel A ν ∧ ¬ν q} := by
   have e1 : {ν : A → Prop // NAEModel A ν} ≃
       {ν : A → Prop // NAEModel A ν ∧ ¬ν q} ⊕ {ν : A → Prop // NAEModel A ν ∧ ν q} :=
-    { toFun := fun ν => if h : ν.1 q then Sum.inr ⟨ν.1, ν.2, h⟩ else Sum.inl ⟨ν.1, ν.2, h⟩
-      invFun := Sum.elim (fun ν => ⟨ν.1, ν.2.1⟩) fun ν => ⟨ν.1, ν.2.1⟩
-      left_inv := fun ν => by by_cases h : ν.1 q <;> simp [h]
+    { toFun := fun ν => if h : ν.val q then Sum.inr ⟨ν.val, ν.property, h⟩
+      else Sum.inl ⟨ν.val, ν.property, h⟩
+      invFun := Sum.elim (fun ν => ⟨ν.val, ν.property.1⟩) fun ν => ⟨ν.val, ν.property.1⟩
+      left_inv := fun ν => by by_cases h : ν.val q <;> simp [h]
       right_inv := by
         rintro (ν | ν)
-        · simp [ν.2.2]
-        · simp [ν.2.2] }
+        · simp [ν.property.2]
+        · simp [ν.property.2] }
   have e2 : {ν : A → Prop // NAEModel A ν ∧ ¬ν q} ≃ {ν : A → Prop // NAEModel A ν ∧ ν q} :=
-    { toFun := fun ν => ⟨flip ν.1, naeModel_flip ν.2.1, hq, ν.2.2⟩
-      invFun := fun ν => ⟨flip ν.1, naeModel_flip ν.2.1, fun h => h.2 ν.2.2⟩
-      left_inv := fun ν => Subtype.ext (flip_flip ν.2.1)
-      right_inv := fun ν => Subtype.ext (flip_flip ν.2.1) }
+    { toFun := fun ν => ⟨flip ν.val, naeModel_flip ν.property.1, hq, ν.property.2⟩
+      invFun := fun ν => ⟨flip ν.val, naeModel_flip ν.property.1, fun h => h.2 ν.property.2⟩
+      left_inv := fun ν => Subtype.ext (flip_flip ν.property.1)
+      right_inv := fun ν => Subtype.ext (flip_flip ν.property.1) }
   rw [Nat.card_congr e1, Nat.card_sum, ← Nat.card_congr e2, two_mul]
 
 open Classical in
@@ -165,31 +166,31 @@ private theorem card_naeProper [Finite A] :
       Nat.card {ν : A → Prop // NAEModel A ν} * 2 ^ Nat.card {x : A // ¬SatOccurs A x} := by
   rw [← card_subsets_eq_two_pow, ← Nat.card_prod]
   refine Nat.card_congr
-    { toFun := fun ν => (⟨fun x => ν.1 x ∧ SatOccurs A x,
-          naeProper_congr (fun x hx => by simp [hx]) ν.2, fun _ h => h.2⟩,
-        ⟨fun x => ν.1 x ∧ ¬SatOccurs A x, fun _ h => h.2⟩)
-      invFun := fun p => ⟨fun x => p.1.1 x ∨ p.2.1 x, naeProper_congr (fun x hx => by
-          have := p.2.2 x
+    { toFun := fun ν => (⟨fun x => ν.val x ∧ SatOccurs A x,
+          naeProper_congr (fun x hx => by simp [hx]) ν.property, fun _ h => h.2⟩,
+        ⟨fun x => ν.val x ∧ ¬SatOccurs A x, fun _ h => h.2⟩)
+      invFun := fun p => ⟨fun x => p.1.val x ∨ p.2.val x, naeProper_congr (fun x hx => by
+          have := p.2.property x
           constructor
           · intro h
             exact Or.inl h
           · rintro (h | h)
             · exact h
-            · exact absurd hx (this h)) p.1.2.1⟩
+            · exact absurd hx (this h)) p.1.property.1⟩
       left_inv := fun ν => Subtype.ext (funext fun x => propext (by
         by_cases h : SatOccurs A x <;> simp [h]))
       right_inv := fun p => Prod.ext (Subtype.ext (funext fun x => propext ?_))
         (Subtype.ext (funext fun x => propext ?_)) }
-  · have h := p.1.2.2 x
-    have h' := p.2.2 x
+  · have h := p.1.property.2 x
+    have h' := p.2.property x
     constructor
     · rintro ⟨h1 | h1, h2⟩
       · exact h1
       · exact absurd h2 (h' h1)
     · intro h1
       exact ⟨Or.inl h1, h h1⟩
-  · have h := p.1.2.2 x
-    have h' := p.2.2 x
+  · have h := p.1.property.2 x
+    have h' := p.2.property x
     constructor
     · rintro ⟨h1 | h1, h2⟩
       · exact absurd (h h1) h2
@@ -202,7 +203,7 @@ private theorem card_naeModel_of_no_clause [Finite A] (h : ∀ c : A, ¬RelMap s
     Nat.card {ν : A → Prop // NAEModel A ν} = 1 := by
   refine Nat.card_eq_one_iff_exists.mpr ⟨⟨fun _ => False, fun c hc => absurd hc (h c),
     fun _ h => h.elim⟩, fun ν => Subtype.ext (funext fun x => propext ⟨fun hx => ?_, False.elim⟩)⟩
-  obtain ⟨c, hc, -⟩ := ν.2.2 x hx
+  obtain ⟨c, hc, -⟩ := ν.property.2 x hx
   exact h c hc
 
 /-- A formula with no clause has the empty model only, for #SAT too. -/
@@ -210,7 +211,7 @@ private theorem card_satModel_of_no_clause [Finite A] (h : ∀ c : A, ¬RelMap s
     Nat.card {ν : A → Prop // SatModel A ν} = 1 := by
   refine Nat.card_eq_one_iff_exists.mpr ⟨⟨fun _ => False, fun c hc => absurd hc (h c),
     fun _ h => h.elim⟩, fun ν => Subtype.ext (funext fun x => propext ⟨fun hx => ?_, False.elim⟩)⟩
-  obtain ⟨c, hc, -⟩ := ν.2.2 x hx
+  obtain ⟨c, hc, -⟩ := ν.property.2 x hx
   exact h c hc
 
 end Generic
@@ -271,8 +272,8 @@ formula.** -/
 private noncomputable def freshFalseEquiv :
     {μ : naeInterp.Map A → Prop // NAEModel _ μ ∧ ¬μ (xPt (least A))} ≃
       {ν : A → Prop // SatModel A ν} where
-  toFun μ := ⟨fun x => μ.1 (oPt x), fun c hc => by
-      obtain ⟨p, hp⟩ := (μ.2.1.1 (oPt c) ((nae_isClause_o c).mpr hc)).1
+  toFun μ := ⟨fun x => μ.val (oPt x), fun c hc => by
+      obtain ⟨p, hp⟩ := (μ.property.1.1 (oPt c) ((nae_isClause_o c).mpr hc)).1
       rcases eq_oPt_or_xPt p with ⟨x, rfl⟩ | ⟨v, rfl⟩
       · rcases hp with ⟨h, hT⟩ | ⟨h, hT⟩
         · exact ⟨x, Or.inl ⟨(nae_pos_oo c x).mp h, hT⟩⟩
@@ -280,13 +281,13 @@ private noncomputable def freshFalseEquiv :
       · rcases hp with ⟨h, hT⟩ | ⟨h, -⟩
         · obtain ⟨-, hmin⟩ := (nae_pos_ox c v).mp h
           rw [le_antisymm (hmin _) (least_le v)] at hT
-          exact absurd hT μ.2.2
+          exact absurd hT μ.property.2
         · exact absurd h (nae_neg_ox c v),
     fun x hx => by
-      rcases (satOccurs_map _).mp (μ.2.1.2 _ hx) with ⟨y, hy, hyo⟩ | ⟨h, -⟩
+      rcases (satOccurs_map _).mp (μ.property.1.2 _ hx) with ⟨y, hy, hyo⟩ | ⟨h, -⟩
       · exact oPt_injective hy ▸ hyo
       · exact absurd h (oPt_ne_xPt _ _)⟩
-  invFun ν := ⟨fun p => ∃ x, p = oPt x ∧ ν.1 x, ⟨fun p hp => by
+  invFun ν := ⟨fun p => ∃ x, p = oPt x ∧ ν.val x, ⟨fun p hp => by
       obtain ⟨c, rfl⟩ : ∃ c, p = oPt c := by
         rcases eq_oPt_or_xPt p with ⟨c, rfl⟩ | ⟨v, rfl⟩
         · exact ⟨c, rfl⟩
@@ -294,21 +295,21 @@ private noncomputable def freshFalseEquiv :
       have hc := (nae_isClause_o c).mp hp
       refine ⟨?_, ⟨xPt (least A), Or.inl ⟨(nae_pos_ox c _).mpr ⟨hc, least_le⟩,
         fun ⟨x, hx, _⟩ => oPt_ne_xPt x _ hx.symm⟩⟩⟩
-      obtain ⟨x, hx⟩ := ν.2.1 c hc
+      obtain ⟨x, hx⟩ := ν.property.1 c hc
       rcases hx with ⟨h, hT⟩ | ⟨h, hT⟩
       · exact ⟨oPt x, Or.inl ⟨(nae_pos_oo c x).mpr h, x, rfl, hT⟩⟩
       · exact ⟨oPt x, Or.inr ⟨(nae_neg_oo c x).mpr h, fun ⟨y, hy, hy'⟩ =>
           hT (oPt_injective hy ▸ hy')⟩⟩,
-    fun p ⟨x, hp, hx⟩ => (satOccurs_map p).mpr (Or.inl ⟨x, hp, ν.2.2 x hx⟩)⟩,
+    fun p ⟨x, hp, hx⟩ => (satOccurs_map p).mpr (Or.inl ⟨x, hp, ν.property.2 x hx⟩)⟩,
     fun ⟨x, hx, _⟩ => oPt_ne_xPt x _ hx.symm⟩
   left_inv μ := Subtype.ext (funext fun p => propext (by
     constructor
     · rintro ⟨x, rfl, hx⟩
       exact hx
     · intro hp
-      rcases (satOccurs_map p).mp (μ.2.1.2 p hp) with ⟨y, rfl, -⟩ | ⟨rfl, -⟩
+      rcases (satOccurs_map p).mp (μ.property.1.2 p hp) with ⟨y, rfl, -⟩ | ⟨rfl, -⟩
       · exact ⟨y, rfl, hp⟩
-      · exact absurd hp μ.2.2))
+      · exact absurd hp μ.property.2))
   right_inv ν := Subtype.ext (funext fun x => propext ⟨fun ⟨y, hy, hy'⟩ =>
     oPt_injective hy ▸ hy', fun h => ⟨x, rfl, h⟩⟩)
 
@@ -378,11 +379,12 @@ def splitColoringEquiv :
         @Sentence.Realize setFamilySOLang A
           (@sumStructure _ _ A _ (familyGuessBlock.structure ρ)) sharpSetSplittingKernel} ≃
       {S : A → Prop // SplitColoring A S} where
-  toFun ρ := ⟨fun s => ρ.1 .guess ![s], by
-    obtain ⟨⟨h1, h2⟩, h3, -⟩ := (realize_sharpSetSplittingKernel ρ.1).mp ρ.2
+  toFun ρ := ⟨fun s => ρ.val .guess ![s], by
+    obtain ⟨⟨h1, h2⟩, h3, -⟩ := (realize_sharpSetSplittingKernel ρ.val).mp ρ.property
     exact ⟨h3, fun f hf => ⟨h1 f hf, h2 f hf⟩⟩⟩
-  invFun S := ⟨familyGuessOf S.1, (realize_sharpSetSplittingKernel _).mpr
-    ⟨⟨fun f hf => (S.2.2 f hf).1, fun f hf => (S.2.2 f hf).2⟩, S.2.1, fun _ _ h => h⟩⟩
+  invFun S := ⟨familyGuessOf S.val, (realize_sharpSetSplittingKernel _).mpr
+    ⟨⟨fun f hf => (S.property.2 f hf).1, fun f hf => (S.property.2 f hf).2⟩, S.property.1,
+      fun _ _ h => h⟩⟩
   left_inv := by
     rintro ⟨ρ, hρ⟩
     have hinj := ((realize_sharpSetSplittingKernel ρ).mp hρ).2.2
@@ -452,24 +454,24 @@ private theorem split_litTrue
 assignments of every element.** -/
 noncomputable def splitEquiv :
     {S : splInterp.Map A → Prop // SplitColoring _ S} ≃ {ν : A → Prop // NAEProper ν} where
-  toFun S := ⟨fun x => S.1 (splPt (.lit true) x), naeProper_of_occ fun c hc => by
+  toFun S := ⟨fun x => S.val (splPt (.lit true) x), naeProper_of_occ fun c hc => by
       obtain ⟨⟨p, hpe, hpm, hp⟩, ⟨q, hqe, hqm, hq⟩⟩ :=
-        S.2.2 (splPt .clSet c) ((ssFam_clSet c).mpr hc)
+        S.property.2 (splPt .clSet c) ((ssFam_clSet c).mpr hc)
       obtain ⟨s, x, rfl⟩ := ssElem_cases hpe
       obtain ⟨t, z, rfl⟩ := ssElem_cases hqe
-      exact ⟨⟨x, s, (ssMem_lit_clSet s x c).mp hpm, (split_litTrue S.2 s x).mp hp⟩,
-        ⟨z, t, (ssMem_lit_clSet t z c).mp hqm, fun h => hq ((split_litTrue S.2 t z).mpr h)⟩⟩⟩
-  invFun ν := ⟨fun p => ∃ s x, p = splPt (.lit s) x ∧ LitTrue ν.1 x s,
+      exact ⟨⟨x, s, (ssMem_lit_clSet s x c).mp hpm, (split_litTrue S.property s x).mp hp⟩,
+        ⟨z, t, (ssMem_lit_clSet t z c).mp hqm, fun h => hq ((split_litTrue S.property t z).mpr h)⟩⟩⟩
+  invFun ν := ⟨fun p => ∃ s x, p = splPt (.lit s) x ∧ LitTrue ν.val x s,
     ⟨fun p ⟨s, x, hp, _⟩ => hp ▸ ssElem_lit s x, fun f hf => by
       have hcol : ∀ (s : Bool) (x : A),
-          (∃ s' x', splPt (.lit s) x = splPt (.lit s') x' ∧ LitTrue ν.1 x' s') ↔
-            LitTrue ν.1 x s := fun s x =>
+          (∃ s' x', splPt (.lit s) x = splPt (.lit s') x' ∧ LitTrue ν.val x' s') ↔
+            LitTrue ν.val x s := fun s x =>
         ⟨fun ⟨s', x', h, hT⟩ => by
           obtain ⟨hs, rfl⟩ := splPt_eq_iff.mp h
           cases hs
           exact hT, fun h => ⟨s, x, rfl, h⟩⟩
       rcases ssFam_cases hf with ⟨y, rfl⟩ | ⟨c, hc, rfl⟩
-      · by_cases hy : ν.1 y
+      · by_cases hy : ν.val y
         · exact ⟨⟨_, ssElem_lit true y, (ssMem_lit_pairSet true y y).mpr rfl, (hcol true y).mpr hy⟩,
             ⟨_, ssElem_lit false y, (ssMem_lit_pairSet false y y).mpr rfl,
               fun h => (hcol false y).mp h hy⟩⟩
@@ -477,16 +479,16 @@ noncomputable def splitEquiv :
               (hcol false y).mpr hy⟩,
             ⟨_, ssElem_lit true y, (ssMem_lit_pairSet true y y).mpr rfl,
               fun h => hy ((hcol true y).mp h)⟩⟩
-      · obtain ⟨⟨x, s, hx, hT⟩, ⟨z, t, hz, hF⟩⟩ := naeProper_occ ν.2 c hc
+      · obtain ⟨⟨x, s, hx, hT⟩, ⟨z, t, hz, hF⟩⟩ := naeProper_occ ν.property c hc
         exact ⟨⟨_, ssElem_lit s x, (ssMem_lit_clSet s x c).mpr hx, (hcol s x).mpr hT⟩,
           ⟨_, ssElem_lit t z, (ssMem_lit_clSet t z c).mpr hz, fun h => hF ((hcol t z).mp h)⟩⟩⟩⟩
   left_inv S := Subtype.ext (funext fun p => propext (by
     constructor
     · rintro ⟨s, x, rfl, hT⟩
-      exact (split_litTrue S.2 s x).mpr hT
+      exact (split_litTrue S.property s x).mpr hT
     · intro hp
-      obtain ⟨s, x, rfl⟩ := ssElem_cases (S.2.1 p hp)
-      exact ⟨s, x, rfl, (split_litTrue S.2 s x).mp hp⟩))
+      obtain ⟨s, x, rfl⟩ := ssElem_cases (S.property.1 p hp)
+      exact ⟨s, x, rfl, (split_litTrue S.property s x).mp hp⟩))
   right_inv ν := Subtype.ext (funext fun x => propext ⟨fun ⟨s, y, h, hT⟩ => by
       obtain ⟨hs, rfl⟩ := splPt_eq_iff.mp h
       cases hs

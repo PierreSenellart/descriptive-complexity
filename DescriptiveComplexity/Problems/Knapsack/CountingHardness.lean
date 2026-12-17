@@ -44,9 +44,10 @@ of the set system**, bijectively. -/
 def solEquiv {a₀ : A} (ha₀ : IsBot a₀) :
     {G : A → Prop // ExactCoverBy (SSElem (A := A)) SSFam SSMem G} ≃
       {S : kInterp.Map A → Prop // KnapsackSol (kInterp.Map A) S} where
-  toFun G := ⟨itemsOf a₀ G.1, kInterp.map_finite A, isLinOrd_bwLe,
-    (subsetSum_itemsOf ha₀ G.2).1, (subsetSum_itemsOf ha₀ G.2).2⟩
-  invFun S := ⟨coverOfItems a₀ S.1, exactCoverBy_coverOfItems ha₀ S.2.2.2.1 S.2.2.2.2⟩
+  toFun G := ⟨itemsOf a₀ G.val, kInterp.map_finite A, isLinOrd_bwLe,
+    (subsetSum_itemsOf ha₀ G.property).1, (subsetSum_itemsOf ha₀ G.property).2⟩
+  invFun S :=
+    ⟨coverOfItems a₀ S.val, exactCoverBy_coverOfItems ha₀ S.property.2.2.1 S.property.2.2.2⟩
   left_inv := by
     rintro ⟨G, hG⟩
     refine Subtype.ext (funext fun s => propext ⟨?_, fun h => ⟨s, h, rfl⟩⟩)

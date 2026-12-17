@@ -62,7 +62,7 @@ def sizedLHom :
   onRelation {n} r :=
     match n, r with
     | _, Sum.inl s => Sum.inl s
-    | _, Sum.inr s => Sum.inr ⟨Sum.inr s.1, s.2⟩
+    | _, Sum.inr s => Sum.inr ⟨Sum.inr s.val, s.property⟩
 
 variable {A : Type}
 
@@ -226,13 +226,13 @@ theorem witnessCount_sizedKernel [instA : L.Structure A] [LinearOrder A] [Finite
             (@sumStructure (L.sum Language.order) B.lang A _ (B.structure ρ₀)) φ₀ ∧
           {a | ρ₀ i₀ fun _ => a}.ncard = {a : A | RelMap mk ![a]}.ncard} := by
   refine Nat.card_congr
-    { toFun := fun ρ => ⟨B.restPart ρ.1,
-        ((realize_sizedKernel L B mk i₀ h₀ φ₀ instA ρ.1).mp ρ.2).1,
-        ((realize_sizedKernel L B mk i₀ h₀ φ₀ instA ρ.1).mp ρ.2).2.ncard_eq⟩
+    { toFun := fun ρ => ⟨B.restPart ρ.val,
+        ((realize_sizedKernel L B mk i₀ h₀ φ₀ instA ρ.val).mp ρ.property).1,
+        ((realize_sizedKernel L B mk i₀ h₀ φ₀ instA ρ.val).mp ρ.property).2.ncard_eq⟩
       invFun := fun ρ₀ =>
-        ⟨B.joinOrder (fun w => (exists_monoBij ρ₀.2.2).choose (w 0) (w 1)) ρ₀.1,
+        ⟨B.joinOrder (fun w => (exists_monoBij ρ₀.property.2).choose (w 0) (w 1)) ρ₀.val,
           (realize_sizedKernel L B mk i₀ h₀ φ₀ instA _).mpr
-            ⟨ρ₀.2.1, (exists_monoBij ρ₀.2.2).choose_spec⟩⟩
+            ⟨ρ₀.property.1, (exists_monoBij ρ₀.property.2).choose_spec⟩⟩
       left_inv := ?_
       right_inv := fun _ => rfl }
   rintro ⟨ρ, hρ⟩

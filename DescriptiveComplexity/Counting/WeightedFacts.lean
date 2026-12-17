@@ -125,7 +125,7 @@ theorem weightedWorlds_eq_weightedCount_facts [Finite A] [Fintype (Fact L A)]
   let := Fintype.ofFinite ((worldBlock L).Assignment A)
   rw [weightedWorlds_eq_weightSum hlin, finsum_eq_sum_of_fintype, weightedCount]
   have h1 : (∑ ρ : {ρ : (worldBlock L).Assignment A // P ρ}, ∏ᶠ q : Fact L A,
-      factWeight ρ.1 q) =
+      factWeight ρ.val q) =
       ∑ ρ : (worldBlock L).Assignment A, if P ρ then ∏ᶠ q : Fact L A, factWeight ρ q else 0 := by
     rw [← Finset.sum_filter,
       Finset.sum_subtype (p := P) (Finset.univ.filter P) (by simp)]

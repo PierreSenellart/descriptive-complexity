@@ -108,8 +108,8 @@ theorem sharpSteinerTree_map :
     exact hne.symm.trans (hS.2.2.2.trans hmarked)
   rw [sharpSteinerTree_apply, sharpVertexCover_apply]
   exact (Nat.card_congr
-    { toFun := fun C => ⟨fun p => STTerminal p ∨ ∃ v, C.1 v ∧ p = vPt v, hto C.1 C.2⟩
-      invFun := fun S => ⟨fun v => S.1 (vPt v), hfrom S.1 S.2⟩
+    { toFun := fun C => ⟨fun p => STTerminal p ∨ ∃ v, C.val v ∧ p = vPt v, hto C.val C.property⟩
+      invFun := fun S => ⟨fun v => S.val (vPt v), hfrom S.val S.property⟩
       left_inv := fun C => Subtype.ext (funext fun v => propext
         ⟨fun h => by
           rcases h with h | ⟨v', hv', hvv⟩
@@ -118,10 +118,10 @@ theorem sharpSteinerTree_map :
       right_inv := fun S => Subtype.ext (funext fun p => propext
         ⟨fun h => by
           rcases h with h | ⟨v, hv, rfl⟩
-          exacts [S.2.2.1 p h, hv], fun h => by
+          exacts [S.property.2.1 p h, hv], fun h => by
           by_cases ht : STTerminal p
           · exact Or.inl ht
-          · obtain ⟨v, rfl⟩ := steiner_mem_shape hm S.2.2.1 S.2.2.2.1 h ht
+          · obtain ⟨v, rfl⟩ := steiner_mem_shape hm S.property.2.1 S.property.2.2.1 h ht
             exact Or.inr ⟨v, h, rfl⟩⟩) }).symm
 
 end Shape

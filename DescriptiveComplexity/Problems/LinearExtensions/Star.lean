@@ -80,8 +80,8 @@ private noncomputable def optDiffEquiv (P : Set T) {b : T} (hb : b ∈ P) :
     Option ↥(P \ {b}) ≃ P where
   toFun
     | none => ⟨b, hb⟩
-    | some a => ⟨a.1, a.2.1⟩
-  invFun a := open Classical in if h : a.1 = b then none else some ⟨a.1, a.2, h⟩
+    | some a => ⟨a.val, a.property.1⟩
+  invFun a := open Classical in if h : a.val = b then none else some ⟨a.val, a.property, h⟩
   left_inv := by
     rintro (_ | ⟨a, ha, hne⟩)
     · simp
@@ -104,7 +104,7 @@ theorem leCountOn_of_eq_empty (S : T → T → Prop) {P : Set T} (h : P = ∅) :
   subst h
   have heq : (fun a b : (∅ : Set T) => S a b) = fun _ _ => False := by
     funext a
-    exact a.2.elim
+    exact a.property.elim
   rw [leCountOn, heq, leCount_false]
   simp
 
@@ -117,8 +117,8 @@ theorem leCountOn_eq_mul_of_isolated [Finite T] (S : T → T → Prop) {P : Set 
     refine leCount_congr (optDiffEquiv P hb) ?_
     rintro (_ | a) (_ | c)
     · exact ⟨fun h' => h'.elim, fun h' => (h b hb).1 h'⟩
-    · exact ⟨fun h' => h'.elim, fun h' => (h c c.2.1).2 h'⟩
-    · exact ⟨fun h' => h'.elim, fun h' => (h a a.2.1).1 h'⟩
+    · exact ⟨fun h' => h'.elim, fun h' => (h c c.property.1).2 h'⟩
+    · exact ⟨fun h' => h'.elim, fun h' => (h a a.property.1).1 h'⟩
     · exact Iff.rfl
   rw [← h₁, leCount_optIsolated, Nat.card_coe_set_eq,
     Set.ncard_sdiff_singleton_add_one hb, leCountOn]
@@ -161,7 +161,7 @@ private theorem isLinExt_optTop {S F : T → T → Prop} (hF : IsLinExt S F) :
 private theorem leCount_optTop (S : T → T → Prop) : leCount (optTop S) = leCount S := by
   refine (Nat.card_congr (Equiv.ofBijective
     (fun F : {F : T → T → Prop // IsLinExt S F} =>
-      (⟨optTop F.1, isLinExt_optTop F.2⟩ : {G // IsLinExt (optTop S) G})) ⟨?_, ?_⟩)).symm
+      (⟨optTop F.val, isLinExt_optTop F.property⟩ : {G // IsLinExt (optTop S) G})) ⟨?_, ?_⟩)).symm
   · rintro ⟨F, hF⟩ ⟨F', hF'⟩ h
     refine Subtype.ext ?_
     funext a b
@@ -186,8 +186,8 @@ theorem leCountOn_eq_of_greatest (S : T → T → Prop) {P : Set T} {z : T} (hz 
   refine (leCount_congr (optDiffEquiv P hz) ?_).symm
   rintro (_ | a) (_ | c)
   · exact ⟨fun h' => h'.elim, fun h' => h₂ z hz h'⟩
-  · exact ⟨fun h' => h'.elim, fun h' => h₂ c c.2.1 h'⟩
-  · exact ⟨fun _ => h₁ a a.2.1 a.2.2, fun _ => trivial⟩
+  · exact ⟨fun h' => h'.elim, fun h' => h₂ c c.property.1 h'⟩
+  · exact ⟨fun _ => h₁ a a.property.1 a.property.2, fun _ => trivial⟩
   · exact Iff.rfl
 
 /-- **Removing a set of isolated points** divides the number of linear
@@ -725,7 +725,7 @@ theorem leCount_starRel_modEq [Finite A] [Finite Λ] (R : A → A → Prop) {p :
   by_cases hloop : ∃ w, R w w
   · obtain ⟨w, hw⟩ := hloop
     have h₁ : leCount R = 0 := by
-      have : IsEmpty {F // IsLinExt R F} := ⟨fun F => F.2.1 w (F.2.2.2.2 w w hw)⟩
+      have : IsEmpty {F // IsLinExt R F} := ⟨fun F => F.property.1 w (F.property.2.2.2 w w hw)⟩
       exact Nat.card_of_isEmpty
     have hne : Nonempty Λ := by
       rw [← Finite.card_pos_iff, hΛ]
@@ -734,8 +734,8 @@ theorem leCount_starRel_modEq [Finite A] [Finite Λ] (R : A → A → Prop) {p :
     obtain ⟨l⟩ := hne
     have h₂ : leCount (starRel (Λ := Λ) R) = 0 := by
       have : IsEmpty {F // IsLinExt (starRel (Λ := Λ) R) F} :=
-        ⟨fun F => F.2.asymm (F.2.2.2.2 (.inr (w, l)) (.inl w) (Or.inl rfl))
-          (F.2.2.2.2 (.inl w) (.inr (w, l)) ⟨w, hw⟩)⟩
+        ⟨fun F => F.property.asymm (F.property.2.2.2 (.inr (w, l)) (.inl w) (Or.inl rfl))
+          (F.property.2.2.2 (.inl w) (.inr (w, l)) ⟨w, hw⟩)⟩
       exact Nat.card_of_isEmpty
     rw [h₁, h₂, mul_zero]
   have hR : ∀ w, ¬R w w := fun w hw => hloop ⟨w, hw⟩
@@ -744,12 +744,12 @@ theorem leCount_starRel_modEq [Finite A] [Finite Λ] (R : A → A → Prop) {p :
   rw [finsum_eq_sum_of_fintype]
   classical
   have hterm : ∀ μ : {μ : A → A → Prop // IsLinExt (fun _ _ => False) μ},
-      leCount (fun a b => starRel (Λ := Λ) R a b ∨ Sum.LiftRel μ.1 (fun _ _ => False) a b) ≡
-        (if IsLinExt R μ.1 then q ^ Nat.card A else 0) [MOD q + 1] := by
+      leCount (fun a b => starRel (Λ := Λ) R a b ∨ Sum.LiftRel μ.val (fun _ _ => False) a b) ≡
+        (if IsLinExt R μ.val then q ^ Nat.card A else 0) [MOD q + 1] := by
     intro μ
     have hcl : leCount (fun a b =>
-          starRel (Λ := Λ) R a b ∨ Sum.LiftRel μ.1 (fun _ _ => False) a b) =
-        leCount (starClosure (Λ := Λ) R μ.1) := by
+          starRel (Λ := Λ) R a b ∨ Sum.LiftRel μ.val (fun _ _ => False) a b) =
+        leCount (starClosure (Λ := Λ) R μ.val) := by
       refine leCount_eq_of_transGen ?_ ?_
       · rintro (k | ⟨x, l⟩) (k' | ⟨y, l'⟩) (h | h)
         · exact h.elim
@@ -773,18 +773,18 @@ theorem leCount_starRel_modEq [Finite A] [Finite Λ] (R : A → A → Prop) {p :
             exact hxy
         · exact h.elim
     rw [hcl]
-    obtain ⟨h₁, h₂⟩ := leCount_starClosure_modEq (Λ := Λ) R μ.2 hR hp hΛ
+    obtain ⟨h₁, h₂⟩ := leCount_starClosure_modEq (Λ := Λ) R μ.property hR hp hΛ
     split_ifs with h
     · exact h₁ h
     · exact h₂ h
   refine (Nat.ModEq.sum fun μ _ => hterm μ).trans ?_
   have hcard : (Finset.univ.filter
-      fun μ : {μ : A → A → Prop // IsLinExt (fun _ _ => False) μ} => IsLinExt R μ.1).card =
+      fun μ : {μ : A → A → Prop // IsLinExt (fun _ _ => False) μ} => IsLinExt R μ.val).card =
       leCount R := by
     rw [← Fintype.card_subtype, ← Nat.card_eq_fintype_card]
     exact Nat.card_congr
-      { toFun := fun x => ⟨x.1.1, x.2⟩
-        invFun := fun F => ⟨⟨F.1, F.2.mono fun _ _ h => h.elim⟩, F.2⟩
+      { toFun := fun x => ⟨x.val.val, x.property⟩
+        invFun := fun F => ⟨⟨F.val, F.property.mono fun _ _ h => h.elim⟩, F.property⟩
         left_inv := fun _ => rfl
         right_inv := fun _ => rfl }
   rw [Finset.sum_ite, Finset.sum_const_zero, add_zero, Finset.sum_const, smul_eq_mul, hcard,

@@ -105,22 +105,22 @@ theorem clique_sigmaSODefinable : SigmaSODefinable 1 Clique := by
     refine ⟨fun i => match i with
       | .clique => fun w : Fin 1 → A => S (w 0)
       | .inj => fun w : Fin 2 → A =>
-          ∃ h : RelMap mgMarked ![w 0], (e ⟨w 0, h⟩ : {x // S x}).1 = w 1, ?_⟩
+          ∃ h : RelMap mgMarked ![w 0], (e ⟨w 0, h⟩ : {x // S x}).val = w 1, ?_⟩
     refine (realize_cliqueKernel _).mpr
       ⟨fun a b ha hb hab => hS a b ha hb hab,
-        fun a ha => ⟨(e ⟨a, ha⟩).1, ⟨ha, rfl⟩, (e ⟨a, ha⟩).2⟩, ?_⟩
+        fun a ha => ⟨(e ⟨a, ha⟩).val, ⟨ha, rfl⟩, (e ⟨a, ha⟩).property⟩, ?_⟩
     rintro a a' b ⟨h, hb⟩ ⟨h', hb'⟩
     exact congrArg Subtype.val (e.injective (Subtype.ext (hb.trans hb'.symm)))
   · rintro ⟨ρ, hρ⟩
     obtain ⟨h1, h2, h3⟩ := (realize_cliqueKernel ρ).mp hρ
     have hch : ∀ m : {x : A // MGMarked x},
-        ∃ b : A, ρ .inj ![m.1, b] ∧ ρ .clique ![b] := fun m => h2 m.1 m.2
+        ∃ b : A, ρ .inj ![m.val, b] ∧ ρ .clique ![b] := fun m => h2 m.val m.property
     choose f hf1 hf2 using hch
     refine ⟨‹Finite A›, (cliqueOn_iff_embedding _ _).mpr
       ⟨fun a => ρ .clique ![a], fun x y hx hy hxy => h1 x y hx hy hxy,
         ⟨⟨fun m => ⟨f m, hf2 m⟩, fun m m' hmm' => ?_⟩⟩⟩⟩
     have hval : f m = f m' := congrArg Subtype.val hmm'
-    refine Subtype.ext (h3 m.1 m'.1 (f m) (hf1 m) ?_)
+    refine Subtype.ext (h3 m.val m'.val (f m) (hf1 m) ?_)
     rw [hval]
     exact hf1 m'
 

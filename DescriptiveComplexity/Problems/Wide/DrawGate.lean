@@ -78,15 +78,15 @@ theorem isEnc_iff_parts (hne : zero ≠ one) (S : (Fin dd → A) → Prop) :
         ExpExpansion.DomHolds (X := X) (t, decRho ly zero one S) := by
   constructor
   · rintro ⟨m, rfl⟩
-    refine ⟨m.1.1, encPt_tagTup ly m.1, fun t' ht' => ?_, fun v hv => ?_, ?_⟩
-    · exact ((mem_encPt_tag ly hne m.1 t').mp ht').symm
+    refine ⟨m.val.1, encPt_tagTup ly m.val, fun t' ht' => ?_, fun v hv => ?_, ?_⟩
+    · exact ((mem_encPt_tag ly hne m.val t').mp ht').symm
     · rcases hv with hv | ⟨i, w, -, hv⟩
-      · exact Or.inl ⟨m.1.1, hv⟩
+      · exact Or.inl ⟨m.val.1, hv⟩
       · exact Or.inr ⟨i, w, hv⟩
-    · have hd : decRho ly zero one (encMap ly zero one m) = m.1.2 :=
-        decRho_encPt ly hne m.1
+    · have hd : decRho ly zero one (encMap ly zero one m) = m.val.2 :=
+        decRho_encPt ly hne m.val
       rw [hd]
-      exact m.2
+      exact m.property
   · rintro ⟨t, hwit, huniq, hshape, hdom⟩
     refine ⟨ExpExpansion.pt t (decRho ly zero one S) hdom, ?_⟩
     funext v

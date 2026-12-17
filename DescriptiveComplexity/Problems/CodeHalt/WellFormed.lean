@@ -70,7 +70,7 @@ variable – over an arbitrary type of variables, so that it can be used as a
 guard inside a defining formula. -/
 noncomputable def codeGoodF {α : Type} : Language.code.Formula α :=
   fo% (∀ x, ⋀ p : {p : CodeTag × CodeTag // p.1 ≠ p.2},
-        ¬ ((codeMarkSym p.1.1)(x) ∧ (codeMarkSym p.1.2)(x))) ∧
+        ¬ ((codeMarkSym p.val.1)(x) ∧ (codeMarkSym p.val.2)(x))) ∧
     (∀ x y z, cArg1(x, y) ∧ cArg1(x, z) → y ≐ z) ∧
     (∀ x y z, cArg2(x, y) ∧ cArg2(x, z) → y ≐ z) ∧
     (∃ r, cRoot(r)) ∧ (∀ r s, cRoot(r) ∧ cRoot(s) → r ≐ s)
@@ -94,7 +94,7 @@ theorem realize_codeGoodF {α : Type} {A : Type} [Language.code.Structure A] (v 
     refine ⟨fun x p => ?_, fun x h => h1 _ _ _ h.1 h.2, fun x h => h2 _ _ _ h.1 h.2,
       ⟨fun _ => r, hr⟩, fun x h => hru _ _ h.1 h.2⟩
     rintro ⟨ht, ht'⟩
-    exact p.2 (hex _ _ _ ((mark_iff_relMap_codeMarkSym _ _).mpr ht)
+    exact p.property (hex _ _ _ ((mark_iff_relMap_codeMarkSym _ _).mpr ht)
       ((mark_iff_relMap_codeMarkSym _ _).mpr ht'))
 
 /-- Being well formed is invariant under isomorphism. -/

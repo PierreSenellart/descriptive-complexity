@@ -416,7 +416,7 @@ theorem weightedWorlds_of_not_isLinOrd (φ : L.Sentence) (A : Type)
   have : IsEmpty {σ : (weightBlock L).Assignment A //
       IsLinOrd (WLe L A) ∧
         (∀ (p : Σ n, L.Relations n) (x : Fin p.1 → A), WeightCond σ p x) ∧
-          @Sentence.Realize L A (worldStructure (worldOf σ)) φ} := ⟨fun σ => h σ.2.1⟩
+          @Sentence.Realize L A (worldStructure (worldOf σ)) φ} := ⟨fun σ => h σ.property.1⟩
   exact Nat.card_of_isEmpty
 
 /-- **Counting the weighted worlds of a first-order sentence is in `#P`**,
@@ -484,7 +484,7 @@ theorem weightedWorlds_eq_sum [Finite A] (hlin : IsLinOrd (WLe L A)) (φ : L.Sen
     WeightedWorlds φ A =
       ∑ᶠ ρ : {ρ : (worldBlock L).Assignment A //
           IsWeightedWorld ρ ∧ @Sentence.Realize L A (worldStructure ρ) φ},
-        ∏ᶠ q : Fact L A, Nat.card {b : A → Prop // NumCond ρ.1 q b} := by
+        ∏ᶠ q : Fact L A, Nat.card {b : A → Prop // NumCond ρ.val q b} := by
   classical
   let := Fintype.ofFinite {ρ : (worldBlock L).Assignment A //
     IsWeightedWorld ρ ∧ @Sentence.Realize L A (worldStructure ρ) φ}
@@ -505,9 +505,9 @@ theorem weightedWorlds_eq_sum [Finite A] (hlin : IsLinOrd (WLe L A)) (φ : L.Sen
           ∀ q, NumCond r.1 q (r.2 q)} ≃
       Σ ρ : {ρ : (worldBlock L).Assignment A //
           IsWeightedWorld ρ ∧ @Sentence.Realize L A (worldStructure ρ) φ},
-        ∀ q : Fact L A, {b : A → Prop // NumCond ρ.1 q b} :=
-    { toFun := fun r => ⟨⟨r.1.1, r.2.1⟩, fun q => ⟨r.1.2 q, r.2.2 q⟩⟩
-      invFun := fun s => ⟨(s.1.1, fun q => (s.2 q).1), s.1.2, fun q => (s.2 q).2⟩
+        ∀ q : Fact L A, {b : A → Prop // NumCond ρ.val q b} :=
+    { toFun := fun r => ⟨⟨r.val.1, r.property.1⟩, fun q => ⟨r.val.2 q, r.property.2 q⟩⟩
+      invFun := fun s => ⟨(s.1.val, fun q => (s.2 q).val), s.1.property, fun q => (s.2 q).property⟩
       left_inv := fun _ => rfl
       right_inv := fun _ => rfl }
   rw [Nat.card_congr (e1.trans e2), Nat.card_sigma]
@@ -562,7 +562,7 @@ theorem card_numCond [Finite A] (hlin : IsLinOrd (WLe L A))
       { toFun := fun _ => ()
         invFun := fun _ => ⟨fun _ => False, fun h => absurd h ho, fun _ _ h => h⟩
         left_inv := fun b => Subtype.ext (funext fun i =>
-          propext ⟨False.elim, fun h => b.2.2 ho i h⟩)
+          propext ⟨False.elim, fun h => b.property.2 ho i h⟩)
         right_inv := fun _ => rfl }
     rw [Nat.card_congr e, Nat.card_eq_fintype_card, Fintype.card_unit]
 
@@ -573,9 +573,9 @@ theorem weightedWorlds_eq_weightSum [Finite A] (hlin : IsLinOrd (WLe L A)) (φ :
     WeightedWorlds φ A =
       ∑ᶠ ρ : {ρ : (worldBlock L).Assignment A //
           IsWeightedWorld ρ ∧ @Sentence.Realize L A (worldStructure ρ) φ},
-        ∏ᶠ q : Fact L A, factWeight ρ.1 q := by
+        ∏ᶠ q : Fact L A, factWeight ρ.val q := by
   rw [weightedWorlds_eq_sum hlin]
-  exact finsum_congr fun ρ => finprod_congr fun q => card_numCond hlin ρ.1 q
+  exact finsum_congr fun ρ => finprod_congr fun q => card_numCond hlin ρ.val q
 
 /-! ### Worlds as valuations of the open facts -/
 
@@ -586,11 +586,11 @@ noncomputable instance openFactFintype [Finite A] : Fintype {q : Fact L A // IsO
 
 /-- The weight of presence of an open fact. -/
 noncomputable def presWeight (x : {q : Fact L A // IsOpen q}) : ℕ :=
-  binNum (WLe L A) (fun _ => True) (bitsOf (WeightedRel.pres x.1.1.2) x.1.2)
+  binNum (WLe L A) (fun _ => True) (bitsOf (WeightedRel.pres x.val.1.2) x.val.2)
 
 /-- The weight of absence of an open fact. -/
 noncomputable def absWeight (x : {q : Fact L A // IsOpen q}) : ℕ :=
-  binNum (WLe L A) (fun _ => True) (bitsOf (WeightedRel.abs x.1.1.2) x.1.2)
+  binNum (WLe L A) (fun _ => True) (bitsOf (WeightedRel.abs x.val.1.2) x.val.2)
 
 /-- The world of a valuation of the open facts: the certain facts, and the
 open facts the valuation makes true. -/
@@ -613,7 +613,7 @@ open Classical in
 omit [L.IsRelational] in
 /-- A world is the world of its valuation. -/
 private theorem worldOfVal_decide {ρ : (worldBlock L).Assignment A} (hρ : IsWeightedWorld ρ) :
-    worldOfVal (fun x : {q : Fact L A // IsOpen q} => decide (ρ x.1.1 x.1.2)) = ρ := by
+    worldOfVal (fun x : {q : Fact L A // IsOpen q} => decide (ρ x.val.1 x.val.2)) = ρ := by
   funext p x
   refine propext ⟨fun h => ?_, fun h => ?_⟩
   · rcases h with h | ⟨_, h⟩
@@ -627,10 +627,11 @@ open Classical in
 omit [L.IsRelational] in
 /-- A valuation is the valuation of its world. -/
 private theorem decide_worldOfVal (v : {q : Fact L A // IsOpen q} → Bool) :
-    (fun x : {q : Fact L A // IsOpen q} => decide (worldOfVal v x.1.1 x.1.2)) = v := by
+    (fun x : {q : Fact L A // IsOpen q} => decide (worldOfVal v x.val.1 x.val.2)) = v := by
   funext x
-  have h : worldOfVal v x.1.1 x.1.2 ↔ v x = true :=
-    ⟨fun h => h.elim (fun hc => absurd hc x.2.2) fun ⟨_, hv⟩ => hv, fun hv => Or.inr ⟨x.2, hv⟩⟩
+  have h : worldOfVal v x.val.1 x.val.2 ↔ v x = true :=
+    ⟨fun h => h.elim (fun hc => absurd hc x.property.2) fun ⟨_, hv⟩ => hv, fun hv =>
+      Or.inr ⟨x.property, hv⟩⟩
   cases hv : v x
   · exact decide_eq_false fun hw => by rw [h.mp hw] at hv; exact Bool.noConfusion hv
   · exact decide_eq_true (h.mpr hv)
@@ -642,7 +643,7 @@ valuation: the facts that are not open contribute nothing. -/
 private theorem finprod_factWeight [Finite A] (ρ : (worldBlock L).Assignment A) :
     ∏ᶠ q : Fact L A, factWeight ρ q =
       valWeight presWeight absWeight
-        fun x : {q : Fact L A // IsOpen q} => decide (ρ x.1.1 x.1.2) := by
+        fun x : {q : Fact L A // IsOpen q} => decide (ρ x.val.1 x.val.2) := by
   let := Fintype.ofFinite (Fact L A)
   rw [finprod_eq_prod_of_fintype, valWeight,
     ← Finset.prod_filter_of_ne (p := fun q : Fact L A => IsOpen q) fun q _ hq => by
@@ -651,9 +652,9 @@ private theorem finprod_factWeight [Finite A] (ρ : (worldBlock L).Assignment A)
     Finset.prod_subtype (p := fun q : Fact L A => IsOpen q)
       (Finset.univ.filter fun q : Fact L A => IsOpen q) (by simp)]
   refine Finset.prod_congr rfl fun x _ => ?_
-  by_cases hρ : ρ x.1.1 x.1.2
-  · simp only [factWeight, x.2, hρ, ↓reduceIte, decide_true, presWeight]
-  · simp only [factWeight, x.2, hρ, ↓reduceIte, decide_false, Bool.false_eq_true, absWeight]
+  by_cases hρ : ρ x.val.1 x.val.2
+  · simp only [factWeight, x.property, hρ, ↓reduceIte, decide_true, presWeight]
+  · simp only [factWeight, x.property, hρ, ↓reduceIte, decide_false, Bool.false_eq_true, absWeight]
 
 open Classical in
 /-- **The count is a weighted count of valuations**: on an instance whose
@@ -668,18 +669,18 @@ theorem weightedWorlds_eq_weightedCount [Finite A] (hlin : IsLinOrd (WLe L A))
   let e : {ρ : (worldBlock L).Assignment A //
         IsWeightedWorld ρ ∧ @Sentence.Realize L A (worldStructure ρ) φ} ≃
       {v : {q : Fact L A // IsOpen q} → Bool // holdsEvent (A := A) φ v = true} :=
-    { toFun := fun ρ => ⟨fun x => decide (ρ.1 x.1.1 x.1.2), by
-        rw [holdsEvent, worldOfVal_decide ρ.2.1]
-        exact decide_eq_true ρ.2.2⟩
-      invFun := fun v => ⟨worldOfVal v.1, isWeightedWorld_worldOfVal v.1,
-        of_decide_eq_true v.2⟩
-      left_inv := fun ρ => Subtype.ext (worldOfVal_decide ρ.2.1)
-      right_inv := fun v => Subtype.ext (decide_worldOfVal v.1) }
+    { toFun := fun ρ => ⟨fun x => decide (ρ.val x.val.1 x.val.2), by
+        rw [holdsEvent, worldOfVal_decide ρ.property.1]
+        exact decide_eq_true ρ.property.2⟩
+      invFun := fun v => ⟨worldOfVal v.val, isWeightedWorld_worldOfVal v.val,
+        of_decide_eq_true v.property⟩
+      left_inv := fun ρ => Subtype.ext (worldOfVal_decide ρ.property.1)
+      right_inv := fun v => Subtype.ext (decide_worldOfVal v.val) }
   rw [weightedWorlds_eq_weightSum hlin, finsum_eq_sum_of_fintype, weightedCount,
     ← Finset.sum_filter,
     Finset.sum_subtype (p := fun v => holdsEvent (A := A) φ v = true)
       (Finset.univ.filter fun v => holdsEvent (A := A) φ v = true) (by simp)]
-  exact Fintype.sum_equiv e _ _ fun ρ => finprod_factWeight ρ.1
+  exact Fintype.sum_equiv e _ _ fun ρ => finprod_factWeight ρ.val
 
 open Classical in
 /-- **The probability of a first-order sentence is a ratio of two `#P`

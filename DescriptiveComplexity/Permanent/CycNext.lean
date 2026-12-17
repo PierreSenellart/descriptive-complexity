@@ -132,7 +132,7 @@ theorem eq_empty_or_eq_of_cycNext_closed {S T : Finset α} (hTS : T ⊆ S)
   by_contra h
   rw [not_or] at h
   obtain ⟨hne, hnS⟩ := h
-  have h₁ : T.Nonempty := Finset.nonempty_iff_ne_empty.mpr hne
+  have h₁ : T.Nonempty := Finset.ne_empty_iff_nonempty.mp hne
   have h₂ : (S \ T).Nonempty := by
     rw [Finset.sdiff_nonempty]
     exact fun h' => hnS (Finset.Subset.antisymm hTS h')

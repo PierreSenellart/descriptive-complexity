@@ -393,7 +393,7 @@ abbrev Slot (A : Type) [Language.sat.Structure A] : Type :=
 
 /-- The marked vertices, by slot. -/
 private def markEnum : Slot A → oneInToClique.Map A :=
-  Sum.elim (fun c => mkPt .cl c.1 c.1) (fun c => mkPt .pos c.1 c.1)
+  Sum.elim (fun c => mkPt .cl c.val c.val) (fun c => mkPt .pos c.val c.val)
 
 private theorem markEnum_injective : Function.Injective (markEnum (A := A)) := by
   rintro (a | a) (b | b) h <;> obtain ⟨ht, hc, -⟩ := mkPt_inj h
@@ -406,8 +406,9 @@ private theorem markEnum_injective : Function.Injective (markEnum (A := A)) := b
 clause vertex, and the occurrence vertex of the true literal. -/
 private noncomputable def occEnum {ν : A → Prop} (hν : OneInProper ν) :
     Slot A → oneInToClique.Map A :=
-  Sum.elim (fun c => mkPt .cl c.1 c.1)
-    (fun c => mkPt (.ofSign (hν c.1 c.2).choose_spec.choose) c.1 (hν c.1 c.2).choose)
+  Sum.elim (fun c => mkPt .cl c.val c.val)
+    (fun c => mkPt (.ofSign (hν c.val c.property).choose_spec.choose) c.val
+      (hν c.val c.property).choose)
 
 private theorem occEnum_injective {ν : A → Prop} (hν : OneInProper ν) :
     Function.Injective (occEnum hν) := by
@@ -423,9 +424,9 @@ private theorem range_occEnum {ν : A → Prop} (hν : OneInProper ν) :
   simp only [Set.mem_range, Set.mem_ofPred_eq]
   constructor
   · rintro ⟨i | i, rfl⟩
-    · exact Or.inl ⟨rfl, rfl, i.2⟩
-    · exact Or.inr ⟨_, rfl, (hν i.1 i.2).choose_spec.choose_spec.1,
-        (hν i.1 i.2).choose_spec.choose_spec.2.1⟩
+    · exact Or.inl ⟨rfl, rfl, i.property⟩
+    · exact Or.inr ⟨_, rfl, (hν i.val i.property).choose_spec.choose_spec.1,
+        (hν i.val i.property).choose_spec.choose_spec.2.1⟩
   · rintro (⟨ht, hd, hc⟩ | ⟨s, ht, ho, hT⟩)
     · exact ⟨.inl ⟨p.2 0, hc⟩, ((eq_mkPt p).trans (by rw [ht, ← hd]; rfl)).symm⟩
     · have h := (hν (p.2 0) (OccIn.isCl ho)).choose_spec.choose_spec.2.2 (p.2 1) s ho hT
@@ -464,7 +465,7 @@ private theorem range_markEnum : Set.range (markEnum (A := A)) = {p | MGMarked p
   rw [marked_iff]
   constructor
   · rintro ⟨i | i, rfl⟩
-    exacts [⟨rfl, i.2⟩, ⟨rfl, i.2⟩]
+    exacts [⟨rfl, i.property⟩, ⟨rfl, i.property⟩]
   · intro hp
     obtain ⟨i, hi⟩ := h p.1 (p.2 0) (p.2 1) hp
     exact ⟨i, hi.trans (eq_mkPt p).symm⟩
@@ -525,8 +526,8 @@ private theorem valid_of_clique (hS : CliqueOfSize (oneInToClique.Map A) S)
 /-- The slot a vertex of a clique fills. -/
 private noncomputable def slot (hv : ∀ p : oneInToClique.Map A, S p → Valid p.1 (p.2 0) (p.2 1))
     (p : {p // S p}) : Slot A :=
-  if p.1.1 = SatCliqueTag.cl then .inl ⟨p.1.2 0, (hv p.1 p.2).isCl⟩
-  else .inr ⟨p.1.2 0, (hv p.1 p.2).isCl⟩
+  if p.val.1 = SatCliqueTag.cl then .inl ⟨p.val.2 0, (hv p.val p.property).isCl⟩
+  else .inr ⟨p.val.2 0, (hv p.val p.property).isCl⟩
 
 omit [Finite A] in
 /-- Two vertices of a clique fill distinct slots. -/
@@ -668,10 +669,10 @@ exactly-one models of the CNF formula**, bijectively. -/
 noncomputable def solEquiv :
     {ν : A → Prop // OneInModel A ν} ≃
       {S : oneInToClique.Map A → Prop // CliqueOfSize (oneInToClique.Map A) S} where
-  toFun ν := ⟨cliqueOf ν.1, cliqueOfSize_cliqueOf ν.2.1⟩
-  invFun S := ⟨modelOf S.1, oneInModel_modelOf S.2⟩
-  left_inv ν := Subtype.ext (modelOf_cliqueOf ν.2)
-  right_inv S := Subtype.ext (cliqueOf_modelOf S.2)
+  toFun ν := ⟨cliqueOf ν.val, cliqueOfSize_cliqueOf ν.property.1⟩
+  invFun S := ⟨modelOf S.val, oneInModel_modelOf S.property⟩
+  left_inv ν := Subtype.ext (modelOf_cliqueOf ν.property)
+  right_inv S := Subtype.ext (cliqueOf_modelOf S.property)
 
 /-- **Correctness of the interpretation, for counting.** -/
 theorem sharpClique_map : SharpClique (oneInToClique.Map A) = SharpOneInSAT A := by

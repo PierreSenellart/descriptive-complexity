@@ -259,13 +259,13 @@ def modelOf (D : sdInterp.Map A → Prop) (x : A) : Prop :=
   D (sdPt (.lit true) x) ∧ SatOccurs A x
 
 /-- The marked vertices, one per variable. -/
-private def markEnum (x : {x : A // SatOccurs A x}) : sdInterp.Map A := sdPt (.lit true) x.1
+private def markEnum (x : {x : A // SatOccurs A x}) : sdInterp.Map A := sdPt (.lit true) x.val
 
 open Classical in
 /-- The vertices of the dominating set of an assignment, one per variable. -/
 private noncomputable def chosenEnum (ν : A → Prop) (x : {x : A // SatOccurs A x}) :
     sdInterp.Map A :=
-  sdPt (.lit (decide (ν x.1))) x.1
+  sdPt (.lit (decide (ν x.val))) x.val
 
 private theorem markEnum_injective : Function.Injective (markEnum (A := A)) :=
   fun _ _ h => Subtype.ext (sdPt_eq_iff.mp h).2
@@ -279,7 +279,7 @@ private theorem range_markEnum (hne : ¬NoCl A) :
   simp only [Set.mem_range, Set.mem_ofPred_eq]
   constructor
   · rintro ⟨x, rfl⟩
-    exact mgMarked_pt.mpr (Or.inr ⟨rfl, x.2⟩)
+    exact mgMarked_pt.mpr (Or.inr ⟨rfl, x.property⟩)
   · intro hp
     obtain ⟨t, x, rfl⟩ := sdPt_surj p
     rcases mgMarked_pt.mp hp with h | ⟨ht, hx⟩
@@ -293,7 +293,7 @@ private theorem range_chosenEnum (hne : ¬NoCl A) (ν : A → Prop) :
   simp only [Set.mem_range, Set.mem_ofPred_eq]
   constructor
   · rintro ⟨x, rfl⟩
-    exact Or.inr ⟨_, x.1, rfl, x.2, litTrue_iff_decide.mpr rfl⟩
+    exact Or.inr ⟨_, x.val, rfl, x.property, litTrue_iff_decide.mpr rfl⟩
   · rintro (h | ⟨s, x, rfl, hx, hT⟩)
     · exact absurd h hne
     · refine ⟨⟨x, hx⟩, ?_⟩
@@ -374,9 +374,9 @@ theorem dom_structure [Finite A] (hne : ¬NoCl A) {D : sdInterp.Map A → Prop}
         · exact absurd hx hno
       · obtain ⟨s, hs, -⟩ := litDom_iff.mp h
         cases hs
-  have hex : ∀ x : {x : A // SatOccurs A x}, ∃ p : {p // D p}, ∃ t, p.1 = sdPt t x.1 :=
+  have hex : ∀ x : {x : A // SatOccurs A x}, ∃ p : {p // D p}, ∃ t, p.val = sdPt t x.val :=
     fun x => by
-      obtain ⟨t, ht, -⟩ := hpriv true x.1 x.2
+      obtain ⟨t, ht, -⟩ := hpriv true x.val x.property
       exact ⟨⟨_, ht⟩, t, rfl⟩
   choose g hg using hex
   have hinj : Function.Injective g := by
@@ -396,11 +396,11 @@ theorem dom_structure [Finite A] (hne : ¬NoCl A) {D : sdInterp.Map A → Prop}
     obtain ⟨t₂, ht₂⟩ := hg b
     rw [ha] at ht₁
     rw [hb] at ht₂
-    have hax : x = a.1 := (sdPt_eq_iff.mp ht₁).2
-    have hbx : x = b.1 := (sdPt_eq_iff.mp ht₂).2
+    have hax : x = a.val := (sdPt_eq_iff.mp ht₁).2
+    have hbx : x = b.val := (sdPt_eq_iff.mp ht₂).2
     have hocc : SatOccurs A x := by
       rw [hax]
-      exact a.2
+      exact a.property
     have hab : a = b := Subtype.ext (hax.symm.trans hbx)
     rw [hab] at ha
     exact ⟨(sdPt_eq_iff.mp (congrArg Subtype.val (ha.symm.trans hb))).1, hocc⟩
@@ -495,10 +495,10 @@ the models of the CNF formula**, bijectively. -/
 def solEquiv :
     {ν : A → Prop // SatModel A ν} ≃
       {D : sdInterp.Map A → Prop // DomSetOfSize (sdInterp.Map A) D} where
-  toFun ν := ⟨domOf ν.1, domSetOfSize_domOf ν.2⟩
-  invFun D := ⟨modelOf D.1, satModel_modelOf D.2⟩
-  left_inv ν := Subtype.ext (modelOf_domOf ν.2)
-  right_inv D := Subtype.ext (domOf_modelOf D.2)
+  toFun ν := ⟨domOf ν.val, domSetOfSize_domOf ν.property⟩
+  invFun D := ⟨modelOf D.val, satModel_modelOf D.property⟩
+  left_inv ν := Subtype.ext (modelOf_domOf ν.property)
+  right_inv D := Subtype.ext (domOf_modelOf D.property)
 
 end Sets
 

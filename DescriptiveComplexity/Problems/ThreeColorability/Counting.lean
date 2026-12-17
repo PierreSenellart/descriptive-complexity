@@ -85,16 +85,16 @@ noncomputable def threeColEquiv (V : Type) [Language.graph.Structure V] :
         @Sentence.Realize (kColSOLang 3) V
           (@sumStructure _ _ V _ ((colorGuessBlock 3).structure ρ)) sharpThreeColKernel} ≃
       {χ : V → Fin 3 // ∀ x y : V, RelMap adj ![x, y] → χ x ≠ χ y} where
-  toFun ρ := ⟨fun x => Classical.choose (((realize_sharpThreeColKernel ρ.1).mp ρ.2).1.1 x),
+  toFun ρ := ⟨fun x => Classical.choose (((realize_sharpThreeColKernel ρ.val).mp ρ.property).1.1 x),
     fun x y hxy hc => by
-      have h := (realize_sharpThreeColKernel ρ.1).mp ρ.2
+      have h := (realize_sharpThreeColKernel ρ.val).mp ρ.property
       have hx := Classical.choose_spec (h.1.1 x)
       have hy := Classical.choose_spec (h.1.1 y)
       change Classical.choose (h.1.1 x) = Classical.choose (h.1.1 y) at hc
       rw [← hc] at hy
       exact h.1.2 x y hxy _ ⟨hx, hy⟩⟩
-  invFun χ := ⟨colorAssign χ.1, (realize_sharpThreeColKernel _).mpr
-    ⟨⟨fun x => ⟨χ.1 x, rfl⟩, fun x y hxy i hi => χ.2 x y hxy (hi.1.trans hi.2.symm)⟩,
+  invFun χ := ⟨colorAssign χ.val, (realize_sharpThreeColKernel _).mpr
+    ⟨⟨fun x => ⟨χ.val x, rfl⟩, fun x y hxy i hi => χ.property x y hxy (hi.1.trans hi.2.symm)⟩,
       fun x i j hi hj => hi.symm.trans hj⟩⟩
   left_inv := by
     rintro ⟨ρ, hρ⟩
@@ -112,7 +112,7 @@ noncomputable def threeColEquiv (V : Type) [Language.graph.Structure V] :
       rw [hw] at hi
       exact h.2 (w 0) _ _ hspec hi
   right_inv χ := Subtype.ext (funext fun x => by
-    have h := Classical.choose_spec (⟨χ.1 x, rfl⟩ : ∃ i, colorAssign χ.1 i ![x])
+    have h := Classical.choose_spec (⟨χ.val x, rfl⟩ : ∃ i, colorAssign χ.val i ![x])
     exact h.symm)
 
 end Kernel

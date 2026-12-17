@@ -229,7 +229,7 @@ variable (zero one) in
 /-- **The encoding of a point of the expanded universe**: the domain condition
 is carried by the subtype, so this is the map whose image the machine's gates
 carve out. -/
-noncomputable def encMap (m : X.Map A) : (Fin dd → A) → Prop := encPt ly zero one m.1
+noncomputable def encMap (m : X.Map A) : (Fin dd → A) → Prop := encPt ly zero one m.val
 
 variable (zero one) in
 /-- **Being an encoding**: the gate of the relativization – a block value passes

@@ -197,7 +197,7 @@ private theorem represents_exists [Finite A] (v : A → {d : D // Elt d}) :
     exact ⟨e, he, by simp⟩
   | @insert a S ha ih =>
     obtain ⟨e, he, hS⟩ := ih
-    obtain ⟨e', he', hu⟩ := hc.val_update e he a (v a : D) (v a).2
+    obtain ⟨e', he', hu⟩ := hc.val_update e he a (v a : D) (v a).property
     refine ⟨e', he', fun x hx => ?_⟩
     by_cases hxa : x = a
     · subst hxa
@@ -292,9 +292,9 @@ private theorem certStep_iff [Finite A] (hwf : IsWF A) {e : D} (he : Env e)
   · refine and_congr_right fun _ => forall_congr' fun x => imp_congr_right fun _ => ?_
     constructor
     · intro hL d c hcc
-      obtain ⟨e', he', hu⟩ := hc.val_update e he x (d : D) d.2
+      obtain ⟨e', he', hu⟩ := hc.val_update e he x (d : D) d.property
       exact (certV_iff hc he' (represents_upd hv hu) c).mpr
-        (hL (d : D) d.2 e' he' hu c hcc)
+        (hL (d : D) d.property e' he' hu c hcc)
     · intro hR d hd e' he' hu c hcc
       exact (certV_iff hc he' (represents_upd hv (d := ⟨d, hd⟩) hu) c).mp
         (hR ⟨d, hd⟩ c hcc)
@@ -304,8 +304,8 @@ private theorem certStep_iff [Finite A] (hwf : IsWF A) {e : D} (he : Env e)
       exact ⟨x, hx, ⟨d, hd⟩, c, hcc,
         (certV_iff hc he' (represents_upd hv (d := ⟨d, hd⟩) hu) c).mpr hG⟩
     · rintro ⟨x, hx, d, c, hcc, hV⟩
-      obtain ⟨e', he', hu⟩ := hc.val_update e he x (d : D) d.2
-      exact ⟨x, hx, (d : D), d.2, e', he', hu, c, hcc,
+      obtain ⟨e', he', hu⟩ := hc.val_update e he x (d : D) d.property
+      exact ⟨x, hx, (d : D), d.property, e', he', hu, c, hcc,
         (certV_iff hc he' (represents_upd hv hu) c).mp hV⟩
   · refine exists_congr fun x => exists_congr fun y => and_congr_right fun _ => ?_
     constructor

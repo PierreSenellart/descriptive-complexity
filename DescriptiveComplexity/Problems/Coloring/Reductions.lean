@@ -109,14 +109,14 @@ section Palette
 variable {m : ℕ}
 
 /-- One of the first three colors of a palette of `3 + m`. -/
-private def origColor (i : Fin 3) : Fin (3 + m) := ⟨i.1, by have := i.isLt; omega⟩
+private def origColor (i : Fin 3) : Fin (3 + m) := ⟨i.val, by have := i.isLt; omega⟩
 
 /-- One of the last `m` colors of a palette of `3 + m`. -/
-private def padColor (j : Fin m) : Fin (3 + m) := ⟨3 + j.1, by have := j.isLt; omega⟩
+private def padColor (j : Fin m) : Fin (3 + m) := ⟨3 + j.val, by have := j.isLt; omega⟩
 
 private theorem origColor_injective : Function.Injective (origColor (m := m)) := by
   intro i j h
-  have hv : (origColor i : Fin (3 + m)).1 = (origColor j).1 := congrArg Fin.val h
+  have hv : (origColor i : Fin (3 + m)).val = (origColor j).val := congrArg Fin.val h
   simp only [origColor] at hv
   exact Fin.ext hv
 
@@ -124,13 +124,13 @@ private theorem origColor_ne_padColor (i : Fin 3) (j : Fin m) :
     origColor i ≠ padColor j := by
   intro h
   have := i.isLt
-  have : (origColor i : Fin (3 + m)).1 = (padColor j).1 := congrArg Fin.val h
+  have : (origColor i : Fin (3 + m)).val = (padColor j).val := congrArg Fin.val h
   simp only [origColor, padColor] at this
   omega
 
 private theorem padColor_injective : Function.Injective (padColor (m := m)) := by
   intro i j h
-  have : (padColor i : Fin (3 + m)).1 = (padColor j).1 := congrArg Fin.val h
+  have : (padColor i : Fin (3 + m)).val = (padColor j).val := congrArg Fin.val h
   simp only [padColor] at this
   exact Fin.ext (by omega)
 

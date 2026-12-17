@@ -81,7 +81,7 @@ theorem realize_patRelativize :
     ∀ {n : ℕ} (φ : L₀.BoundedFormula α n) (v : α → {x : A // TCPatMark (L₁ := L₀) x})
       (xs : Fin n → {x : A // TCPatMark (L₁ := L₀) x}),
       (relativizeTo (tcPatMark L₀) ((patLHom L₀).onBoundedFormula φ)).Realize
-          (fun a => (v a).1) (fun i => (xs i).1) ↔ φ.Realize v xs := by
+          (fun a => (v a).val) (fun i => (xs i).val) ↔ φ.Realize v xs := by
   intro n φ
   induction φ with
   | falsum => exact fun _ _ => Iff.rfl
@@ -119,7 +119,7 @@ theorem realize_patRelativize :
     simp only [BoundedFormula.realize_all, BoundedFormula.realize_imp]
     constructor
     · intro h b
-      have hb := h b.1 ((realize_lastGuard _ _).mpr (by simpa [TCPatMark] using b.2))
+      have hb := h b.val ((realize_lastGuard _ _).mpr (by simpa [TCPatMark] using b.property))
       rw [show Fin.snoc (fun i => ((xs i : A))) (b : A) =
           fun i => (((Fin.snoc xs b : Fin _ → {x : A // TCPatMark (L₁ := L₀) x}) i : A)) by
         funext i
@@ -144,7 +144,7 @@ private theorem realize_hostRelativize :
     ∀ {n : ℕ} (φ : L₀.BoundedFormula α n) (v : α → {x : A // TCHostMark (L₁ := L₀) x})
       (xs : Fin n → {x : A // TCHostMark (L₁ := L₀) x}),
       (relativizeTo (tcHostMark L₀) ((hostLHom L₀).onBoundedFormula φ)).Realize
-          (fun a => (v a).1) (fun i => (xs i).1) ↔ φ.Realize v xs := by
+          (fun a => (v a).val) (fun i => (xs i).val) ↔ φ.Realize v xs := by
   intro n φ
   induction φ with
   | falsum => exact fun _ _ => Iff.rfl
@@ -182,7 +182,7 @@ private theorem realize_hostRelativize :
     simp only [BoundedFormula.realize_all, BoundedFormula.realize_imp]
     constructor
     · intro h b
-      have hb := h b.1 ((realize_lastGuard _ _).mpr (by simpa [TCHostMark] using b.2))
+      have hb := h b.val ((realize_lastGuard _ _).mpr (by simpa [TCHostMark] using b.property))
       rw [show Fin.snoc (fun i => ((xs i : A))) (b : A) =
           fun i => (((Fin.snoc xs b : Fin _ → {x : A // TCHostMark (L₁ := L₀) x}) i : A)) by
         funext i
@@ -256,21 +256,21 @@ the former is one of the latter's images. -/
 noncomputable def patSideDoubleEquiv :
     {p : F.double.Map A // TCPatMark (L₁ := L₁) p} ≃[L₁]
       F.Map {x : A // TCPatMark (L₁ := L₀) x} where
-  toFun p := (p.1.1, fun j => ⟨p.1.2 j, (tcPatMark_double F p.1).mp p.2 j⟩)
-  invFun q := ⟨(q.1, fun j => (q.2 j).1), (tcPatMark_double F _).mpr fun j => (q.2 j).2⟩
+  toFun p := (p.val.1, fun j => ⟨p.val.2 j, (tcPatMark_double F p.val).mp p.property j⟩)
+  invFun q := ⟨(q.1, fun j => (q.2 j).val), (tcPatMark_double F _).mpr fun j => (q.2 j).property⟩
   left_inv p := Subtype.ext (Prod.ext_iff.mpr ⟨rfl, funext fun _ => rfl⟩)
   right_inv q := Prod.ext_iff.mpr ⟨rfl, funext fun _ => Subtype.ext rfl⟩
   map_fun' f := isEmptyElim f
   map_rel' {n} r x := by
     have hRHS : RelMap (L := L₁) r x ↔
-        RelMap (L := Language.twoCopies L₁) (tcPat r) fun i => ((x i).1 : F.double.Map A) :=
+        RelMap (L := Language.twoCopies L₁) (tcPat r) fun i => ((x i).val : F.double.Map A) :=
       Iff.rfl
     rw [hRHS, FOInterpretation.relMap_map, FOInterpretation.relMap_map]
     simp only [FOInterpretation.double]
-    have h := realize_patRelativize (F.relFormula r fun i => ((x i).1).1)
-      (fun p => ⟨((x p.1).1).2 p.2, (tcPatMark_double F (x p.1).1).mp (x p.1).2 p.2⟩)
+    have h := realize_patRelativize (F.relFormula r fun i => ((x i).val).1)
+      (fun p => ⟨((x p.1).val).2 p.2, (tcPatMark_double F (x p.1).val).mp (x p.1).property p.2⟩)
       (default : Fin 0 → {x : A // TCPatMark (L₁ := L₀) x})
-    rw [show (fun i => ((default : Fin 0 → {x : A // TCPatMark (L₁ := L₀) x}) i).1)
+    rw [show (fun i => ((default : Fin 0 → {x : A // TCPatMark (L₁ := L₀) x}) i).val)
         = (default : Fin 0 → A) from funext fun i => i.elim0] at h
     exact h.symm
 
@@ -278,21 +278,21 @@ noncomputable def patSideDoubleEquiv :
 private noncomputable def hostSideDoubleEquiv :
     {p : F.double.Map A // TCHostMark (L₁ := L₁) p} ≃[L₁]
       F.Map {x : A // TCHostMark (L₁ := L₀) x} where
-  toFun p := (p.1.1, fun j => ⟨p.1.2 j, (tcHostMark_double F p.1).mp p.2 j⟩)
-  invFun q := ⟨(q.1, fun j => (q.2 j).1), (tcHostMark_double F _).mpr fun j => (q.2 j).2⟩
+  toFun p := (p.val.1, fun j => ⟨p.val.2 j, (tcHostMark_double F p.val).mp p.property j⟩)
+  invFun q := ⟨(q.1, fun j => (q.2 j).val), (tcHostMark_double F _).mpr fun j => (q.2 j).property⟩
   left_inv p := Subtype.ext (Prod.ext_iff.mpr ⟨rfl, funext fun _ => rfl⟩)
   right_inv q := Prod.ext_iff.mpr ⟨rfl, funext fun _ => Subtype.ext rfl⟩
   map_fun' f := isEmptyElim f
   map_rel' {n} r x := by
     have hRHS : RelMap (L := L₁) r x ↔
-        RelMap (L := Language.twoCopies L₁) (tcHost r) fun i => ((x i).1 : F.double.Map A) :=
+        RelMap (L := Language.twoCopies L₁) (tcHost r) fun i => ((x i).val : F.double.Map A) :=
       Iff.rfl
     rw [hRHS, FOInterpretation.relMap_map, FOInterpretation.relMap_map]
     simp only [FOInterpretation.double]
-    have h := realize_hostRelativize (F.relFormula r fun i => ((x i).1).1)
-      (fun p => ⟨((x p.1).1).2 p.2, (tcHostMark_double F (x p.1).1).mp (x p.1).2 p.2⟩)
+    have h := realize_hostRelativize (F.relFormula r fun i => ((x i).val).1)
+      (fun p => ⟨((x p.1).val).2 p.2, (tcHostMark_double F (x p.1).val).mp (x p.1).property p.2⟩)
       (default : Fin 0 → {x : A // TCHostMark (L₁ := L₀) x})
-    rw [show (fun i => ((default : Fin 0 → {x : A // TCHostMark (L₁ := L₀) x}) i).1)
+    rw [show (fun i => ((default : Fin 0 → {x : A // TCHostMark (L₁ := L₀) x}) i).val)
         = (default : Fin 0 → A) from funext fun i => i.elim0] at h
     exact h.symm
 

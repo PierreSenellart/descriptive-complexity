@@ -83,11 +83,11 @@ noncomputable def SharpSetPacking : CountingProblem Language.setSystem where
   Count := fun A inst => Nat.card {G : A → Prop // @PackingOfSize A inst G}
   iso_invariant := fun {A B} _ _ e => by
     refine Nat.card_congr
-      { toFun := fun G => ⟨fun b => G.1 (e.toEquiv.symm b), G.2.map e⟩
-        invFun := fun T => ⟨fun a => T.1 (e.toEquiv a), ?_⟩
+      { toFun := fun G => ⟨fun b => G.val (e.toEquiv.symm b), G.property.map e⟩
+        invFun := fun T => ⟨fun a => T.val (e.toEquiv a), ?_⟩
         left_inv := fun G => Subtype.ext (funext fun a => by simp)
         right_inv := fun T => Subtype.ext (funext fun b => by simp) }
-    have h := T.2.map e.symm
+    have h := T.property.map e.symm
     exact h
 
 private theorem sharpSetPacking_apply (A : Type) [Language.setSystem.Structure A] :
@@ -208,8 +208,8 @@ def packEquiv :
     {S : A → Prop // IndepOfSize A S} ≃
       {G : edgeIncidenceInterp.Map A → Prop //
         PackingOfSize (edgeIncidenceInterp.Map A) G} where
-  toFun S := ⟨vertexFamily S.1, packingOfSize_vertexFamily S.2⟩
-  invFun G := ⟨fun v => G.1 (diagPt v), indepOfSize_of_packing G.2⟩
+  toFun S := ⟨vertexFamily S.val, packingOfSize_vertexFamily S.property⟩
+  invFun G := ⟨fun v => G.val (diagPt v), indepOfSize_of_packing G.property⟩
   left_inv S := Subtype.ext (funext fun v => propext
     ⟨fun ⟨_, hv', heq⟩ => diagPt_injective heq ▸ hv', fun hv => ⟨v, hv, rfl⟩⟩)
   right_inv G := Subtype.ext (funext fun p => propext
@@ -217,7 +217,7 @@ def packEquiv :
       rintro ⟨v, hv, rfl⟩
       exact hv,
     fun hp => by
-      obtain ⟨v, rfl⟩ := packing_diag G.2 p hp
+      obtain ⟨v, rfl⟩ := packing_diag G.property p hp
       exact ⟨v, hp, rfl⟩⟩)
 
 end Hardness

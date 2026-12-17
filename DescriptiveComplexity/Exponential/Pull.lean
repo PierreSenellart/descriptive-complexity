@@ -164,19 +164,19 @@ the pulled assignments, says what the original defining sentence says of the
 points of the expansion of the interpreted structure. -/
 private theorem relMap_pullOrdered {n : ℕ} (r : X.E.Relations n)
     (ys : Fin n → (letI := I.mapLinearOrder A; X.Map (I.Map A)))
-    (h : ∀ i, DomHolds (X := X.pullOrdered I) ((ys i).1.1, X.B.pullAssign (ys i).1.2)) :
+    (h : ∀ i, DomHolds (X := X.pullOrdered I) ((ys i).val.1, X.B.pullAssign (ys i).val.2)) :
     letI := I.mapLinearOrder A
     letI := X.pullOrderedStructure I A
-    RelMap r (fun i => pt (X := X.pullOrdered I) (ys i).1.1
-        (X.B.pullAssign (ys i).1.2) (h i)) ↔ RelMap r ys := by
+    RelMap r (fun i => pt (X := X.pullOrdered I) (ys i).val.1
+        (X.B.pullAssign (ys i).val.2) (h i)) ↔ RelMap r ys := by
   let := I.mapLinearOrder A
   let := X.pullOrderedStructure I A
   refine Iff.trans ?_ (realize_extendSO_pullSentence I A (X.B.replicate n)
-    (X.relSentence r fun i => (ys i).1.1) (X.B.replicateAssign fun i => (ys i).1.2))
+    (X.relSentence r fun i => (ys i).val.1) (X.B.replicateAssign fun i => (ys i).val.2))
   exact SOBlock.realize_homSentence (X.B.replicatePullHom T d n)
     (X.B.replicatePullHom_arity T d n)
-    ((X.B.pull T d).replicateAssign fun i => X.B.pullAssign (ys i).1.2)
-    ((I.ordExtendSO (X.B.replicate n)).pullSentence (X.relSentence r fun i => (ys i).1.1))
+    ((X.B.pull T d).replicateAssign fun i => X.B.pullAssign (ys i).val.2)
+    ((I.ordExtendSO (X.B.replicate n)).pullSentence (X.relSentence r fun i => (ys i).val.1))
 
 /-- **The expanded universes are isomorphic**: the expansion of the interpreted
 structure is the pulled expansion of the base structure.
@@ -191,13 +191,13 @@ private noncomputable def pullOrderedLEquiv :
   letI := I.mapLinearOrder A
   letI := X.pullOrderedStructure I A
   { toFun := fun y =>
-      pt (X := X.pullOrdered I) y.1.1 (X.B.pullAssign y.1.2)
-        ((X.domHolds_pullOrdered I A y.1.1 y.1.2).mpr y.2)
+      pt (X := X.pullOrdered I) y.val.1 (X.B.pullAssign y.val.2)
+        ((X.domHolds_pullOrdered I A y.val.1 y.val.2).mpr y.property)
     invFun := fun x =>
-      pt (X := X) x.1.1 (X.B.mergeAssign x.1.2)
-        ((X.domHolds_pullOrdered_merge I A x.1.1 x.1.2).mp x.2)
-    left_inv := fun y => map_ext rfl (X.B.mergeAssign_pullAssign y.1.2)
-    right_inv := fun x => map_ext rfl (X.B.pullAssign_mergeAssign x.1.2)
+      pt (X := X) x.val.1 (X.B.mergeAssign x.val.2)
+        ((X.domHolds_pullOrdered_merge I A x.val.1 x.val.2).mp x.property)
+    left_inv := fun y => map_ext rfl (X.B.mergeAssign_pullAssign y.val.2)
+    right_inv := fun x => map_ext rfl (X.B.pullAssign_mergeAssign x.val.2)
     map_fun' := fun f => isEmptyElim f
     map_rel' := fun r ys => X.relMap_pullOrdered I A r ys _ }
 

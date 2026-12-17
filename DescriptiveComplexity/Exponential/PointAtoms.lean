@@ -53,7 +53,7 @@ variable {A : Type} [L.Structure A] [LinearOrder A] [Finite A] [Nonempty A]
 
 /-- The rounds of the prefix that hold a given tuple of points. -/
 def roundAssign (pts : Fin m → X.Map A) : Fin m → X.pointBlock.Assignment A :=
-  fun i => SOBlock.tagAssign (pts i).1.1 (pts i).1.2
+  fun i => SOBlock.tagAssign (pts i).val.1 (pts i).val.2
 
 /-- The structure the kernel of the translation is realized against. -/
 @[instance_reducible]
@@ -73,7 +73,7 @@ noncomputable def roundTagBitF (i : Fin m) (t : X.Tag) :
 
 omit [Finite A] [Nonempty A] in
 theorem realize_roundTagBitF (pts : Fin m → X.Map A) (i : Fin m) (t : X.Tag) :
-    (@Sentence.Realize _ A (prefixStructure pts) (roundTagBitF X m i t) ↔ t = (pts i).1.1) :=
+    (@Sentence.Realize _ A (prefixStructure pts) (roundTagBitF X m i t) ↔ t = (pts i).val.1) :=
   (realize_roundOneLHom i X (roundAssign pts) _).trans
     (SOBlock.realize_tagBitF (L := L.sum Language.order) (roundAssign pts i) t)
 
@@ -112,23 +112,23 @@ theorem realize_pointEqF (pts : Fin m → X.Map A) (i₀ i₁ : Fin m) :
   have hassign :
       (@Sentence.Realize _ A (prefixStructure pts)
           ((roundLHom ![i₀, i₁] X).onSentence (X.B.eqAssignF (L := L))) ↔
-        (pts i₀).1.2 = (pts i₁).1.2) := by
+        (pts i₀).val.2 = (pts i₁).val.2) := by
     refine (realize_roundLHom ![i₀, i₁] X (roundAssign pts) _).trans ?_
     refine (X.B.realize_eqAssignF _).trans ?_
     exact ⟨fun h => X.B.atomSet_injective h, fun h => congrArg _ h⟩
   constructor
   · rintro ⟨htag, hass⟩
     refine map_ext ?_ (hassign.mp hass)
-    have h := htag _ (List.mem_map.mpr ⟨(pts i₀).1.1, mem_finEnum _, rfl⟩)
+    have h := htag _ (List.mem_map.mpr ⟨(pts i₀).val.1, mem_finEnum _, rfl⟩)
     rw [Formula.realize_iff] at h
-    exact (realize_roundTagBitF pts i₁ (pts i₀).1.1).mp
-      (h.mp ((realize_roundTagBitF pts i₀ (pts i₀).1.1).mpr rfl))
+    exact (realize_roundTagBitF pts i₁ (pts i₀).val.1).mp
+      (h.mp ((realize_roundTagBitF pts i₀ (pts i₀).val.1).mpr rfl))
   · intro h
-    refine ⟨fun ψ hψ => ?_, hassign.mpr (congrArg (fun x => x.1.2) h)⟩
+    refine ⟨fun ψ hψ => ?_, hassign.mpr (congrArg (fun x => x.val.2) h)⟩
     obtain ⟨t, -, rfl⟩ := List.mem_map.mp hψ
     rw [Formula.realize_iff]
     exact (realize_roundTagBitF pts i₀ t).trans
-      ((by rw [h] : (t = (pts i₀).1.1) ↔ (t = (pts i₁).1.1)).trans
+      ((by rw [h] : (t = (pts i₀).val.1) ↔ (t = (pts i₁).val.1)).trans
         (realize_roundTagBitF pts i₁ t).symm)
 
 /-! ### A relation of the expanded vocabulary -/
@@ -153,7 +153,7 @@ theorem realize_pointRelF (pts : Fin m → X.Map A) {k : ℕ} (r : X.E.Relations
           ((roundLHom idx X).onSentence (X.relSentence r τ)) ↔
         @Sentence.Realize _ A
           ((X.B.replicate k).structure₁ (L := L.sum Language.order)
-            (X.B.replicateAssign fun j => (pts (idx j)).1.2)) (X.relSentence r τ)) :=
+            (X.B.replicateAssign fun j => (pts (idx j)).val.2)) (X.relSentence r τ)) :=
     fun τ => realize_roundLHom idx X (roundAssign pts) _
   rw [pointRelF, Sentence.Realize, realize_listSup, relMap_map]
   constructor
@@ -161,14 +161,14 @@ theorem realize_pointRelF (pts : Fin m → X.Map A) {k : ℕ} (r : X.E.Relations
     obtain ⟨τ, -, rfl⟩ := List.mem_map.mp hψ
     rw [Formula.realize_inf, realize_listInf] at hr
     obtain ⟨htags, hrel⟩ := hr
-    have hτ : τ = fun j => (pts (idx j)).1.1 := by
+    have hτ : τ = fun j => (pts (idx j)).val.1 := by
       funext j
       exact (realize_roundTagBitF pts (idx j) (τ j)).mp
         (htags _ (List.mem_map.mpr ⟨j, List.mem_finRange j, rfl⟩))
     rw [hτ] at hrel
     exact (hbody _).mp hrel
   · intro h
-    refine ⟨_, List.mem_map.mpr ⟨fun j => (pts (idx j)).1.1, mem_finEnum _, rfl⟩, ?_⟩
+    refine ⟨_, List.mem_map.mpr ⟨fun j => (pts (idx j)).val.1, mem_finEnum _, rfl⟩, ?_⟩
     rw [Formula.realize_inf, realize_listInf]
     refine ⟨fun ψ hψ => ?_, (hbody _).mpr h⟩
     obtain ⟨j, -, rfl⟩ := List.mem_map.mp hψ
@@ -192,7 +192,7 @@ private theorem realize_pointLeF (pts : Fin m → X.Map A) (i₀ i₁ : Fin m) :
   have hbody : ∀ t₁ t₂ : X.Tag,
       (@Sentence.Realize _ A (prefixStructure pts)
           ((roundLHom ![i₀, i₁] X).onSentence (X.ordSentence t₁ t₂)) ↔
-        (X.pointLinearOrder A).le (t₁, (pts i₀).1.2) (t₂, (pts i₁).1.2)) := fun t₁ t₂ =>
+        (X.pointLinearOrder A).le (t₁, (pts i₀).val.2) (t₂, (pts i₁).val.2)) := fun t₁ t₂ =>
     (realize_roundLHom ![i₀, i₁] X (roundAssign pts) _).trans
       (X.realize_ordSentence A t₁ t₂ _)
   rw [pointLeF, Sentence.Realize, realize_listSup]
@@ -201,12 +201,12 @@ private theorem realize_pointLeF (pts : Fin m → X.Map A) (i₀ i₁ : Fin m) :
     obtain ⟨⟨t₁, t₂⟩, -, rfl⟩ := List.mem_map.mp hψ
     rw [Formula.realize_inf, Formula.realize_inf] at hr
     obtain ⟨⟨hb₀, hb₁⟩, hord⟩ := hr
-    have h₀ : t₁ = (pts i₀).1.1 := (realize_roundTagBitF pts i₀ t₁).mp hb₀
-    have h₁ : t₂ = (pts i₁).1.1 := (realize_roundTagBitF pts i₁ t₂).mp hb₁
+    have h₀ : t₁ = (pts i₀).val.1 := (realize_roundTagBitF pts i₀ t₁).mp hb₀
+    have h₁ : t₂ = (pts i₁).val.1 := (realize_roundTagBitF pts i₁ t₂).mp hb₁
     subst h₀; subst h₁
     exact (hbody _ _).mp hord
   · intro h
-    refine ⟨_, List.mem_map.mpr ⟨((pts i₀).1.1, (pts i₁).1.1), mem_finEnum _, rfl⟩, ?_⟩
+    refine ⟨_, List.mem_map.mpr ⟨((pts i₀).val.1, (pts i₁).val.1), mem_finEnum _, rfl⟩, ?_⟩
     rw [Formula.realize_inf, Formula.realize_inf]
     exact ⟨⟨(realize_roundTagBitF pts i₀ _).mpr rfl, (realize_roundTagBitF pts i₁ _).mpr rfl⟩,
       (hbody _ _).mpr h⟩

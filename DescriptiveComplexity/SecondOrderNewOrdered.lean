@@ -103,7 +103,7 @@ def extOrderElim :
     | _, Sum.inl (Sum.inl (Sum.inl s)) => Sum.inl (Sum.inl s)
     | _, Sum.inl (Sum.inl (Sum.inr .le)) => ordVarSym (newLang L) C
     | _, Sum.inl (Sum.inr s) => Sum.inl (Sum.inr s)
-    | _, Sum.inr s => Sum.inr ⟨Sum.inr s.1, s.2⟩
+    | _, Sum.inr s => Sum.inr ⟨Sum.inr s.val, s.property⟩
 
 variable {L C} [L.IsRelational] {A : Type} [L.Structure A] {n : ℕ}
 

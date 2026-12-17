@@ -530,17 +530,17 @@ variables are determined. -/
 noncomputable def modelEquiv :
     {ν : A → Prop // SatModel A ν} ≃
       {ν' : interp.Map A → Prop // SatModel (interp.Map A) ν'} where
-  toFun ν := ⟨fun e => canon ν.1 e ∧ SatOccurs (interp.Map A) e,
-    satModel_restrict ((allTrue_iff (ν' := canon ν.1)).mpr
-      (prefixVal_prefixOr (satModel_occ ν.2)))⟩
-  invFun ν' := ⟨varVal ν'.1, by
-    have hpv := allTrue_iff.mp ν'.2.1
+  toFun ν := ⟨fun e => canon ν.val e ∧ SatOccurs (interp.Map A) e,
+    satModel_restrict ((allTrue_iff (ν' := canon ν.val)).mpr
+      (prefixVal_prefixOr (satModel_occ ν.property)))⟩
+  invFun ν' := ⟨varVal ν'.val, by
+    have hpv := allTrue_iff.mp ν'.property.1
     refine ⟨fun c hc => ?_, fun x hx => ?_⟩
     · obtain ⟨x, s, hocc, hT⟩ := hpv.exists_litTrue hc
       cases s
       · exact ⟨x, Or.inr ⟨hocc.2, hT⟩⟩
       · exact ⟨x, Or.inl ⟨hocc.2, hT⟩⟩
-    · exact (satOccurs_iff_occIn x).mpr ((satOccurs_iff _ _).mp (ν'.2.2 _ hx)).2⟩
+    · exact (satOccurs_iff_occIn x).mpr ((satOccurs_iff _ _).mp (ν'.property.2 _ hx)).2⟩
   left_inv := by
     rintro ⟨ν, hν⟩
     refine Subtype.ext (funext fun x => propext ⟨fun h => h.1, fun h => ⟨h, ?_⟩⟩)

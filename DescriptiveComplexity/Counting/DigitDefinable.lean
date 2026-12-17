@@ -65,8 +65,8 @@ theorem finsum_digits_eq {X P : Type} [LinearOrder P] [Finite P] (Out Bit : X �
     rw [orank, ← Nat.card_coe_set_eq]
     symm
     refine Nat.card_eq_of_bijective
-      (fun q' => ⟨φ q'.1, (hout _).mpr ⟨q'.1, rfl⟩, fun h => ne_of_lt q'.2 (hφ h),
-        (hbelow _ _).mpr (le_of_lt q'.2)⟩) ⟨?_, ?_⟩
+      (fun q' => ⟨φ q'.val, (hout _).mpr ⟨q'.val, rfl⟩, fun h => ne_of_lt q'.property (hφ h),
+        (hbelow _ _).mpr (le_of_lt q'.property)⟩) ⟨?_, ?_⟩
     · intro y y' h
       exact Subtype.ext (hφ (congrArg Subtype.val h))
     · rintro ⟨y, ho, hne, hb⟩

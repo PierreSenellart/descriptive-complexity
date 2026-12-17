@@ -168,7 +168,7 @@ noncomputable def oldSubDEquiv : A ≃ (oldSubD L B A ρ₀) where
   invFun x := (x : (dblInterp L).Map A).2 0
   left_inv _ := rfl
   right_inv x := Subtype.ext (((dblPt_eta (x : (dblInterp L).Map A)).trans
-    (congrArg (fun b => dblPt b ((x : (dblInterp L).Map A).2 0)) x.2)).symm)
+    (congrArg (fun b => dblPt b ((x : (dblInterp L).Map A).2 0)) x.property)).symm)
 
 /-- **The marked part carries the instance**, over the instance's own ordered
 vocabulary expanded by the block: an isomorphism, the reduct of the induced
@@ -193,8 +193,8 @@ noncomputable def oldSubDLEquiv :
         exact (tagTupleLe_iff_le _ _).symm.trans
           (tagTupleLe_dblPt (L := L) false (x 0) (x 1))
       | _, Sum.inr s => fun x => by
-        change extAssign (L := L) ρ₀ s.1
-          (fun j => dblPt false (x (Fin.cast s.2 j))) ↔ _
+        change extAssign (L := L) ρ₀ s.val
+          (fun j => dblPt false (x (Fin.cast s.property j))) ↔ _
         exact ⟨fun h => h.2, fun h => ⟨fun _ => rfl, h⟩⟩ }
 
 /-- **Reading a sentence about the instance inside the doubled universe**: its
@@ -284,9 +284,9 @@ def MarkPart (L : Language.{0, 0}) [L.IsRelational] (M : Type)
   {x : M // RelMap (oldNewSym L) ![x]}
 
 /-- The element a marked point is. -/
-def MarkPart.val (x : MarkPart L M) : M := x.1
+def MarkPart.val (x : MarkPart L M) : M := Subtype.val x
 
-theorem MarkPart.isMark (x : MarkPart L M) : RelMap (oldNewSym L) ![x.val] := x.2
+theorem MarkPart.isMark (x : MarkPart L M) : RelMap (oldNewSym L) ![x.val] := x.property
 
 theorem MarkPart.ext {x y : MarkPart L M} (h : x.val = y.val) : x = y := Subtype.ext h
 
@@ -338,7 +338,7 @@ noncomputable def markSubLEquiv (ρ₀ : B.Assignment (MarkPart L M)) :
   letI := B.structure₁ (L := L.sum Language.order) ρ₀
   { toEquiv :=
       { toFun := fun x => ⟨x.val, x.isMark⟩
-        invFun := fun x => MarkPart.mk (x : M) x.2
+        invFun := fun x => MarkPart.mk (x : M) x.property
         left_inv := fun _ => rfl
         right_inv := fun _ => rfl }
     map_fun' := fun {_} f _ => isEmptyElim f
@@ -347,8 +347,8 @@ noncomputable def markSubLEquiv (ρ₀ : B.Assignment (MarkPart L M)) :
       | _, Sum.inl (Sum.inl s) => fun x => Iff.rfl
       | _, Sum.inl (Sum.inr .le) => fun x => Iff.rfl
       | _, Sum.inr s => fun x => by
-        change extAssignM (L := L) B ρ₀ s.1 (fun j => (x (Fin.cast s.2 j)).val) ↔ _
-        exact ⟨fun h => h.2, fun h => ⟨fun j => (x (Fin.cast s.2 j)).isMark, h⟩⟩ }
+        change extAssignM (L := L) B ρ₀ s.val (fun j => (x (Fin.cast s.property j)).val) ↔ _
+        exact ⟨fun h => h.2, fun h => ⟨fun j => (x (Fin.cast s.property j)).isMark, h⟩⟩ }
 
 /-- **Reading a sentence about the marked part inside the structure**: its
 renaming, relativized to the mark, says of the extended assignment exactly what

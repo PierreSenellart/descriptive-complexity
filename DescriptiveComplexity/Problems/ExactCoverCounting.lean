@@ -45,9 +45,9 @@ def modelEquiv (A : Type) [Language.sat.Structure A] :
     {ν : A → Prop // OneInModel A ν} ≃
       {G : ecInterp.Map A → Prop //
         ExactCoverBy (SSElem (A := ecInterp.Map A)) SSFam SSMem G} where
-  toFun ν := ⟨coverOf ν.1, exactCoverBy_coverOf ν.2.1⟩
-  invFun G := ⟨assignOf G.1, oneInProper_assignOf G.2,
-    fun x hx => (ssFam_lset true x).mp (G.2.1 _ hx)⟩
+  toFun ν := ⟨coverOf ν.val, exactCoverBy_coverOf ν.property.1⟩
+  invFun G := ⟨assignOf G.val, oneInProper_assignOf G.property,
+    fun x hx => (ssFam_lset true x).mp (G.property.1 _ hx)⟩
   left_inv := by
     rintro ⟨ν, hν⟩
     refine Subtype.ext (funext fun x => propext ⟨?_, fun h => ⟨true, x, rfl, h, hν.2 x h⟩⟩)

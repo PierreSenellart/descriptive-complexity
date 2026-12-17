@@ -86,7 +86,7 @@ def blockPadLHom (L : Language.{0, 0}) (B : SOBlock) (n a : ℕ) :
   onRelation {_m} r :=
     match r with
     | Sum.inl s => Sum.inl s
-    | Sum.inr s => Sum.inr ⟨Sum.inl s.1, s.2⟩
+    | Sum.inr s => Sum.inr ⟨Sum.inl s.val, s.property⟩
 
 /-- **The padded structure is an expansion along it**: the new symbols are the
 only ones added, and no formula in the image mentions them. -/

@@ -261,34 +261,36 @@ theorem internal_of_fas (hK : ∃ z, K z)
       {p : SB A × SB A | F p.1 p.2 ∧ ¬∃ a, p = (.vin a, .vout a)}.ncard := by
     let g : {u // ∃ v, Conf Adj u v ∧
           ∀ j, F (.vout u) (.mid j u v) ∨ F (.mid j u v) (.vin v)} × Bool → SB A × SB A :=
-      fun x => if F (.vout x.1.1) (.mid x.2 x.1.1 x.1.2.choose) then
-        (.vout x.1.1, .mid x.2 x.1.1 x.1.2.choose)
-      else (.mid x.2 x.1.1 x.1.2.choose, .vin x.1.2.choose)
+      fun x => if F (.vout x.1.val) (.mid x.2 x.1.val x.1.property.choose) then
+        (.vout x.1.val, .mid x.2 x.1.val x.1.property.choose)
+      else (.mid x.2 x.1.val x.1.property.choose, .vin x.1.property.choose)
     have hg : ∀ x, F (g x).1 (g x).2 ∧ ¬∃ a, g x = (.vin a, .vout a) := by
       intro x
-      by_cases h : F (.vout x.1.1) (.mid x.2 x.1.1 x.1.2.choose)
-      · have he : g x = (.vout x.1.1, .mid x.2 x.1.1 x.1.2.choose) := ite_eq_left h
+      by_cases h : F (.vout x.1.val) (.mid x.2 x.1.val x.1.property.choose)
+      · have he : g x = (.vout x.1.val, .mid x.2 x.1.val x.1.property.choose) := ite_eq_left h
         rw [he]
         exact ⟨h, fun ⟨a, ha⟩ => by simp at ha⟩
-      · have he : g x = (.mid x.2 x.1.1 x.1.2.choose, .vin x.1.2.choose) := ite_eq_right h
+      · have he : g x = (.mid x.2 x.1.val x.1.property.choose, .vin x.1.property.choose) :=
+          ite_eq_right h
         rw [he]
-        exact ⟨(x.1.2.choose_spec.2 x.2).resolve_left h, fun ⟨a, ha⟩ => by simp at ha⟩
-    have hrec' : ∀ x, bundleOf (g x) = some (x.1.1, x.2) := by
+        exact ⟨(x.1.property.choose_spec.2 x.2).resolve_left h, fun ⟨a, ha⟩ => by simp at ha⟩
+    have hrec' : ∀ x, bundleOf (g x) = some (x.1.val, x.2) := by
       intro x
-      by_cases h : F (.vout x.1.1) (.mid x.2 x.1.1 x.1.2.choose)
-      · have he : g x = (.vout x.1.1, .mid x.2 x.1.1 x.1.2.choose) := ite_eq_left h
+      by_cases h : F (.vout x.1.val) (.mid x.2 x.1.val x.1.property.choose)
+      · have he : g x = (.vout x.1.val, .mid x.2 x.1.val x.1.property.choose) := ite_eq_left h
         rw [he]
         rfl
-      · have he : g x = (.mid x.2 x.1.1 x.1.2.choose, .vin x.1.2.choose) := ite_eq_right h
+      · have he : g x = (.mid x.2 x.1.val x.1.property.choose, .vin x.1.property.choose) :=
+          ite_eq_right h
         rw [he]
         rfl
     let f : {u // ∃ v, Conf Adj u v ∧
           ∀ j, F (.vout u) (.mid j u v) ∨ F (.mid j u v) (.vin v)} × Bool →
         {p : SB A × SB A // F p.1 p.2 ∧ ¬∃ a, p = (.vin a, .vout a)} := fun x => ⟨g x, hg x⟩
-    have hrec : ∀ x, bundleOf (f x).1 = some (x.1.1, x.2) := hrec'
+    have hrec : ∀ x, bundleOf (f x).val = some (x.1.val, x.2) := hrec'
     have hinj : Function.Injective f := by
       intro x y hxy
-      have h := (hrec x).symm.trans ((congrArg (fun z => bundleOf z.1) hxy).trans (hrec y))
+      have h := (hrec x).symm.trans ((congrArg (fun z => bundleOf z.val) hxy).trans (hrec y))
       simp only [Option.some.injEq, Prod.mk.injEq] at h
       exact Prod.ext (Subtype.ext h.1) h.2
     have hle := Nat.card_le_card_of_injective f hinj
@@ -369,9 +371,9 @@ theorem card_fas_eq_card_clique
   by_cases hK : ∃ z, K z
   · have hP := hprom.resolve_left (not_not.mpr hK)
     exact Nat.card_congr
-      { toFun := fun F => ⟨_, (internal_of_fas Adj K hK hP F.2).1⟩
-        invFun := fun S => ⟨FS S.1, fas_of_clique Adj K hK S.2⟩
-        left_inv := fun F => Subtype.ext (internal_of_fas Adj K hK hP F.2).2.symm
+      { toFun := fun F => ⟨_, (internal_of_fas Adj K hK hP F.property).1⟩
+        invFun := fun S => ⟨FS S.val, fas_of_clique Adj K hK S.property⟩
+        left_inv := fun F => Subtype.ext (internal_of_fas Adj K hK hP F.property).2.symm
         right_inv := fun S => Subtype.ext (funext fun a => propext
           ⟨fun h => by_contra fun hS => h ⟨rfl, hS⟩, fun hS h => h.2 hS⟩) }
   · -- no marked vertex: no arc, and the empty clique
@@ -396,13 +398,13 @@ theorem card_fas_eq_card_clique
           rw [hnomark]
           simp⟩
         left_inv := fun F => Subtype.ext (funext fun u => funext fun v =>
-          propext ⟨fun h => h.elim, fun h => hnoarc u v (F.2.1 u v h)⟩)
+          propext ⟨fun h => h.elim, fun h => hnoarc u v (F.property.1 u v h)⟩)
         right_inv := fun S => Subtype.ext (funext fun x => propext
           ⟨fun h => h.elim, fun hx => by
-            have h0 : {x | S.1 x}.ncard = 0 := by
-              rw [S.2.2, hK0]
+            have h0 : {x | S.val x}.ncard = 0 := by
+              rw [S.property.2, hK0]
               simp
-            have hmem : x ∈ {x | S.1 x} := hx
+            have hmem : x ∈ {x | S.val x} := hx
             rw [(Set.ncard_eq_zero (Set.toFinite _)).mp h0] at hmem
             exact hmem⟩) }
 

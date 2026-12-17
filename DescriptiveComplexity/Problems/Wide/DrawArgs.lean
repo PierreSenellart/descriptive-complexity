@@ -666,7 +666,7 @@ witnesses that the tags are inhabited, and which structure witnessed it does
 not survive into the value). Choosing a point instead would give a different
 tag at a different instance, and no formula could name it. -/
 noncomputable def defTag : dt.X.Tag :=
-  @Classical.ofNonempty dt.X.Tag ⟨(Classical.ofNonempty (α := dt.X.Map A)).1.1⟩
+  @Classical.ofNonempty dt.X.Tag ⟨(Classical.ofNonempty (α := dt.X.Map A)).val.1⟩
 
 /-- **What a gate's branch checkpoint dispatches on**: the decoded tag
 where the witness flags are one-hot, the default tag where they are not –
@@ -1013,7 +1013,7 @@ private theorem regBit_expMatch (hzo : zero ≠ one)
         (encTup dt.ly zero one (Sum.inr (relLeafData e τ r).1.2)
           (dt.expPay (zero := zero) (e := e) (τ := τ) (r := r) (hn := hn) f)))) ↔
       BlkAtom.holds (L := L) (B := dt.X.B.replicate k)
-        (dt.X.B.replicateAssign fun ℓ => (points ℓ).1.2)
+        (dt.X.B.replicateAssign fun ℓ => (points ℓ).val.2)
         (fun j => f (dt.lvE (Fin.castLE hn j)))
         (.blkA (relLeafData e τ r).1 (relLeafData e τ r).2) := by
   exact dt.blk_encAsgTup_iff hzo hlin hp (relLeafData e τ r).1.2

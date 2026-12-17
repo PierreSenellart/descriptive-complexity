@@ -230,7 +230,7 @@ theorem exists_unit (hS : ¬SchaeferTractable B) (hh : IsPolymorphism (L := L) B
   | _ n ih =>
     intro s hs hsT
     obtain ⟨i₀, hi₀⟩ : s.Nonempty := by
-      rw [Finset.nonempty_iff_ne_empty]
+      rw [← Finset.ne_empty_iff_nonempty]
       rintro rfl
       simp [hid] at hsT
     let p : ι → Fin 3 := fun j => if j = i₀ then 0 else if j ∈ s then 1 else 2

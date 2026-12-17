@@ -63,13 +63,13 @@ and its own tuple. -/
 noncomputable def regLaid (h : IsLinOrd (WMLe (A := Univ A R' P' dt.KIx dt.dd)))
     (hord : ∀ x y : Univ A R' P' dt.KIx dt.dd, WMLe x y ↔ tagTupleLe x y) :
     LaidFile dt A R' P' (dt.RegIx (A := A) (R' := R') (P' := P')) where
-  cell u := wmRegSeg u.1
-  le u v := tagTupleLe u.1 v.1
-  blk u := tagBlk u.1.1
-  arg u := u.1.2
+  cell u := wmRegSeg u.val
+  le u v := tagTupleLe u.val v.val
+  blk u := tagBlk u.val.1
+  arg u := u.val.2
   strictMono _u v hlt := wmSetLt_wmRegSeg h
-    ⟨(hord _ _).mpr hlt.1, fun hc => hlt.2 ((hord _ _).mp hc)⟩ v.2
-  cell_nonempty u := wmRegSeg_nonempty h u.2
+    ⟨(hord _ _).mpr hlt.1, fun hc => hlt.2 ((hord _ _).mp hc)⟩ v.property
+  cell_nonempty u := wmRegSeg_nonempty h u.property
 
 variable {h : IsLinOrd (WMLe (A := Univ A R' P' dt.KIx dt.dd))}
 variable {hord : ∀ x y : Univ A R' P' dt.KIx dt.dd, WMLe x y ↔ tagTupleLe x y}
@@ -78,13 +78,13 @@ variable {hord : ∀ x y : Univ A R' P' dt.KIx dt.dd, WMLe x y ↔ tagTupleLe x 
 subtype. -/
 private theorem isLinOrd_regLaid_le
     : IsLinOrd (dt.regLaid (A := A) (R' := R') (P' := P') h hord).le :=
-  ⟨fun u => (Wide.isLinOrd_tagTupleLe (Tag := Tag R' P' dt.KIx) (A := A) (d := dt.dd)).1 u.1,
+  ⟨fun u => (Wide.isLinOrd_tagTupleLe (Tag := Tag R' P' dt.KIx) (A := A) (d := dt.dd)).1 u.val,
     fun u v w h1 h2 => (Wide.isLinOrd_tagTupleLe (Tag := Tag R' P' dt.KIx)
-      (A := A) (d := dt.dd)).2.1 u.1 v.1 w.1 h1 h2,
+      (A := A) (d := dt.dd)).2.1 u.val v.val w.val h1 h2,
     fun u v h1 h2 => Subtype.ext ((Wide.isLinOrd_tagTupleLe (Tag := Tag R' P' dt.KIx)
-      (A := A) (d := dt.dd)).2.2.1 u.1 v.1 h1 h2),
+      (A := A) (d := dt.dd)).2.2.1 u.val v.val h1 h2),
     fun u v => (Wide.isLinOrd_tagTupleLe (Tag := Tag R' P' dt.KIx)
-      (A := A) (d := dt.dd)).2.2.2 u.1 v.1⟩
+      (A := A) (d := dt.dd)).2.2.2 u.val v.val⟩
 
 /-- **The file's marks tell its registers apart**: a register *is* an element, so
 its block and its named coordinates spell it. -/
@@ -124,7 +124,7 @@ private theorem work_regLaid {bot : Univ A R' P' dt.KIx dt.dd} (hbot : WMHasInp 
     (hr : ∀ x : Univ A R' P' dt.KIx dt.dd, r x → ∃ i : dt.KIx, x.1 = Tag.arg i)
     (u : dt.RegIx (A := A) (R' := R') (P' := P')) :
     WMSetLt WMLe r ((dt.regLaid (A := A) (R' := R') (P' := P') h hord).cell u) := by
-  refine wmSetLt_wmRegSeg_of_above h hbot hleast (fun y hy => ?_) u.2
+  refine wmSetLt_wmRegSeg_of_above h hbot hleast (fun y hy => ?_) u.property
   obtain ⟨i, hi⟩ := hr y hy
   have hlt : bot.1 < y.1 := hi ▸ lt_arg bot.1 i hbotarg
   refine ⟨(hord _ _).mpr (Or.inl hlt), fun hc => ?_⟩
@@ -139,7 +139,7 @@ variable (dt) in
 The register below them – the one the reduction marks so that the file lies
 above the working area – is never part of a logical address. -/
 private def RegUse (u : dt.RegIx (A := A) (R' := R') (P' := P')) : Prop :=
-  ∃ i : dt.KIx, (u.1).1 = Tag.arg i
+  ∃ i : dt.KIx, (u.val).1 = Tag.arg i
 
 /-- **A named register stands for the element it names**: the `heltP`
 coherence. -/
@@ -149,7 +149,7 @@ theorem elt_reg_regLaid (zero : A)
         Univ A R' P' dt.KIx dt.dd))
     (b : Fin dt.ko ⊕ Fin dt.ki) (c : Fin dt.dd0 → A) :
     (((dt.regLaid (A := A) (R' := R') (P' := P') h hord).toLayout.reg
-        (dt.hasName_regLaid (h := h) (hord := hord) zero harg) b c).1 :
+        (dt.hasName_regLaid (h := h) (hord := hord) zero harg) b c).val :
       Univ A R' P' dt.KIx dt.dd) = dt.blkElt b (pad zero c) := by
   have hb := Layout.blk_reg (dt.hasName_regLaid (h := h) (hord := hord) zero harg) b c
   have ha := Layout.arg_reg (dt.hasName_regLaid (h := h) (hord := hord) zero harg) b c
@@ -158,14 +158,14 @@ theorem elt_reg_regLaid (zero : A)
 /-- **A register's block is the block of the element it stands for**: the
 `hblkP` coherence, both sides being the tag's own block. -/
 private theorem blk_regLaid_eq_tagBlk (u : dt.RegIx (A := A) (R' := R') (P' := P')) :
-    (dt.regLaid (A := A) (R' := R') (P' := P') h hord).blk u = tagBlk (u.1).1 := rfl
+    (dt.regLaid (A := A) (R' := R') (P' := P') h hord).blk u = tagBlk (u.val).1 := rfl
 
 /-- **The registers are ordered like the elements they stand for**: the `hmono`
 coherence, which at this file is the channel's own agreement between the tag
 order and the address order. -/
 private theorem mono_regLaid (u u' : dt.RegIx (A := A) (R' := R') (P' := P')) :
     WMLt (dt.regLaid (A := A) (R' := R') (P' := P') h hord).le u u' ↔
-      WMLt WMLe (u.1 : Univ A R' P' dt.KIx dt.dd) u'.1 := by
+      WMLt WMLe (u.val : Univ A R' P' dt.KIx dt.dd) u'.val := by
   unfold WMLt
   rw [hord, hord]
   exact Iff.rfl
@@ -179,8 +179,8 @@ private theorem up_regLaid
     (hargall : ∀ x : Univ A R' P' dt.KIx dt.dd, (∃ i : dt.KIx, x.1 = Tag.arg i) →
       WMHasInp x)
     {u : dt.RegIx (A := A) (R' := R') (P' := P')} (hu : dt.RegUse u)
-    {x : Univ A R' P' dt.KIx dt.dd} (hlt : WMLt WMLe (u.1 : Univ A R' P' dt.KIx dt.dd) x) :
-    ∃ u' : dt.RegIx (A := A) (R' := R') (P' := P'), dt.RegUse u' ∧ (u'.1 : _) = x := by
+    {x : Univ A R' P' dt.KIx dt.dd} (hlt : WMLt WMLe (u.val : Univ A R' P' dt.KIx dt.dd) x) :
+    ∃ u' : dt.RegIx (A := A) (R' := R') (P' := P'), dt.RegUse u' ∧ (u'.val : _) = x := by
   obtain ⟨i, hi⟩ := hu
   have hx : ∃ i : dt.KIx, x.1 = Tag.arg i := by
     by_contra hc
@@ -200,7 +200,7 @@ private theorem ixHolds_regLaid
       WMHasInp x)
     {s : Univ A R' P' dt.KIx dt.dd → Prop}
     (hs : ∀ x : Univ A R' P' dt.KIx dt.dd, s x → ∃ i : dt.KIx, x.1 = Tag.arg i) :
-    IxHolds (fun u : dt.RegIx (A := A) (R' := R') (P' := P') => (u.1 : _))
+    IxHolds (fun u : dt.RegIx (A := A) (R' := R') (P' := P') => (u.val : _))
       (dt.RegUse (A := A) (R' := R') (P' := P')) s :=
   fun x hx => ⟨⟨x, hargall x (hs x hx)⟩, hs x hx, rfl⟩
 
@@ -236,7 +236,7 @@ private theorem wideRank_regLaid_cell_lt
     (u : dt.RegIx (A := A) (R' := R') (P' := P')) :
     wideRank ((dt.regLaid (A := A) (R' := R') (P' := P') h hord).cell u) <
       dt.regBound (A := A) (R' := R') (P' := P') :=
-  wideRank_wmRegSeg_lt h hup u.1
+  wideRank_wmRegSeg_lt h hup u.val
 
 /-- **A step of a walk over the file costs at most the bound**: consecutive
 registers differ by one bit of the address, and the whole file is below the

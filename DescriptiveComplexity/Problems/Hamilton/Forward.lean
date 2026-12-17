@@ -9,6 +9,7 @@ import DescriptiveComplexity.Problems.Hamilton.Cycle
 public import DescriptiveComplexity.Problems.Hamilton.Gadget
 import Mathlib.Data.List.NodupEquivFin
 import Mathlib.Data.List.Chain
+import Mathlib.Data.List.Flatten
 public import Mathlib.Data.Finset.Sort
 import Mathlib.Data.Fintype.Lattice
 import Mathlib.Tactic.FinCases
@@ -164,12 +165,12 @@ private theorem snakeThrough_ne_nil {a b : A} (h : HEdge a b) : snakeThrough h �
 /-! #### Distinctness of gadget vertices -/
 
 private theorem snakeBoth_nodup {a b : A} (h : HEdge a b) : (snakeBoth h).Nodup := by
-  apply List.Nodup.of_map (fun p => p.1.1)
+  apply List.Nodup.of_map (fun p => p.val.1)
   simp only [snakeBoth, List.map_cons, List.map_nil, gPt_tag]
   decide
 
 private theorem snakeThrough_nodup {a b : A} (h : HEdge a b) : (snakeThrough h).Nodup := by
-  apply List.Nodup.of_map (fun p => (p.1.1, p.1.2 0))
+  apply List.Nodup.of_map (fun p => (p.val.1, p.val.2 0))
   have hab : a ≠ b := h.2
   simp only [snakeThrough, List.map_cons, List.map_nil, gPt_tag, gPt_fst]
   simp [List.nodup_cons, hab, hab.symm, Prod.ext_iff]
@@ -454,13 +455,14 @@ private theorem chain_getLast? (C : A → Prop) (a : A) (hne : nbrList a ≠ [])
 
 omit [Fintype A] in
 theorem snakeBoth_tuple {a b : A} (h : HEdge a b) {p : hamInterp.MapRel A}
-    (hp : p ∈ snakeBoth h) : p.1.2 0 = a ∧ p.1.2 1 = b := by
+    (hp : p ∈ snakeBoth h) : p.val.2 0 = a ∧ p.val.2 1 = b := by
   simp only [snakeBoth, List.mem_cons, List.not_mem_nil, or_false] at hp
   rcases hp with rfl | rfl | rfl | rfl | rfl | rfl <;> exact ⟨rfl, rfl⟩
 
 omit [Fintype A] in
 theorem snakeThrough_tuple {a b : A} (h : HEdge a b) {p : hamInterp.MapRel A}
-    (hp : p ∈ snakeThrough h) : (p.1.2 0 = a ∧ p.1.2 1 = b) ∨ (p.1.2 0 = b ∧ p.1.2 1 = a) := by
+    (hp : p ∈ snakeThrough h) :
+    (p.val.2 0 = a ∧ p.val.2 1 = b) ∨ (p.val.2 0 = b ∧ p.val.2 1 = a) := by
   simp only [snakeThrough, List.mem_cons, List.not_mem_nil, or_false] at hp
   rcases hp with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
     first | exact Or.inl ⟨rfl, rfl⟩ | exact Or.inr ⟨rfl, rfl⟩
@@ -469,7 +471,7 @@ theorem snakeThrough_tuple {a b : A} (h : HEdge a b) {p : hamInterp.MapRel A}
 by `w` (`w`-side) or owned by an *uncovered* neighbor of `w` (the far side of a
 through-traversal). -/
 private theorem chain_tuple {C : A → Prop} {w : A} {p : hamInterp.MapRel A} (hp : p ∈ chain C w) :
-    p.1.2 0 = w ∨ (p.1.2 1 = w ∧ ¬C (p.1.2 0)) := by
+    p.val.2 0 = w ∨ (p.val.2 1 = w ∧ ¬C (p.val.2 0)) := by
   rw [chain, List.mem_flatMap] at hp
   obtain ⟨b, hbmem, hp⟩ := hp
   have hwb : HEdge w b := mem_nbrList.mp hbmem
@@ -496,7 +498,8 @@ private theorem chain_disjoint {C : A → Prop} {w w' : A} (hw : C w) (hw' : C w
 
 omit [Fintype A] in
 theorem snakeOf_tuple {C : A → Prop} {w b : A} (hwb : HEdge w b) {p : hamInterp.MapRel A}
-    (hp : p ∈ snakeOf C w b) : (p.1.2 0 = w ∧ p.1.2 1 = b) ∨ (p.1.2 0 = b ∧ p.1.2 1 = w) := by
+    (hp : p ∈ snakeOf C w b) :
+    (p.val.2 0 = w ∧ p.val.2 1 = b) ∨ (p.val.2 0 = b ∧ p.val.2 1 = w) := by
   rw [snakeOf_eq hwb] at hp
   by_cases hCb : C b
   · rw [ite_eq_left hCb] at hp; exact Or.inl (snakeBoth_tuple hwb hp)
@@ -528,7 +531,7 @@ private theorem chain_nodup (C : A → Prop) (w : A) : (chain C w).Nodup := by
 
 /-- Chain vertices are gadget vertices, never selectors. -/
 private theorem chain_tag {C : A → Prop} {w : A} {p : hamInterp.MapRel A} (hp : p ∈ chain C w) :
-    p.1.1 ≠ HTag.sel := by
+    p.val.1 ≠ HTag.sel := by
   rw [chain, List.mem_flatMap] at hp
   obtain ⟨b, hb, hp⟩ := hp
   rw [snakeOf_eq (mem_nbrList.mp hb)] at hp
@@ -673,9 +676,9 @@ open Classical in
 their paired cover vertex's chain, then the leftover selectors alone. -/
 private noncomputable def blockList (C : A → Prop) : List (List (hamInterp.MapRel A)) :=
   ((coverList C).attach.zip ((markedList (A := A)).attach.take (coverList C).length)).map
-      (fun p => block (mem_markedList.mp p.2.2) (chain C p.1.1)) ++
+      (fun p => block (mem_markedList.mp p.2.property) (chain C p.1.val)) ++
     ((markedList (A := A)).attach.drop (coverList C).length).map
-      (fun s => block (mem_markedList.mp s.2) [])
+      (fun s => block (mem_markedList.mp s.property) [])
 
 /-- Every block of the list is a selector followed by a chain, or a lone
 selector – both nonempty and starting with a selector. -/
@@ -686,11 +689,11 @@ private theorem block_of_mem_blockList {bl : List (hamInterp.MapRel A)} (hbl : b
   rcases hbl with hbl | hbl
   · rw [List.mem_map] at hbl
     obtain ⟨p, -, rfl⟩ := hbl
-    obtain ⟨hc, hne⟩ := mem_coverList.mp p.1.2
-    exact Or.inl ⟨p.2.1, p.1.1, mem_markedList.mp p.2.2, hc, hne, rfl⟩
+    obtain ⟨hc, hne⟩ := mem_coverList.mp p.1.property
+    exact Or.inl ⟨p.2.val, p.1.val, mem_markedList.mp p.2.property, hc, hne, rfl⟩
   · rw [List.mem_map] at hbl
     obtain ⟨s, -, rfl⟩ := hbl
-    exact Or.inr ⟨s.1, mem_markedList.mp s.2, rfl⟩
+    exact Or.inr ⟨s.val, mem_markedList.mp s.property, rfl⟩
 
 /-- No block is empty. -/
 private theorem blockList_ne_nil_mem : [] ∉ blockList C := by
@@ -734,7 +737,7 @@ private theorem block_disjoint {m1 m2 : A} (hm1 : MGMarked m1) (hm2 : MGMarked m
   intro x hx hx'
   rw [List.mem_cons] at hx hx'
   rcases hx with rfl | hx <;> rcases hx' with hx' | hx'
-  · exact hmm (congrArg (fun p : hamInterp.MapRel A => p.1.2 0) hx')
+  · exact hmm (congrArg (fun p : hamInterp.MapRel A => p.val.2 0) hx')
   · exact h1 hx'
   · exact h2 (hx' ▸ hx)
   · exact hcp hx hx'
@@ -795,7 +798,7 @@ private theorem chain_sub_flatten (hcard : {x : A | C x}.ncard ≤ {x : A | MGMa
   obtain ⟨s, hs⟩ := mem_zip_left hle (List.mem_attach _ ⟨w, hw⟩)
   intro x hx
   rw [List.mem_flatten]
-  refine ⟨block (mem_markedList.mp s.2) (chain C w), ?_, ?_⟩
+  refine ⟨block (mem_markedList.mp s.property) (chain C w), ?_, ?_⟩
   · rw [blockList, List.mem_append]
     exact Or.inl (List.mem_map.mpr ⟨(⟨w, hw⟩, s), hs, rfl⟩)
   · rw [block]; exact List.mem_cons_of_mem _ hx
@@ -817,7 +820,7 @@ private theorem selPt_mem_flatten (hcard : {x : A | C x}.ncard ≤ {x : A | MGMa
       rw [List.length_take, List.length_attach, List.length_attach]
       have := coverList_length_le hcard; omega
     obtain ⟨c, hc⟩ := mem_zip_right hle hs1
-    refine ⟨block (mem_markedList.mp s.2) (chain C c.1), ?_,
+    refine ⟨block (mem_markedList.mp s.property) (chain C c.val), ?_,
       by rw [block]; exact List.mem_cons_self⟩
     rw [blockList, List.mem_append]
     exact Or.inl (List.mem_map.mpr ⟨(c, s), hc, rfl⟩)
@@ -825,7 +828,7 @@ private theorem selPt_mem_flatten (hcard : {x : A | C x}.ncard ≤ {x : A | MGMa
       rw [List.map_drop, List.attach_map_subtype_val]; exact hmd
     rw [List.mem_map] at hmap
     obtain ⟨s, hs1, rfl⟩ := hmap
-    refine ⟨block (mem_markedList.mp s.2) [], ?_, by rw [block]; exact List.mem_cons_self⟩
+    refine ⟨block (mem_markedList.mp s.property) [], ?_, by rw [block]; exact List.mem_cons_self⟩
     rw [blockList, List.mem_append]
     exact Or.inr (List.mem_map.mpr ⟨s, hs1, rfl⟩)
 
@@ -838,7 +841,7 @@ private theorem blockList_covers (hcard : {x : A | C x}.ncard ≤ {x : A | MGMar
     (v : hamInterp.MapRel A) : v ∈ (blockList C).flatten := by
   rcases point_cases v with ⟨t, ht, h, hv⟩ | ⟨hmk, -, hv⟩ | hhub
   · rw [hv]
-    by_cases hca : C (v.1.2 0)
+    by_cases hca : C (v.val.2 0)
     · exact chain_sub_flatten hcard
         (mem_coverList.mpr ⟨hca, List.ne_nil_of_mem (mem_nbrList.mpr h)⟩)
         (gadget_mem_chain h t ht)
@@ -847,7 +850,7 @@ private theorem blockList_covers (hcard : {x : A | C x}.ncard ≤ {x : A | MGMar
           List.ne_nil_of_mem (mem_nbrList.mpr (hEdge_symm h))⟩)
         (gadget_mem_chain_far h t ht hca)
   · rw [hv]; exact selPt_mem_flatten hcard hmk
-  · obtain ⟨_, _, hnm, -⟩ := (dom_hub v.1.2).mp (hhub ▸ v.2)
+  · obtain ⟨_, _, hnm, -⟩ := (dom_hub v.val.2).mp (hhub ▸ v.property)
     obtain ⟨m, hmm⟩ := hmarks
     exact absurd hmm (hnm m)
 
@@ -877,8 +880,8 @@ private theorem blockList_pairwise_disjoint : (blockList C).Pairwise List.Disjoi
   · rw [List.pairwise_map]
     refine (zip_pairwise_both hcn hmn.take).imp ?_
     rintro ⟨c1, s1⟩ ⟨c2, s2⟩ ⟨hc, hs⟩
-    obtain ⟨hcp1, -⟩ := mem_coverList.mp c1.2
-    obtain ⟨hcp2, -⟩ := mem_coverList.mp c2.2
+    obtain ⟨hcp1, -⟩ := mem_coverList.mp c1.property
+    obtain ⟨hcp2, -⟩ := mem_coverList.mp c2.property
     exact block_disjoint _ _ (fun h => hs (Subtype.ext h))
       (chain_disjoint hcp1 hcp2 (fun h => hc (Subtype.ext h)))
       (selPt_not_mem_chain _) (selPt_not_mem_chain _)
@@ -957,14 +960,14 @@ private theorem degenerate_tourOn [Finite A] [Nonempty A] (hnm : ∀ y : A, ¬MG
   rcases point_cases v with ⟨t, ht, h, -⟩ | ⟨hmk, -, -⟩ | hhub
   · exact absurd h (hne _ _)
   · exact absurd hmk (hnm _)
-  · obtain ⟨heq, hvmin, -, -⟩ := (dom_hub v.1.2).mp (hhub ▸ v.2)
-    have hmeq : v.1.2 0 = m := le_antisymm (hvmin m) (hmin (v.1.2 0))
+  · obtain ⟨heq, hvmin, -, -⟩ := (dom_hub v.val.2).mp (hhub ▸ v.property)
+    have hmeq : v.val.2 0 = m := le_antisymm (hvmin m) (hmin (v.val.2 0))
     apply Subtype.ext
     refine Prod.ext hhub ?_
     funext i
     fin_cases i
-    · change v.1.2 0 = m; exact hmeq
-    · change v.1.2 1 = m; exact heq.symm.trans hmeq
+    · change v.val.2 0 = m; exact hmeq
+    · change v.val.2 1 = m; exact heq.symm.trans hmeq
 
 end Covering
 

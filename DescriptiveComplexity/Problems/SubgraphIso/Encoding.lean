@@ -103,18 +103,18 @@ guessed map of the definition, restricted to the pattern, and back. -/
 private theorem subgraphIsoOn_iff_subtype (PV HV : A → Prop) (PE HE : A → A → Prop) :
     SubgraphIsoOn PV HV PE HE ↔
       ∃ f : {x // PV x} → {y // HV y}, Function.Injective f ∧
-        ∀ x y, PE x.1 y.1 → HE (f x).1 (f y).1 := by
+        ∀ x y, PE x.val y.val → HE (f x).val (f y).val := by
   classical
   constructor
   · rintro ⟨g, hmaps, hinj, hedge⟩
-    refine ⟨fun x => ⟨g x.1, hmaps x.1 x.2⟩, fun x y hxy => ?_, fun x y hxy => ?_⟩
-    · exact Subtype.ext (hinj x.1 y.1 x.2 y.2 (congrArg Subtype.val hxy))
-    · exact hedge x.1 y.1 x.2 y.2 hxy
+    refine ⟨fun x => ⟨g x.val, hmaps x.val x.property⟩, fun x y hxy => ?_, fun x y hxy => ?_⟩
+    · exact Subtype.ext (hinj x.val y.val x.property y.property (congrArg Subtype.val hxy))
+    · exact hedge x.val y.val x.property y.property hxy
   · rintro ⟨f, hinj, hedge⟩
-    refine ⟨fun x => if h : PV x then (f ⟨x, h⟩).1 else x, fun x hx => ?_,
+    refine ⟨fun x => if h : PV x then (f ⟨x, h⟩).val else x, fun x hx => ?_,
       fun x y hx hy hxy => ?_, fun x y hx hy hxy => ?_⟩
     · simp only [dite_eq_left hx]
-      exact (f ⟨x, hx⟩).2
+      exact (f ⟨x, hx⟩).property
     · simp only [dite_eq_left hx, dite_eq_left hy] at hxy
       exact congrArg Subtype.val (hinj (Subtype.ext hxy))
     · simp only [dite_eq_left hx, dite_eq_left hy]
@@ -126,8 +126,8 @@ through the enumerations (`hEP`, `hEH`). The encoding and the decoding below
 each supply one pair of enumerations. -/
 theorem subgraphIsoOn_iff_concrete (i : SubgraphIsoInstance) (PV HV : A → Prop)
     (PE HE : A → A → Prop) (eP : Fin i.pat ≃ {x // PV x}) (eH : Fin i.host ≃ {y // HV y})
-    (hEP : ∀ a b, (a, b) ∈ i.patEdges ↔ PE (eP a).1 (eP b).1)
-    (hEH : ∀ a b, (a, b) ∈ i.hostEdges ↔ HE (eH a).1 (eH b).1) :
+    (hEP : ∀ a b, (a, b) ∈ i.patEdges ↔ PE (eP a).val (eP b).val)
+    (hEH : ∀ a b, (a, b) ∈ i.hostEdges ↔ HE (eH a).val (eH b).val) :
     ConcreteSubgraphIsoHolds i ↔ SubgraphIsoOn PV HV PE HE := by
   rw [subgraphIsoOn_iff_subtype]
   constructor
@@ -210,7 +210,7 @@ private theorem sgEnc_hostE (a b : Fin i.host) :
 injection. -/
 private def sgEncPatEquiv : Fin i.pat ≃ {x : subgraphIsoEncoding.Univ i // TGPatV x} where
   toFun a := ⟨Sum.inl a, rfl⟩
-  invFun x := x.1.getLeft ((sgEnc_patV i x.1).mp x.2)
+  invFun x := x.val.getLeft ((sgEnc_patV i x.val).mp x.property)
   left_inv _ := rfl
   right_inv := by
     rintro ⟨(a | b), hx⟩
@@ -221,7 +221,7 @@ private def sgEncPatEquiv : Fin i.pat ≃ {x : subgraphIsoEncoding.Univ i // TGP
 injection. -/
 private def sgEncHostEquiv : Fin i.host ≃ {y : subgraphIsoEncoding.Univ i // TGHostV y} where
   toFun b := ⟨Sum.inr b, rfl⟩
-  invFun y := y.1.getRight ((sgEnc_hostV i y.1).mp y.2)
+  invFun y := y.val.getRight ((sgEnc_hostV i y.val).mp y.property)
   left_inv _ := rfl
   right_inv := by
     rintro ⟨(a | b), hy⟩

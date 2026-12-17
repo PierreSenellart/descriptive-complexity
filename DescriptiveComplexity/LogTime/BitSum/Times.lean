@@ -797,6 +797,7 @@ private theorem timesCert_sound [Nonempty A] {x y z : A} (hP : 2 ^ 20 ≤ posCou
   rw [h2bl, hmTV] at hT'val
   omega
 
+set_option linter.longDeclaration false in
 /-- **The certificate exists for the product**: the gap of
 `LogTime/BitSum/Sizes`, the boundaries of the even/odd split at twice that gap,
 a last boundary two blocks and change below the top, the block sums packed by

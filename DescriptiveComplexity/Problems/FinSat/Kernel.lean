@@ -260,7 +260,7 @@ a relational vocabulary) every position below the arity does carry a level. -/
 def symOf {n : ℕ} (f : ((newLang L).sum B.lang).BoundedFormula Empty n) {m : ℕ}
     (q : Tseitin.NodeAt f m) : Option B.ι :=
   match kernelNode f q with
-  | .blockAtom r _ => some r.1
+  | .blockAtom r _ => some r.val
   | _ => none
 
 /-- The arity of the atom a position carries, `0` when it carries none. -/
@@ -285,7 +285,7 @@ private theorem arityOf_eq {n : ℕ} {f : ((newLang L).sum B.lang).BoundedFormul
   rw [symOf] at h
   rw [arityOf]
   split at h
-  · next r _ _ => exact (Option.some_injective _ h ▸ r.2).symm
+  · next r _ _ => exact (Option.some_injective _ h ▸ r.property).symm
   · exact absurd h (by simp)
 
 /-- **The dimension is wide enough for an atom of a relation variable too**: its

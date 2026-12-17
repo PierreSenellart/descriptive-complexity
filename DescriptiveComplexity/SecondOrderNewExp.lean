@@ -355,14 +355,14 @@ theorem powPoint_injective :
   rintro (x | S) (y | T) h
   · refine congrArg Sum.inl ?_
     have hb : eltAssign (c := c) (d := d) x none = eltAssign (c := c) (d := d) y none :=
-      congrArg (fun p => p.1.2 none) h
+      congrArg (fun p => p.val.2 none) h
     have hx : eltOf (c := c) (d := d) (eltAssign y) x :=
       Eq.mp (congrFun hb fun _ => x) ((eltOf_eltAssign (c := c) (d := d) x x).mpr rfl)
     exact (eltOf_eltAssign (c := c) (d := d) y x).mp hx
-  · exact absurd (congrArg (fun p => p.1.1) h : (false : Bool) = true) Bool.noConfusion
-  · exact absurd (congrArg (fun p => p.1.1) h : (true : Bool) = false) Bool.noConfusion
+  · exact absurd (congrArg (fun p => p.val.1) h : (false : Bool) = true) Bool.noConfusion
+  · exact absurd (congrArg (fun p => p.val.1) h : (true : Bool) = false) Bool.noConfusion
   · refine congrArg Sum.inr (funext fun i => ?_)
-    exact (congrArg (fun p => p.1.2 (some i)) h : S i = T i)
+    exact (congrArg (fun p => p.val.2 (some i)) h : S i = T i)
 
 theorem powPoint_surjective :
     Function.Surjective (powPoint (L := L) (c := c) (d := d) (A := A)) := by
@@ -483,13 +483,13 @@ noncomputable def powExtEquiv :
       refine Iff.trans (ExpExpansionFree.relMap_map (X := powExpFree L c d) R _) ?_
       change @Sentence.Realize _ A
           (((powBlock c d).replicate k).structure₁ (L := L)
-            ((powBlock c d).replicateAssign fun i => (powPoint (L := L) (x i)).1.2))
-          (powRelSentence L c d R fun i => (powPoint (L := L) (x i)).1.1) ↔ RelMap R x
+            ((powBlock c d).replicateAssign fun i => (powPoint (L := L) (x i)).val.2))
+          (powRelSentence L c d R fun i => (powPoint (L := L) (x i)).val.1) ↔ RelMap R x
       cases R with
       | inl R =>
         by_cases hall : ∀ i, ∃ a : A, x i = Sum.inl a
         · choose a ha using hall
-          have hτ : ∀ i, (powPoint (L := L) (x i)).1.1 = false := fun i => by rw [ha i]; rfl
+          have hτ : ∀ i, (powPoint (L := L) (x i)).val.1 = false := fun i => by rw [ha i]; rfl
           rw [realize_powRelSentence_base _ R _ hτ]
           refine Iff.trans ?_ (relMap_extOn_base (L := L) R x).symm
           constructor
@@ -504,7 +504,7 @@ noncomputable def powExtEquiv :
             rw [ha i]
             exact (eltOf_eltAssign (d := d) (a i) (y i)).mpr hai.symm
         · obtain ⟨i₀, hi₀⟩ := not_forall.mp hall
-          have hne : ¬∀ i, (powPoint (L := L) (x i)).1.1 = false := by
+          have hne : ¬∀ i, (powPoint (L := L) (x i)).val.1 = false := by
             intro ht
             cases hx : x i₀ with
             | inl a => exact hi₀ ⟨a, hx⟩
@@ -553,7 +553,7 @@ theorem usedPoint_mem (U : N → Prop) (x : A ⊕ {y : N // U y}) :
     usedPoint U x ∈ usedSub (L := L) (A := A) U := by
   cases x with
   | inl a => exact trivial
-  | inr y => exact y.2
+  | inr y => exact y.property
 
 theorem usedPoint_isOld (U : N → Prop) (x : A ⊕ {y : N // U y}) :
     IsOld (usedPoint U x) ↔ IsOld x := by
@@ -997,7 +997,7 @@ theorem SigmaSONewExpDefinable.toExpDefinable {P : DecisionProblem L}
     have hq : Fin m ≃ {S : Fin c → (Fin d → A) → Prop // ∃ i, e i = S} :=
       Equiv.ofBijective (fun i => ⟨e i, ⟨i, rfl⟩⟩)
         ⟨fun i j h => e.injective (congrArg Subtype.val h),
-          fun z => by obtain ⟨i, hi⟩ := z.2; exact ⟨i, Subtype.ext hi⟩⟩
+          fun z => by obtain ⟨i, hi⟩ := z.property; exact ⟨i, Subtype.ext hi⟩⟩
     exact (sorealize_iso (extOnCongr (L := L) (A := A) hq) [B] φ true).mp hρ
   · rintro ⟨U, hU⟩
     let : Fintype {S : Fin c → (Fin d → A) → Prop // U S} := Fintype.ofFinite _

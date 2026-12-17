@@ -86,8 +86,8 @@ def initSeg (n k : ℕ) : Set (Fin n) := {i | (i : ℕ) < k}
 theorem ncard_initSeg (n k : ℕ) (h : k ≤ n) : (initSeg n k).ncard = k := by
   rw [← Nat.card_coe_set_eq]
   have e : initSeg n k ≃ Fin k :=
-    { toFun := fun p => ⟨p.1.1, p.2⟩
-      invFun := fun j => ⟨⟨j.1, lt_of_lt_of_le j.2 h⟩, j.2⟩
+    { toFun := fun p => ⟨p.val.val, p.property⟩
+      invFun := fun j => ⟨⟨j.val, lt_of_lt_of_le j.isLt h⟩, j.isLt⟩
       left_inv := fun p => rfl
       right_inv := fun j => rfl }
   rw [Nat.card_congr e, Nat.card_eq_fintype_card, Fintype.card_fin]

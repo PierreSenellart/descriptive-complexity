@@ -126,47 +126,49 @@ private theorem realize_sndKernel (σ : (SOBlock.cons B B').Assignment A) :
 private theorem mem_fstMarked_countExp (x : (countExp B φ B' φ').Map A) :
     x ∈ FstMarked ((countExp B φ B' φ').Map A) ↔
       @Sentence.Realize _ A
-          (B.structure₁ (L := L.sum Language.order) fun i => x.1.2 (Sum.inl i)) φ ∧
-        ∀ (j : B'.ι) (t : Fin (B'.arity j) → A), ¬x.1.2 (Sum.inr j) t :=
+          (B.structure₁ (L := L.sum Language.order) fun i => x.val.2 (Sum.inl i)) φ ∧
+        ∀ (j : B'.ι) (t : Fin (B'.arity j) → A), ¬x.val.2 (Sum.inr j) t :=
   (SOBlock.realize_oneLHom (L := L.sum Language.order) (SOBlock.cons B B')
-    (fun i => ((![x] : Fin 1 → (countExp B φ B' φ').Map A) i).1.2) _).trans
-    (realize_fstKernel B φ B' x.1.2)
+    (fun i => ((![x] : Fin 1 → (countExp B φ B' φ').Map A) i).val.2) _).trans
+    (realize_fstKernel B φ B' x.val.2)
 
 private theorem mem_sndMarked_countExp (x : (countExp B φ B' φ').Map A) :
     x ∈ SndMarked ((countExp B φ B' φ').Map A) ↔
       @Sentence.Realize _ A
-          (B'.structure₁ (L := L.sum Language.order) fun j => x.1.2 (Sum.inr j)) φ' ∧
-        ∀ (i : B.ι) (t : Fin (B.arity i) → A), ¬x.1.2 (Sum.inl i) t :=
+          (B'.structure₁ (L := L.sum Language.order) fun j => x.val.2 (Sum.inr j)) φ' ∧
+        ∀ (i : B.ι) (t : Fin (B.arity i) → A), ¬x.val.2 (Sum.inl i) t :=
   (SOBlock.realize_oneLHom (L := L.sum Language.order) (SOBlock.cons B B')
-    (fun i => ((![x] : Fin 1 → (countExp B φ B' φ').Map A) i).1.2) _).trans
-    (realize_sndKernel B B' φ' x.1.2)
+    (fun i => ((![x] : Fin 1 → (countExp B φ B' φ').Map A) i).val.2) _).trans
+    (realize_sndKernel B B' φ' x.val.2)
 
 /-- The points marked the first way are the witnesses of the first kernel. -/
 private noncomputable def fstMarkedEquiv :
     FstMarked ((countExp B φ B' φ').Map A) ≃ Witness (L := L.sum Language.order) B φ A where
-  toFun x := ⟨fun i => x.1.1.2 (Sum.inl i), ((mem_fstMarked_countExp B φ B' φ' x.1).mp x.2).1⟩
-  invFun w := ⟨⟨((), consAssign w.1 (B'.emptyAssign A)), domHolds_countExp B φ B' φ' _⟩,
-    (mem_fstMarked_countExp B φ B' φ' _).mpr ⟨w.2, fun _ _ h => h⟩⟩
+  toFun x := ⟨fun i => x.val.val.2 (Sum.inl i),
+    ((mem_fstMarked_countExp B φ B' φ' x.val).mp x.property).1⟩
+  invFun w := ⟨⟨((), consAssign w.val (B'.emptyAssign A)), domHolds_countExp B φ B' φ' _⟩,
+    (mem_fstMarked_countExp B φ B' φ' _).mpr ⟨w.property, fun _ _ h => h⟩⟩
   left_inv x := by
     refine Subtype.ext (ExpExpansion.map_ext rfl (funext fun idx => ?_))
     rcases idx with i | j
     · rfl
     · exact funext fun t => propext
-        ⟨fun h => h.elim, fun h => ((mem_fstMarked_countExp B φ B' φ' x.1).mp x.2).2 j t h⟩
+        ⟨fun h => h.elim, fun h => ((mem_fstMarked_countExp B φ B' φ' x.val).mp x.property).2 j t h⟩
   right_inv _ := rfl
 
 /-- The points marked the second way are the witnesses of the second
 kernel. -/
 private noncomputable def sndMarkedEquiv :
     SndMarked ((countExp B φ B' φ').Map A) ≃ Witness (L := L.sum Language.order) B' φ' A where
-  toFun x := ⟨fun j => x.1.1.2 (Sum.inr j), ((mem_sndMarked_countExp B φ B' φ' x.1).mp x.2).1⟩
-  invFun w := ⟨⟨((), consAssign (B.emptyAssign A) w.1), domHolds_countExp B φ B' φ' _⟩,
-    (mem_sndMarked_countExp B φ B' φ' _).mpr ⟨w.2, fun _ _ h => h⟩⟩
+  toFun x := ⟨fun j => x.val.val.2 (Sum.inr j),
+    ((mem_sndMarked_countExp B φ B' φ' x.val).mp x.property).1⟩
+  invFun w := ⟨⟨((), consAssign (B.emptyAssign A) w.val), domHolds_countExp B φ B' φ' _⟩,
+    (mem_sndMarked_countExp B φ B' φ' _).mpr ⟨w.property, fun _ _ h => h⟩⟩
   left_inv x := by
     refine Subtype.ext (ExpExpansion.map_ext rfl (funext fun idx => ?_))
     rcases idx with i | j
     · exact funext fun t => propext
-        ⟨fun h => h.elim, fun h => ((mem_sndMarked_countExp B φ B' φ' x.1).mp x.2).2 i t h⟩
+        ⟨fun h => h.elim, fun h => ((mem_sndMarked_countExp B φ B' φ' x.val).mp x.property).2 i t h⟩
     · rfl
   right_inv _ := rfl
 

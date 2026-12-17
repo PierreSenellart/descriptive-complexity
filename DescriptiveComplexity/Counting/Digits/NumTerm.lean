@@ -244,11 +244,11 @@ theorem card_codeVal_lt [Finite A] {n : ℕ} (hn : n ≤ c₀ * Nat.card A ^ ℓ
     Nat.card {c : Fin c₀ × (Fin ℓ → A) // codeVal c₀ c < n} = n := by
   classical
   have e : {c : Fin c₀ × (Fin ℓ → A) // codeVal c₀ c < n} ≃ Finset.range n :=
-    Equiv.ofBijective (fun c => ⟨codeVal c₀ c.1, Finset.mem_range.mpr c.2⟩)
+    Equiv.ofBijective (fun c => ⟨codeVal c₀ c.val, Finset.mem_range.mpr c.property⟩)
       ⟨fun c c' h => Subtype.ext (codeVal_injective (Subtype.ext_iff.mp h)), fun t => by
         obtain ⟨c, hc⟩ := exists_codeVal_eq (c₀ := c₀) (ℓ := ℓ) (A := A)
-          (lt_of_lt_of_le (Finset.mem_range.mp t.2) hn)
-        exact ⟨⟨c, hc ▸ Finset.mem_range.mp t.2⟩, Subtype.ext hc⟩⟩
+          (lt_of_lt_of_le (Finset.mem_range.mp t.property) hn)
+        exact ⟨⟨c, hc ▸ Finset.mem_range.mp t.property⟩, Subtype.ext hc⟩⟩
   rw [Nat.card_congr e, Nat.card_eq_fintype_card, Fintype.card_coe, Finset.card_range]
 
 /-- There are `n - 1` codes with a value strictly between `0` and `n`. -/
@@ -257,11 +257,11 @@ theorem card_codeVal_between [Finite A] {n : ℕ} (hn : n ≤ c₀ * Nat.card A 
   classical
   have e : {c : Fin c₀ × (Fin ℓ → A) // 0 < codeVal c₀ c ∧ codeVal c₀ c < n} ≃
       Finset.Ioo 0 n :=
-    Equiv.ofBijective (fun c => ⟨codeVal c₀ c.1, Finset.mem_Ioo.mpr c.2⟩)
+    Equiv.ofBijective (fun c => ⟨codeVal c₀ c.val, Finset.mem_Ioo.mpr c.property⟩)
       ⟨fun c c' h => Subtype.ext (codeVal_injective (Subtype.ext_iff.mp h)), fun t => by
         obtain ⟨c, hc⟩ := exists_codeVal_eq (c₀ := c₀) (ℓ := ℓ) (A := A)
-          (lt_of_lt_of_le (Finset.mem_Ioo.mp t.2).2 hn)
-        exact ⟨⟨c, hc ▸ Finset.mem_Ioo.mp t.2⟩, Subtype.ext hc⟩⟩
+          (lt_of_lt_of_le (Finset.mem_Ioo.mp t.property).2 hn)
+        exact ⟨⟨c, hc ▸ Finset.mem_Ioo.mp t.property⟩, Subtype.ext hc⟩⟩
   rw [Nat.card_congr e, Nat.card_eq_fintype_card, Fintype.card_coe, Nat.card_Ioo]
   omega
 

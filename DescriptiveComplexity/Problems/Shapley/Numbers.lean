@@ -38,11 +38,11 @@ attribute [local instance] spStructure
 one. -/
 def SPt.coord (c₀ : A) : SPt A q → A
   | .lo => c₀
-  | .pos y => y.1
+  | .pos y => y.val
   | .hi y => y
-  | .itm x => x.1
+  | .itm x => x.val
   | .foc => c₀
-  | .big z => z.1
+  | .big z => z.val
 
 theorem key_injective (c₀ : A) :
     Function.Injective fun u : SPt A q => (u.rk, u.coord c₀) := by
@@ -74,11 +74,11 @@ theorem isLinOrd_of_spLe (h : IsLinOrd (spLe (A := A) (p := q))) :
 /-- The coordinate of a point, if it has one. -/
 def SPt.coordO : SPt A q → Option A
   | .lo => none
-  | .pos y => some y.1
+  | .pos y => some y.val
   | .hi y => some y
-  | .itm x => some x.1
+  | .itm x => some x.val
   | .foc => none
-  | .big z => some z.1
+  | .big z => some z.val
 
 instance [Finite A] : Finite (SPt A q) := by
   refine Finite.of_injective (fun u : SPt A q =>
@@ -101,13 +101,13 @@ theorem bitRank_lo : bitRank spLe spPosn (SPt.lo : SPt A q) = 0 := by
   cases v <;> simp [spPosn, spLe, SPt.rk]
 
 theorem bitRank_pos (y : {y : A // BWPosn y}) :
-    bitRank spLe spPosn (SPt.pos y : SPt A q) = bitRank BWLe BWPosn y.1 + 1 := by
+    bitRank spLe spPosn (SPt.pos y : SPt A q) = bitRank BWLe BWPosn y.val + 1 := by
   have hs : {v : SPt A q | spPosn v ∧ spLe v (.pos y) ∧ v ≠ .pos y} =
-      insert .lo (SPt.pos '' {z | BWLe z.1 y.1 ∧ z ≠ y}) := by
+      insert .lo (SPt.pos '' {z | BWLe z.val y.val ∧ z ≠ y}) := by
     ext v
     cases v <;> simp [spPosn, spLe, SPt.rk]
-  have hs' : {a : A | BWPosn a ∧ BWLe a y.1 ∧ a ≠ y.1} =
-      Subtype.val '' {z : {y : A // BWPosn y} | BWLe z.1 y.1 ∧ z ≠ y} := by
+  have hs' : {a : A | BWPosn a ∧ BWLe a y.val ∧ a ≠ y.val} =
+      Subtype.val '' {z : {y : A // BWPosn y} | BWLe z.val y.val ∧ z ≠ y} := by
     ext a
     simp only [Set.mem_ofPred_eq, Set.mem_image, Subtype.exists, ne_eq,
       exists_and_right, exists_eq_right]
@@ -150,9 +150,9 @@ theorem le_bitRank_hi (y : A) :
 
 /-- Bits at copies of positions weigh twice what they weigh in the instance. -/
 theorem sum_pos_image (c : A → Prop) :
-    (∑ᶠ v ∈ (SPt.pos '' {z : {y : A // BWPosn y} | c z.1} : Set (SPt A q)),
+    (∑ᶠ v ∈ (SPt.pos '' {z : {y : A // BWPosn y} | c z.val} : Set (SPt A q)),
       2 ^ bitRank spLe spPosn v) = 2 * binNum BWLe BWPosn c := by
-  have hs' : {a : A | BWPosn a ∧ c a} = Subtype.val '' {z : {y : A // BWPosn y} | c z.1} := by
+  have hs' : {a : A | BWPosn a ∧ c a} = Subtype.val '' {z : {y : A // BWPosn y} | c z.val} := by
     ext a
     simp [and_comm]
   rw [binNum, hs', finsum_mem_image pos_injective.injOn,
@@ -178,9 +178,9 @@ theorem le_hiW : Nat.card A * 2 ^ (numPos A + 1) ≤ hiW A q := by
   exact Finset.sum_le_sum fun y _ => Nat.pow_le_pow_right (by norm_num) (le_bitRank_hi y)
 
 theorem weight_itm (x : {x : A // BWItem x}) :
-    VTWeight (SPt.itm x : SPt A q) = 2 * BWWeight x.1 := by
+    VTWeight (SPt.itm x : SPt A q) = 2 * BWWeight x.val := by
   have hs : {v : SPt A q | spPosn v ∧ spBit (.itm x) v} =
-      SPt.pos '' {z : {y : A // BWPosn y} | BWBit x.1 z.1} := by
+      SPt.pos '' {z : {y : A // BWPosn y} | BWBit x.val z.val} := by
     ext v
     cases v <;> simp [spPosn, spBit]
   change binNum spLe spPosn (spBit (.itm x)) = _
@@ -202,11 +202,11 @@ theorem weight_big (z : {z : A // z ≤ q}) : VTWeight (SPt.big z : SPt A q) = h
 
 theorem quota_eq : VTQuotaVal (SPt A q) = 2 * BWTarget A + 1 + hiW A q := by
   have hs : {v : SPt A q | spPosn v ∧ spQuota v} =
-      insert .lo (SPt.pos '' {z : {y : A // BWPosn y} | BWTgt z.1} ∪
+      insert .lo (SPt.pos '' {z : {y : A // BWPosn y} | BWTgt z.val} ∪
         {v | spPosn v ∧ ∃ y, v = .hi y}) := by
     ext v
     cases v <;> simp [spPosn, spQuota]
-  have hdisj : Disjoint (SPt.pos '' {z : {y : A // BWPosn y} | BWTgt z.1} : Set (SPt A q))
+  have hdisj : Disjoint (SPt.pos '' {z : {y : A // BWPosn y} | BWTgt z.val} : Set (SPt A q))
       {v | spPosn v ∧ ∃ y, v = .hi y} := by
     rw [Set.disjoint_left]
     rintro v ⟨z, -, rfl⟩ ⟨-, y, h⟩

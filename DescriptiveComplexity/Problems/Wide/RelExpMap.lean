@@ -92,15 +92,15 @@ theorem domHolds_relExp_iff (t : X.Tag) (ρ₀ : X.B.Assignment A) :
 /-- **A point of the expansion, as a point of the relativized expansion over the
 doubled universe.** -/
 noncomputable def toRelExpPt (p : X.Map A) : (relExp X).Map ((dblInterp L).Map A) :=
-  ⟨(some p.1.1, extAssign p.1.2), (domHolds_relExp_iff p.1.1 p.1.2).mpr p.2⟩
+  ⟨(some p.val.1, extAssign p.val.2), (domHolds_relExp_iff p.val.1 p.val.2).mpr p.property⟩
 
 omit [Nonempty A] in
 theorem toRelExpPt_injective : Function.Injective (toRelExpPt (X := X) (A := A)) := by
   intro p q h
-  have h1 : some p.1.1 = some q.1.1 := congrArg (fun x => x.1.1) h
-  have h2 : extAssign (L := L) p.1.2 = extAssign q.1.2 := congrArg (fun x => x.1.2) h
+  have h1 : some p.val.1 = some q.val.1 := congrArg (fun x => x.val.1) h
+  have h2 : extAssign (L := L) p.val.2 = extAssign q.val.2 := congrArg (fun x => x.val.2) h
   refine ExpExpansion.map_ext (Option.some.inj h1) ?_
-  rw [← resAssign_extAssign (L := L) p.1.2, ← resAssign_extAssign (L := L) q.1.2, h2]
+  rw [← resAssign_extAssign (L := L) p.val.2, ← resAssign_extAssign (L := L) q.val.2, h2]
 
 theorem toRelExpPt_surjective : Function.Surjective (toRelExpPt (X := X) (A := A)) := by
   rintro ⟨⟨t, ρ⟩, h⟩
@@ -124,25 +124,25 @@ noncomputable def relExpMapEquiv :
     map_fun' := fun {_} f _ => isEmptyElim f
     map_rel' := fun {n} r x => by
       classical
-      have hex : ∃ σ : Fin n → X.Tag, ∀ i, (some (x i).1.1 : Option X.Tag) = some (σ i) :=
-        ⟨fun i => (x i).1.1, fun _ => rfl⟩
-      have hchoose : hex.choose = fun i => (x i).1.1 :=
+      have hex : ∃ σ : Fin n → X.Tag, ∀ i, (some (x i).val.1 : Option X.Tag) = some (σ i) :=
+        ⟨fun i => (x i).val.1, fun _ => rfl⟩
+      have hchoose : hex.choose = fun i => (x i).val.1 :=
         funext fun i => (Option.some.inj (hex.choose_spec i)).symm
-      have hrel : (relExp X).relSentence r (fun i => (some (x i).1.1 : Option X.Tag)) =
+      have hrel : (relExp X).relSentence r (fun i => (some (x i).val.1 : Option X.Tag)) =
           relativizeTo (oldGuard (L := L) (X.B.replicate n))
             ((newBlockLHom (X.B.replicate n)).onSentence
-            (X.relSentence r fun i => (x i).1.1)) := by
-        rw [show (relExp X).relSentence r (fun i => (some (x i).1.1 : Option X.Tag)) =
-          dite (∃ σ : Fin n → X.Tag, ∀ i, (some (x i).1.1 : Option X.Tag) = some (σ i))
+            (X.relSentence r fun i => (x i).val.1)) := by
+        rw [show (relExp X).relSentence r (fun i => (some (x i).val.1 : Option X.Tag)) =
+          dite (∃ σ : Fin n → X.Tag, ∀ i, (some (x i).val.1 : Option X.Tag) = some (σ i))
             (fun h => relativizeTo (oldGuard (L := L) (X.B.replicate n))
               ((newBlockLHom (X.B.replicate n)).onSentence (X.relSentence r h.choose)))
             (fun _ => ⊥) from rfl, dite_eq_left hex, hchoose]
       change @Sentence.Realize _ ((dblInterp L).Map A)
-        ((X.B.replicate n).structure₁ (X.B.replicateAssign fun i => extAssign (x i).1.2))
-        ((relExp X).relSentence r (fun i => (some (x i).1.1 : Option X.Tag))) ↔ _
-      rw [hrel, ← extAssign_replicateAssign (X := X) fun i => (x i).1.2]
-      exact realize_relOldBlock (X.B.replicateAssign fun i => (x i).1.2)
-        (X.relSentence r fun i => (x i).1.1) }
+        ((X.B.replicate n).structure₁ (X.B.replicateAssign fun i => extAssign (x i).val.2))
+        ((relExp X).relSentence r (fun i => (some (x i).val.1 : Option X.Tag))) ↔ _
+      rw [hrel, ← extAssign_replicateAssign (X := X) fun i => (x i).val.2]
+      exact realize_relOldBlock (X.B.replicateAssign fun i => (x i).val.2)
+        (X.relSentence r fun i => (x i).val.1) }
 
 end MapEquiv
 

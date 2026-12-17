@@ -65,8 +65,8 @@ def repSym (B : SOBlock) {n : ℕ} (x : B.ι) (h : B.arity x = n) :
   | 0, i => i.elim0
   | _ + 1, ⟨0, _⟩ => ⟨Sum.inl x, h⟩
   | k + 1, ⟨j + 1, hj⟩ =>
-      ⟨Sum.inr (repSym B x h k ⟨j, Nat.lt_of_succ_lt_succ hj⟩).1,
-        (repSym B x h k ⟨j, Nat.lt_of_succ_lt_succ hj⟩).2⟩
+      ⟨Sum.inr (repSym B x h k ⟨j, Nat.lt_of_succ_lt_succ hj⟩).val,
+        (repSym B x h k ⟨j, Nat.lt_of_succ_lt_succ hj⟩).property⟩
 
 /-- The merged assignment determined by one assignment of `B` per round. -/
 def repBlockAssign (B : SOBlock) (A : Type) : ∀ (k : ℕ), (Fin k → B.Assignment A) →

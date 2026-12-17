@@ -516,11 +516,11 @@ private theorem realize_one (rt : Language.eprPt.Relations 1) (φ : ETag → peL
     (x : eprExp.Map A) :
     letI := eprPtStructure A
     (RelMap rt ![x] ↔
-      @Sentence.Realize peLang1 A (pairBlock.structure₁ (L := peOrd) x.1.2) (φ x.1.1)) := by
+      @Sentence.Realize peLang1 A (pairBlock.structure₁ (L := peOrd) x.val.2) (φ x.val.1)) := by
   let := eprPtStructure A
   have h1 := eprExp.relMap_map rt ![x]
-  rw [show eprExp.relSentence rt (fun i => (![x] i).1.1) =
-    onS1 (φ ((![x] : Fin 1 → eprExp.Map A) 0).1.1) from h _] at h1
+  rw [show eprExp.relSentence rt (fun i => (![x] i).val.1) =
+    onS1 (φ ((![x] : Fin 1 → eprExp.Map A) 0).val.1) from h _] at h1
   exact h1.trans (pairBlock.realize_oneLHom (L := peOrd) _ _)
 
 /-- Reading a binary symbol of the expanded vocabulary at two points. -/
@@ -530,12 +530,12 @@ private theorem realize_two (rt : Language.eprPt.Relations 2) (φ : ETag → ETa
     letI := eprPtStructure A
     (RelMap rt ![x, y] ↔
       @Sentence.Realize peLang2 A
-        (pairBlock.structure₂ (L := peOrd) x.1.2 y.1.2) (φ x.1.1 y.1.1)) := by
+        (pairBlock.structure₂ (L := peOrd) x.val.2 y.val.2) (φ x.val.1 y.val.1)) := by
   let := eprPtStructure A
   have h1 := eprExp.relMap_map rt ![x, y]
-  rw [show eprExp.relSentence rt (fun i => (![x, y] i).1.1) =
-    onS2 (φ ((![x, y] : Fin 2 → eprExp.Map A) 0).1.1
-      ((![x, y] : Fin 2 → eprExp.Map A) 1).1.1) from h _] at h1
+  rw [show eprExp.relSentence rt (fun i => (![x, y] i).val.1) =
+    onS2 (φ ((![x, y] : Fin 2 → eprExp.Map A) 0).val.1
+      ((![x, y] : Fin 2 → eprExp.Map A) 1).val.1) from h _] at h1
   exact h1.trans (pairBlock.realize_twoLHom (L := peOrd) _ _)
 
 /-! ### The three kinds of point -/
@@ -568,18 +568,18 @@ noncomputable def asgPt (R : A → A → Prop) : eprExp.Map A :=
   ⟨(ETag.asg, peAssign R), domHolds_asg R⟩
 
 @[simp]
-theorem eltPt_tag (x : A) : (eltPt x).1.1 = ETag.elt := rfl
+theorem eltPt_tag (x : A) : (eltPt x).val.1 = ETag.elt := rfl
 
 @[simp]
-theorem pairPt_tag (x y : A) : (pairPt x y).1.1 = ETag.pair := rfl
+theorem pairPt_tag (x y : A) : (pairPt x y).val.1 = ETag.pair := rfl
 
 @[simp]
-theorem asgPt_tag (R : A → A → Prop) : (asgPt R).1.1 = ETag.asg := rfl
+theorem asgPt_tag (R : A → A → Prop) : (asgPt R).val.1 = ETag.asg := rfl
 
 private theorem eltPt_injective : Function.Injective (eltPt (A := A)) := by
   intro x y h
   have h2 : (fun a b : A => a = x ∧ b = x) = (fun a b : A => a = y ∧ b = y) :=
-    congrArg (fun p => peRel p.1.2) h
+    congrArg (fun p => peRel p.val.2) h
   have h3 := congrFun (congrFun h2 x) x
   exact (h3 ▸ (⟨rfl, rfl⟩ : x = x ∧ x = x)).1
 
@@ -686,31 +686,31 @@ section PointRealize
 variable {A : Type} [Language.epr.Structure A] [LinearOrder A]
 
 @[simp]
-theorem peRel_eltPt (x y z : A) : peRel (eltPt x).1.2 y z ↔ (y = x ∧ z = x) := Iff.rfl
+theorem peRel_eltPt (x y z : A) : peRel (eltPt x).val.2 y z ↔ (y = x ∧ z = x) := Iff.rfl
 
 @[simp]
-theorem peRel_pairPt (x y z w : A) : peRel (pairPt x y).1.2 z w ↔ (z = x ∧ w = y) := Iff.rfl
+theorem peRel_pairPt (x y z w : A) : peRel (pairPt x y).val.2 z w ↔ (z = x ∧ w = y) := Iff.rfl
 
 @[simp]
-theorem peRel_asgPt (R : A → A → Prop) (x y : A) : peRel (asgPt R).1.2 x y ↔ R x y := Iff.rfl
+theorem peRel_asgPt (R : A → A → Prop) (x y : A) : peRel (asgPt R).val.2 x y ↔ R x y := Iff.rfl
 
 private theorem realize_isElt (p : eprExp.Map A) :
     letI := eprPtStructure A
-    (RelMap Language.peIsEltSym ![p] ↔ p.1.1 = ETag.elt) := by
+    (RelMap Language.peIsEltSym ![p] ↔ p.val.1 = ETag.elt) := by
   let := eprPtStructure A
   exact (realize_one Language.peIsEltSym (fun t => tagS1 (t = ETag.elt))
     (fun _ => rfl) p).trans (realize_tagS1 _ _)
 
 private theorem realize_isPair (p : eprExp.Map A) :
     letI := eprPtStructure A
-    (RelMap Language.peIsPairSym ![p] ↔ p.1.1 = ETag.pair) := by
+    (RelMap Language.peIsPairSym ![p] ↔ p.val.1 = ETag.pair) := by
   let := eprPtStructure A
   exact (realize_one Language.peIsPairSym (fun t => tagS1 (t = ETag.pair))
     (fun _ => rfl) p).trans (realize_tagS1 _ _)
 
 private theorem realize_isAsg (p : eprExp.Map A) :
     letI := eprPtStructure A
-    (RelMap Language.peIsAsgSym ![p] ↔ p.1.1 = ETag.asg) := by
+    (RelMap Language.peIsAsgSym ![p] ↔ p.val.1 = ETag.asg) := by
   let := eprPtStructure A
   exact (realize_one Language.peIsAsgSym (fun t => tagS1 (t = ETag.asg))
     (fun _ => rfl) p).trans (realize_tagS1 _ _)
@@ -722,7 +722,7 @@ private theorem realize_un (rt : Language.eprPt.Relations 1) (r : Language.epr.R
     (RelMap rt ![eltPt x] ↔ RelMap r ![x]) := by
   let := eprPtStructure A
   refine (realize_one rt (unT r) h (eltPt x)).trans ?_
-  rw [show (eltPt x).1.1 = ETag.elt from rfl, unT]
+  rw [show (eltPt x).val.1 = ETag.elt from rfl, unT]
   refine (realize_markS r _).trans ⟨fun ⟨y, hy, hr⟩ => ?_, fun hr => ⟨x, ⟨rfl, rfl⟩, hr⟩⟩
   exact ((peRel_eltPt x y y).mp hy).1 ▸ hr
 
@@ -733,7 +733,7 @@ private theorem realize_bin (rt : Language.eprPt.Relations 2) (r : Language.epr.
     (RelMap rt ![eltPt x, eltPt y] ↔ RelMap r ![x, y]) := by
   let := eprPtStructure A
   refine (realize_two rt (binT r) h (eltPt x) (eltPt y)).trans ?_
-  rw [show (eltPt x).1.1 = ETag.elt from rfl, show (eltPt y).1.1 = ETag.elt from rfl, binT]
+  rw [show (eltPt x).val.1 = ETag.elt from rfl, show (eltPt y).val.1 = ETag.elt from rfl, binT]
   refine (realize_binS r _ _).trans ⟨fun ⟨a, b, ha, hb, hr⟩ => ?_,
     fun hr => ⟨x, y, ⟨rfl, rfl⟩, ⟨rfl, rfl⟩, hr⟩⟩
   rw [← ((peRel_eltPt x a a).mp ha).1, ← ((peRel_eltPt y b b).mp hb).1]
@@ -774,7 +774,7 @@ private theorem realize_fstP (x y z : A) :
     (RelMap Language.peFstSym ![pairPt x y, eltPt z] ↔ z = x) := by
   let := eprPtStructure A
   refine (realize_two Language.peFstSym (compT fstS) (fun _ => rfl) (pairPt x y) (eltPt z)).trans ?_
-  rw [show (pairPt x y).1.1 = ETag.pair from rfl, show (eltPt z).1.1 = ETag.elt from rfl, compT]
+  rw [show (pairPt x y).val.1 = ETag.pair from rfl, show (eltPt z).val.1 = ETag.elt from rfl, compT]
   refine (realize_fstS _ _).trans ⟨fun ⟨a, b, hab, ha⟩ => ?_, fun hz => ⟨x, y, ⟨rfl, rfl⟩, ?_⟩⟩
   · obtain ⟨rfl, rfl⟩ := (peRel_pairPt x y a b).mp hab
     exact ((peRel_eltPt z a a).mp ha).1.symm
@@ -785,7 +785,7 @@ private theorem realize_sndP (x y z : A) :
     (RelMap Language.peSndSym ![pairPt x y, eltPt z] ↔ z = y) := by
   let := eprPtStructure A
   refine (realize_two Language.peSndSym (compT sndS) (fun _ => rfl) (pairPt x y) (eltPt z)).trans ?_
-  rw [show (pairPt x y).1.1 = ETag.pair from rfl, show (eltPt z).1.1 = ETag.elt from rfl, compT]
+  rw [show (pairPt x y).val.1 = ETag.pair from rfl, show (eltPt z).val.1 = ETag.elt from rfl, compT]
   refine (realize_sndS _ _).trans ⟨fun ⟨a, b, hab, hb⟩ => ?_, fun hz => ⟨x, y, ⟨rfl, rfl⟩, ?_⟩⟩
   · obtain ⟨rfl, rfl⟩ := (peRel_pairPt x y a b).mp hab
     exact ((peRel_eltPt z b b).mp hb).1.symm
@@ -796,7 +796,7 @@ private theorem realize_argP (l p x : A) :
     (RelMap Language.peArgSym ![pairPt l p, eltPt x] ↔ ArgG l p x) := by
   let := eprPtStructure A
   refine (realize_two Language.peArgSym (compT argS) (fun _ => rfl) (pairPt l p) (eltPt x)).trans ?_
-  rw [show (pairPt l p).1.1 = ETag.pair from rfl, show (eltPt x).1.1 = ETag.elt from rfl, compT]
+  rw [show (pairPt l p).val.1 = ETag.pair from rfl, show (eltPt x).val.1 = ETag.elt from rfl, compT]
   refine (realize_argS _ _).trans ⟨fun ⟨a, b, c, hab, hc, harg⟩ => ?_,
     fun harg => ⟨l, p, x, ⟨rfl, rfl⟩, ⟨rfl, rfl⟩, harg⟩⟩
   obtain ⟨rfl, rfl⟩ := (peRel_pairPt l p a b).mp hab
@@ -807,7 +807,7 @@ theorem realize_memP (R : A → A → Prop) (x y : A) :
     (RelMap Language.peMemSym ![asgPt R, pairPt x y] ↔ R x y) := by
   let := eprPtStructure A
   refine (realize_two Language.peMemSym memT (fun _ => rfl) (asgPt R) (pairPt x y)).trans ?_
-  rw [show (asgPt R).1.1 = ETag.asg from rfl, show (pairPt x y).1.1 = ETag.pair from rfl, memT]
+  rw [show (asgPt R).val.1 = ETag.asg from rfl, show (pairPt x y).val.1 = ETag.pair from rfl, memT]
   refine (realize_memS _ _).trans ⟨fun ⟨a, b, hab, hr⟩ => ?_, fun hr => ⟨x, y, ⟨rfl, rfl⟩, hr⟩⟩
   obtain ⟨rfl, rfl⟩ := (peRel_pairPt x y a b).mp hab
   exact hr

@@ -207,7 +207,7 @@ theorem prob_le_of_imp {P Q : (Atom L n → Prop) → Prop} (h : ∀ S, P S → 
 
 /-- The fact `t` at the extension of `a` by `c`, as an atomic fact. -/
 def extAtom {j : ℕ} (a : Fin j → Fin n) (c : Fin n) (t : NewAtom L j) : Atom L n :=
-  ⟨t.1.1, fun p => Fin.snoc (α := fun _ => Fin n) a c (t.1.2 p)⟩
+  ⟨t.val.1, fun p => Fin.snoc (α := fun _ => Fin n) a c (t.val.2 p)⟩
 
 /-- The extension `τ` of `a` is realized nowhere. -/
 def ExtFails {j : ℕ} (a : Fin j → Fin n) (τ : NewAtom L j → Prop) (S : Atom L n → Prop) : Prop :=
@@ -253,10 +253,10 @@ realized nowhere. -/
 theorem exists_extFails_of_not {k : ℕ} [L.IsRelational] {S : Atom L n → Prop}
     (h : ¬ExtAxioms L k (Model S)) :
     ∃ j : Fin k, ∃ x : {a : Fin j → Fin n // Function.Injective a} × (NewAtom L j → Prop),
-      ExtFails x.1.1 x.2 S := by
+      ExtFails x.1.val x.2 S := by
   simp only [ExtAxioms, not_forall, not_exists, not_and] at h
   obtain ⟨j, hj, a, ha, τ, h⟩ := h
-  exact ⟨⟨j, hj⟩, ⟨⟨a, ha⟩, τ⟩, fun c hc => (h c.1 c.2).elim fun t ht => ht (hc t)⟩
+  exact ⟨⟨j, hj⟩, ⟨⟨a, ha⟩, τ⟩, fun c hc => (h c.val c.property).elim fun t ht => ht (hc t)⟩
 
 /-- The decay rate of the extensions of `j` points. -/
 noncomputable def extRate (L : Language.{0, 0}) (j : ℕ) : ℝ :=
@@ -277,25 +277,25 @@ theorem prob_not_extAxioms_le [L.IsRelational] (k : ℕ) :
   calc prob L n (fun S => ¬ExtAxioms L k (Model S))
       ≤ prob L n (fun S => ∃ j : Fin k,
           ∃ x : {a : Fin j → Fin n // Function.Injective a} × (NewAtom L j → Prop),
-            ExtFails x.1.1 x.2 S) := prob_le_of_imp fun _ => exists_extFails_of_not
+            ExtFails x.1.val x.2 S) := prob_le_of_imp fun _ => exists_extFails_of_not
     _ ≤ ∑ j : Fin k, (Nat.card ({a : Fin j → Fin n // Function.Injective a} ×
           (NewAtom L j → Prop)) : ℝ) * extRate L j ^ (n - j) := by
         unfold prob
         rw [div_le_iff₀ card_structures_pos]
         calc (Nat.card {S // ∃ j : Fin k, ∃ x : {a : Fin j → Fin n // Function.Injective a} ×
-                (NewAtom L j → Prop), ExtFails x.1.1 x.2 S} : ℝ)
+                (NewAtom L j → Prop), ExtFails x.1.val x.2 S} : ℝ)
             ≤ ∑ j : Fin k, (Nat.card {S // ∃ x : {a : Fin j → Fin n // Function.Injective a} ×
-                (NewAtom L j → Prop), ExtFails x.1.1 x.2 S} : ℝ) := by
+                (NewAtom L j → Prop), ExtFails x.1.val x.2 S} : ℝ) := by
               have := card_exists_le (α := Atom L n → Prop) fun (j : Fin k) S =>
                 ∃ x : {a : Fin j → Fin n // Function.Injective a} × (NewAtom L j → Prop),
-                  ExtFails x.1.1 x.2 S
+                  ExtFails x.1.val x.2 S
               exact_mod_cast this
           _ ≤ ∑ j : Fin k, (Nat.card ({a : Fin j → Fin n // Function.Injective a} ×
                 (NewAtom L j → Prop)) : ℝ) * extRate L j ^ (n - j) *
                 Nat.card (Atom L n → Prop) := by
               refine Finset.sum_le_sum fun j _ => (div_le_iff₀ card_structures_pos).mp ?_
               exact card_exists_div_le _ card_structures_pos fun x =>
-                (prob_extFails x.1.2 x.2).le
+                (prob_extFails x.1.property x.2).le
           _ = _ := by rw [Finset.sum_mul]
     _ ≤ _ := by
         refine Finset.sum_le_sum fun j _ => mul_le_mul_of_nonneg_right ?_

@@ -242,11 +242,11 @@ private theorem exists_fun_of_forall₂ (h : List.Forall₂ R l₁ l₂) :
     ∃ g : Fin l₁.length → β,
       (List.finRange l₁.length).map g = l₂ ∧ ∀ i, R (l₁.get i) (g i) := by
   have hlen : l₁.length = l₂.length := h.length_eq
-  refine ⟨fun i => l₂[i.1]'(hlen ▸ i.2), ?_, fun i => ?_⟩
+  refine ⟨fun i => l₂[i.val]'(hlen ▸ i.isLt), ?_, fun i => ?_⟩
   · refine List.ext_getElem (by simp [hlen]) fun i h₁ h₂ => ?_
     simp only [List.getElem_map, List.getElem_finRange]
     rfl
-  · exact forall₂_getElem h i.2 (hlen ▸ i.2)
+  · exact forall₂_getElem h i.isLt (hlen ▸ i.isLt)
 
 end AsFunction
 

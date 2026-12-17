@@ -63,16 +63,16 @@ instance [Finite V] [Finite Λ] : Finite (Rung K wd) :=
 instance [DecidableEq V] [DecidableEq Λ] : DecidableEq (Rung K wd) := Subtype.instDecidableEq
 
 /-- The source of the ladder a rung belongs to. -/
-abbrev src (q : Rung K wd) : V := q.1.1
+abbrev src (q : Rung K wd) : V := q.val.1
 
 /-- The target of the ladder a rung belongs to. -/
-abbrev tgt (q : Rung K wd) : V := q.1.2.1
+abbrev tgt (q : Rung K wd) : V := q.val.2.1
 
 /-- The level of a rung. -/
-abbrev lvl (q : Rung K wd) : Λ := q.1.2.2.1
+abbrev lvl (q : Rung K wd) : Λ := q.val.2.2.1
 
 /-- The index of a rung at its level. -/
-abbrev idx (q : Rung K wd) : Fin K := q.1.2.2.2
+abbrev idx (q : Rung K wd) : Fin K := q.val.2.2.2
 
 theorem ext {q q' : Rung K wd} (ha : q.src = q'.src) (hb : q.tgt = q'.tgt) (hℓ : q.lvl = q'.lvl)
     (hj : q.idx = q'.idx) : q = q' :=
@@ -192,7 +192,7 @@ include hK
 
 /-- The rung a choice picks at level `ℓ` of the edge leaving `a`. -/
 private def act (c : Choice wd) (a : V) (ℓ : Λ) : Rung K wd :=
-  ⟨(a, c.1 a, ℓ, ⟨(c.2 a ℓ).val, lt_of_lt_of_le (c.2 a ℓ).2 (hK a (c.1 a) ℓ)⟩), (c.2 a ℓ).2⟩
+  ⟨(a, c.1 a, ℓ, ⟨(c.2 a ℓ).val, lt_of_lt_of_le (c.2 a ℓ).isLt (hK a (c.1 a) ℓ)⟩), (c.2 a ℓ).isLt⟩
 
 private theorem act_src (c : Choice wd) (a : V) (ℓ : Λ) : (act hK c a ℓ).src = a := rfl
 
@@ -349,14 +349,14 @@ private noncomputable def toCoverEquiv (c : Choice wd) :
     ladderEdge_toCover hK c⟩
 
 private theorem toCoverEquiv_apply (c : Choice wd) (n : V ⊕ Rung K wd) :
-    (toCoverEquiv hK c).1 n = toCover hK c n :=
+    (toCoverEquiv hK c).val n = toCover hK c n :=
   rfl
 
 /-- Distinct choices determine distinct covers. -/
 private theorem toCoverEquiv_injective : Function.Injective (toCoverEquiv hK) := by
   rintro ⟨σ, r⟩ ⟨σ', r'⟩ h
   have h' : ∀ n, toCover hK ⟨σ, r⟩ n = toCover hK ⟨σ', r'⟩ n := fun n =>
-    (toCoverEquiv_apply hK _ n).symm.trans ((congrArg (fun e => e.1 n) h).trans
+    (toCoverEquiv_apply hK _ n).symm.trans ((congrArg (fun e => e.val n) h).trans
       (toCoverEquiv_apply hK _ n))
   have hσ : σ = σ' := Equiv.ext fun a =>
     congrArg Rung.tgt (Sum.inr.inj (h' (Sum.inl a)))
@@ -522,7 +522,7 @@ variable [Finite V]
 private noncomputable def ofCover : Choice wd :=
   ⟨Equiv.ofBijective (tgt e) (Finite.injective_iff_bijective.mp (tgt_injective e he)),
     fun a ℓ => ⟨(actRung e he a ℓ).idx.val, by
-      have h := (actRung e he a ℓ).2
+      have h := (actRung e he a ℓ).property
       change (actRung e he a ℓ).idx.val <
         wd (actRung e he a ℓ).src (actRung e he a ℓ).tgt (actRung e he a ℓ).lvl at h
       rw [(actRung_spec e he a ℓ).1, (actRung_spec e he a ℓ).2.1,

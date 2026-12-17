@@ -94,17 +94,17 @@ theorem card_isWorld [(L.sum L).Structure A] [Finite A] :
   classical
   rw [← card_subsets_eq_two_pow]
   exact Nat.card_congr
-    { toFun := fun ρ => ⟨fun q => ρ.1 q.1 q.2 ∧
+    { toFun := fun ρ => ⟨fun q => ρ.val q.1 q.2 ∧
           ¬RelMap (L := L.sum L) (M := A) (Sum.inl q.1.2) q.2,
-        fun q h => ⟨((ρ.2 q.1 q.2).2 h.1).resolve_left h.2, h.2⟩⟩
+        fun q h => ⟨((ρ.property q.1 q.2).2 h.1).resolve_left h.2, h.2⟩⟩
       invFun := fun F => ⟨fun p x =>
-          RelMap (L := L.sum L) (M := A) (Sum.inl p.2) x ∨ F.1 ⟨p, x⟩,
-        fun p x => ⟨Or.inl, fun h => h.elim Or.inl fun hF => Or.inr (F.2 ⟨p, x⟩ hF).1⟩⟩
+          RelMap (L := L.sum L) (M := A) (Sum.inl p.2) x ∨ F.val ⟨p, x⟩,
+        fun p x => ⟨Or.inl, fun h => h.elim Or.inl fun hF => Or.inr (F.property ⟨p, x⟩ hF).1⟩⟩
       left_inv := fun ρ => Subtype.ext (funext fun p => funext fun x => propext
-        ⟨fun h => h.elim (ρ.2 p x).1 fun h' => h'.1,
+        ⟨fun h => h.elim (ρ.property p x).1 fun h' => h'.1,
           fun h => (Classical.em _).imp id fun hc => ⟨h, hc⟩⟩)
       right_inv := fun F => Subtype.ext (funext fun q => propext
-        ⟨fun h => h.1.resolve_left h.2, fun h => ⟨Or.inr h, (F.2 q h).2⟩⟩) }
+        ⟨fun h => h.1.resolve_left h.2, fun h => ⟨Or.inr h, (F.property q h).2⟩⟩) }
 
 end Worlds
 

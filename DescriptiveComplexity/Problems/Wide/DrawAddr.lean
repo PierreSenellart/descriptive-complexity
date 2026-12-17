@@ -234,7 +234,7 @@ private theorem nonempty_of_trackOf {i : d.B.ι} (ha : d.B.arity i ≤ ko)
     (h : trackOf ly zero one ha σ s) : ∃ y, s y := by
   obtain ⟨x, hx, -⟩ := h
   have hmem : encMap ly zero one (x ℓ₀)
-      (encTagTup ly zero one (x ℓ₀).1.1) := Or.inl rfl
+      (encTagTup ly zero one (x ℓ₀).val.1) := Or.inl rfl
   rw [← hx ℓ₀] at hmem
   exact ⟨_, hmem⟩
 
@@ -344,7 +344,7 @@ theorem wmSetLt_tupAddr_logicalTop [LinearOrder R] [LinearOrder P]
   rw [argOut_injective (P := P) (R := R) hk.symm] at hv
   rw [dite_eq_left (show ((Fin.castLE ha ℓ : Fin ko) : ℕ) < d.B.arity i from ℓ.isLt)]
     at hv
-  exact not_encPt_zeroTup ly hne (x ℓ).1 hv
+  exact not_encPt_zeroTup ly hne (x ℓ).val hv
 
 /-- **A padded address of argument cells alone is strictly below the logical
 top**: it is at or below it because its non-argument blocks are empty

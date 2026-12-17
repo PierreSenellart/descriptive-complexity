@@ -128,16 +128,16 @@ theorem card_embedded_sets {ι : A → B} (hι : Function.Injective ι) (p : A �
   have hback : ∀ ν : A → Prop, (fun a => ∃ a', ι a = ι a' ∧ ν a') = ν := fun ν =>
     funext fun a => propext ⟨fun ⟨a', e, h⟩ => hι e ▸ h, fun h => ⟨a, rfl, h⟩⟩
   exact Nat.card_congr
-    { toFun := fun μ => ⟨fun a => μ.1 (ι a), fun a ha => by
-        obtain ⟨a', e, ho⟩ := μ.2.1 _ ha
-        exact hι e ▸ ho, μ.2.2⟩
-      invFun := fun ν => ⟨fun y => ∃ a, y = ι a ∧ ν.1 a,
-        fun y ⟨a, e, h⟩ => ⟨a, e, ν.2.1 a h⟩, (hback ν.1).symm ▸ ν.2.2⟩
+    { toFun := fun μ => ⟨fun a => μ.val (ι a), fun a ha => by
+        obtain ⟨a', e, ho⟩ := μ.property.1 _ ha
+        exact hι e ▸ ho, μ.property.2⟩
+      invFun := fun ν => ⟨fun y => ∃ a, y = ι a ∧ ν.val a,
+        fun y ⟨a, e, h⟩ => ⟨a, e, ν.property.1 a h⟩, (hback ν.val).symm ▸ ν.property.2⟩
       left_inv := fun μ => Subtype.ext (funext fun y => propext
-        ⟨fun ⟨a, e, h⟩ => (congrArg μ.1 e).mpr h, fun h => by
-          obtain ⟨a, e, _⟩ := μ.2.1 y h
-          exact ⟨a, e, (congrArg μ.1 e).mp h⟩⟩)
-      right_inv := fun ν => Subtype.ext (hback ν.1) }
+        ⟨fun ⟨a, e, h⟩ => (congrArg μ.val e).mpr h, fun h => by
+          obtain ⟨a, e, _⟩ := μ.property.1 y h
+          exact ⟨a, e, (congrArg μ.val e).mp h⟩⟩)
+      right_inv := fun ν => Subtype.ext (hback ν.val) }
 
 end Embed
 

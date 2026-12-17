@@ -120,7 +120,7 @@ noncomputable def posRank (p : P) : ℕ :=
   ((monoEquivOfFin P rfl).symm p : ℕ)
 
 private theorem posRank_lt (p : P) : posRank P p < Fintype.card P :=
-  ((monoEquivOfFin P rfl).symm p).2
+  ((monoEquivOfFin P rfl).symm p).isLt
 
 private theorem posRank_lt_posRank_iff {p q : P} : posRank P p < posRank P q ↔ p < q := by
   rw [posRank, posRank, ← Fin.lt_def, OrderIso.lt_iff_lt]

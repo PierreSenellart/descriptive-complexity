@@ -137,7 +137,7 @@ marked elements).
 This is why carrying the witness costs no generality: every DAG is a
 yes-instance-shaped instance, and no other structure is. -/
 theorem acyclicOn_iff_exists_topoOn (V : A → Prop) (Arc : A → A → Prop) :
-    AcyclicRel (fun x y : {x : A // V x} => Arc x.1 y.1) ↔
+    AcyclicRel (fun x y : {x : A // V x} => Arc x.val y.val) ↔
       ∃ Lt : A → A → Prop, TopoOn V Lt Arc := by
   constructor
   · intro hac
@@ -148,8 +148,9 @@ theorem acyclicOn_iff_exists_topoOn (V : A → Prop) (Arc : A → A → Prop) :
       fun x y hx hy harc => ⟨hx, hy, hmono ⟨x, hx⟩ ⟨y, hy⟩ harc⟩⟩
   · rintro ⟨Lt, hirr, htrans, hmono⟩
     refine (acyclicRel_iff_exists_order _).mpr
-      ⟨fun x y => Lt x.1 y.1, fun x y z h₁ h₂ => htrans _ _ _ x.2 y.2 z.2 h₁ h₂,
-        fun x => hirr x.1 x.2, fun a b h => hmono _ _ a.2 b.2 h⟩
+      ⟨fun x y => Lt x.val y.val, fun x y z h₁ h₂ =>
+        htrans _ _ _ x.property y.property z.property h₁ h₂,
+        fun x => hirr x.val x.property, fun a b h => hmono _ _ a.property b.property h⟩
 
 end Topo
 

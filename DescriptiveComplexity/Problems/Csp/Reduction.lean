@@ -108,7 +108,7 @@ def constTup (a : A) : Fin D → A := fun _ => a
 
 /-- The tuple of a constraint `R(ā)`, padded with `b`. -/
 def srcTup (R : RelSym L) (x : Fin R.1 → A) (b : A) : Fin D → A :=
-  fun c => if h : c.1 < R.1 then x ⟨c.1, h⟩ else b
+  fun c => if h : c.val < R.1 then x ⟨c.val, h⟩ else b
 
 /-- The tuple of a variable of the formula of `R` at the constraint `R(ā)`. -/
 def expTup (R : RelSym L) (x : Fin R.1 → A) (b : A) :
@@ -130,7 +130,7 @@ noncomputable def expT (R : RelSym L) (D : ℕ) :
     (Fin R.1 × Fin I.d) ⊕ Fin (I.rel R.2).e → Fin D →
       L.Term ((Fin m × Fin D) ⊕ (Fin R.1 ⊕ Fin 1))
   | .inl (j, _), _ => Term.var (Sum.inr (Sum.inl j))
-  | .inr _, c => if h : c.1 < R.1 then Term.var (Sum.inr (Sum.inl ⟨c.1, h⟩))
+  | .inr _, c => if h : c.val < R.1 then Term.var (Sum.inr (Sum.inl ⟨c.val, h⟩))
       else Term.var (Sum.inr (Sum.inr 0))
 
 /-- “The points are the variables of an atom of the formula of `R`, at some
@@ -244,7 +244,7 @@ def gOf [Finite (RelSym L)] (b₀ : B') (fv : A → Fin I.d → B') (fd : A → 
   | none, _ => b₀
   | some (.inl i), w => fv (w ⟨0, pos_arityBound⟩) i
   | some (.inr (.inl z)), w => fd (w ⟨0, pos_arityBound⟩) z
-  | some (.inr (.inr ⟨R, z⟩)), w => fc R (fun j => w ⟨j, j.2.trans (lt_arityBound R)⟩) z
+  | some (.inr (.inr ⟨R, z⟩)), w => fc R (fun j => w ⟨j, j.isLt.trans (lt_arityBound R)⟩) z
 
 theorem gOf_dom [Finite (RelSym L)] (b₀ : B') (fv : A → Fin I.d → B')
     (fd : A → Fin I.dom.e → B') (fc : ∀ R : RelSym L, (Fin R.1 → A) → Fin (I.rel R.2).e → B')
@@ -262,7 +262,7 @@ theorem gOf_rel [Finite (RelSym L)] (b₀ : B') (fv : A → Fin I.d → B')
   · change fc R (fun j => srcTup R ā b ⟨j, _⟩) z = fc R ā z
     congr 1
     funext j
-    simp [srcTup, j.2]
+    simp [srcTup, j.isLt]
 
 /-! ### Correctness -/
 
@@ -276,28 +276,28 @@ theorem lift [Nonempty B'] (f : A →[L] B) : Nonempty ((interp I).Map A →[L']
   classical
   let rep : B → {x // I.dom.Realize x} := Function.surjInv I.map_surjective
   have hrep : ∀ b, I.map (rep b) = b := Function.surjInv_eq _
-  let dW : B → Fin I.dom.e → B' := fun b => Classical.choose (rep b).2
-  have hdW : ∀ b, I.dom.Body (rep b).1 (dW b) := fun b => Classical.choose_spec (rep b).2
+  let dW : B → Fin I.dom.e → B' := fun b => Classical.choose (rep b).property
+  have hdW : ∀ b, I.dom.Body (rep b).val (dW b) := fun b => Classical.choose_spec (rep b).property
   have hreal : ∀ (R : RelSym L) (x : Fin R.1 → A), RelMap R.2 x →
-      (I.rel R.2).Realize (fun q => (rep (f (x q.1))).1 q.2) := fun R x hx => by
+      (I.rel R.2).Realize (fun q => (rep (f (x q.1))).val q.2) := fun R x hx => by
     rw [I.rel_iff R.2 (fun j => rep (f (x j)))]
     simp only [hrep]
     exact f.map_rel R.2 x hx
   let cW : ∀ R : RelSym L, (Fin R.1 → A) → Fin (I.rel R.2).e → B' := fun R x =>
-    if h : (I.rel R.2).Realize (fun q => (rep (f (x q.1))).1 q.2) then Classical.choose h
+    if h : (I.rel R.2).Realize (fun q => (rep (f (x q.1))).val q.2) then Classical.choose h
     else fun _ => Classical.arbitrary B'
   have hcW : ∀ (R : RelSym L) (x : Fin R.1 → A), RelMap R.2 x →
-      (I.rel R.2).Body (fun q => (rep (f (x q.1))).1 q.2) (cW R x) := fun R x hx => by
+      (I.rel R.2).Body (fun q => (rep (f (x q.1))).val q.2) (cW R x) := fun R x hx => by
     have h := hreal R x hx
     simp only [cW, h, ↓reduceDIte]
     intro n S args hargs
     exact Classical.choose_spec h S args hargs
   let g : (interp I).Map A → B' := fun p =>
-    gOf I (Classical.arbitrary B') (fun a => (rep (f a)).1) (fun a => dW (f a)) cW p.1 p.2
+    gOf I (Classical.arbitrary B') (fun a => (rep (f a)).val) (fun a => dW (f a)) cW p.1 p.2
   refine ⟨⟨g, fun f => isEmptyElim f, fun {m} S p hp => ?_⟩⟩
   rcases (relMap_interp I S p).mp hp with
     ⟨args, hargs, hτ, a, ha⟩ | ⟨R, args, hargs, hτ, ā, b, hR, hv⟩
-  · have heq : (fun k => g (p k)) = fun k => Sum.elim (rep (f a)).1 (dW (f a)) (args k) := by
+  · have heq : (fun k => g (p k)) = fun k => Sum.elim (rep (f a)).val (dW (f a)) (args k) := by
       funext k
       have h1 : (p k).1 = domTag I (args k) := congrFun hτ k
       have h2 : (p k).2 = constTup a := funext (ha k)
@@ -307,7 +307,7 @@ theorem lift [Nonempty B'] (f : A →[L] B) : Nonempty ((interp I).Map A →[L']
     rw [heq]
     exact hdW (f a) S args hargs
   · have heq : (fun k => g (p k)) = fun k =>
-        Sum.elim (fun q : Fin R.1 × Fin I.d => (rep (f (ā q.1))).1 q.2) (cW R ā) (args k) := by
+        Sum.elim (fun q : Fin R.1 × Fin I.d => (rep (f (ā q.1))).val q.2) (cW R ā) (args k) := by
       funext k
       have h1 : (p k).1 = relTag I R (args k) := congrFun hτ k
       have h2 : (p k).2 = expTup I R ā b (args k) := funext (hv k)

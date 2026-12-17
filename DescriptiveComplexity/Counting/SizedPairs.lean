@@ -62,7 +62,7 @@ def sizedPairsLHom : L.sum B.lang →ᴸ (L.sum Language.order).sum B.withBij₂
   onRelation {n} r :=
     match n, r with
     | _, Sum.inl s => Sum.inl (Sum.inl s)
-    | _, Sum.inr s => Sum.inr ⟨Sum.inr s.1, s.2⟩
+    | _, Sum.inr s => Sum.inr ⟨Sum.inr s.val, s.property⟩
 
 /-- The structure of the sized kernel expands that of the order-free one. -/
 private theorem sizedPairsLHom_isExpansionOn (instA : L.Structure A) (lo : LinearOrder A)
@@ -262,14 +262,15 @@ theorem witnessCount_sizedPairsKernel [instA : L.Structure A] [LinearOrder A] [F
             (fun p : A ×ₗ A => ρ₀ i₀ (pairArg B i₀ h₀ (ofLex p).1 (ofLex p).2)) F :=
     fun ρ₀ h => exists_monoBij h
   refine Nat.card_congr
-    { toFun := fun ρ => ⟨B.restPart₂ ρ.1,
-        ((realize_sizedPairsKernel L B mk i₀ h₀ φ₀ instA ρ.1).mp ρ.2).1,
-        ((realize_sizedPairsKernel L B mk i₀ h₀ φ₀ instA ρ.1).mp ρ.2).2.ncard_eq⟩
+    { toFun := fun ρ => ⟨B.restPart₂ ρ.val,
+        ((realize_sizedPairsKernel L B mk i₀ h₀ φ₀ instA ρ.val).mp ρ.property).1,
+        ((realize_sizedPairsKernel L B mk i₀ h₀ φ₀ instA ρ.val).mp ρ.property).2.ncard_eq⟩
       invFun := fun ρ₀ =>
-        ⟨B.joinBij₂ (fun w => (hex ρ₀.1 ρ₀.2.2).choose (toLex (w 0, w 1)) (toLex (w 2, w 3)))
-            ρ₀.1,
+        ⟨B.joinBij₂
+          (fun w => (hex ρ₀.val ρ₀.property.2).choose (toLex (w 0, w 1)) (toLex (w 2, w 3)))
+            ρ₀.val,
           (realize_sizedPairsKernel L B mk i₀ h₀ φ₀ instA _).mpr
-            ⟨ρ₀.2.1, (hex ρ₀.1 ρ₀.2.2).choose_spec⟩⟩
+            ⟨ρ₀.property.1, (hex ρ₀.val ρ₀.property.2).choose_spec⟩⟩
       left_inv := ?_
       right_inv := fun _ => rfl }
   rintro ⟨ρ, hρ⟩

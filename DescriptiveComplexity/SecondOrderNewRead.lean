@@ -83,16 +83,16 @@ def readHom [L.IsRelational] :
   ar {n} r :=
     match r with
     | Sum.inl _ => n
-    | Sum.inr s => B.arity s.1.2 + 1
+    | Sum.inr s => B.arity s.val.2 + 1
   sym {_} r :=
     match r with
     | Sum.inl (Sum.inl r') => S.base r'
     | Sum.inl (Sum.inr .le) => S.ord
-    | Sum.inr s => S.mean s.1.2
+    | Sum.inr s => S.mean s.val.2
   args {_} r :=
     match r with
     | Sum.inl _ => Sum.inl
-    | Sum.inr s => Fin.cases (Sum.inr s.1.1) fun j => Sum.inl (Fin.cast s.2 j)
+    | Sum.inr s => Fin.cases (Sum.inr s.val.1) fun j => Sum.inl (Fin.cast s.property j)
 
 /-- **The same at a single copy**, which is the shape a *domain* sentence has:
 `DescriptiveComplexity.ExpExpansion.dom` speaks of one assignment, so its block
@@ -102,16 +102,16 @@ def readHom₁ [L.IsRelational] :
   ar {n} r :=
     match r with
     | Sum.inl _ => n
-    | Sum.inr s => B.arity s.1 + 1
+    | Sum.inr s => B.arity s.val + 1
   sym {_} r :=
     match r with
     | Sum.inl (Sum.inl r') => S.base r'
     | Sum.inl (Sum.inr .le) => S.ord
-    | Sum.inr s => S.mean s.1
+    | Sum.inr s => S.mean s.val
   args {_} r :=
     match r with
     | Sum.inl _ => Sum.inl
-    | Sum.inr s => Fin.cases (Sum.inr ()) fun j => Sum.inl (Fin.cast s.2 j)
+    | Sum.inr s => Fin.cases (Sum.inr ()) fun j => Sum.inl (Fin.cast s.property j)
 
 /-! ### What it is worth -/
 
@@ -155,8 +155,8 @@ theorem readEquiv_rel (h : ReadOn S e means) (vs : Fin k → M) {n : ℕ}
       cases o
       exact h.ord _
   | inr s =>
-    refine Iff.trans (iff_of_eq (congrArg (RelMap (S.mean s.1.2)) (funext fun i => ?_)))
-      (h.mean (vs s.1.1) s.1.2 fun j => x (Fin.cast s.2 j))
+    refine Iff.trans (iff_of_eq (congrArg (RelMap (S.mean s.val.2)) (funext fun i => ?_)))
+      (h.mean (vs s.val.1) s.val.2 fun j => x (Fin.cast s.property j))
     induction i using Fin.cases <;> rfl
 
 /-- **The structure the translation induces on the original elements is the one
@@ -204,8 +204,8 @@ theorem readEquiv₁_rel (h : ReadOn S e means) (v : M) {n : ℕ}
       cases o
       exact h.ord _
   | inr s =>
-    refine Iff.trans (iff_of_eq (congrArg (RelMap (S.mean s.1)) (funext fun i => ?_)))
-      (h.mean v s.1 fun j => x (Fin.cast s.2 j))
+    refine Iff.trans (iff_of_eq (congrArg (RelMap (S.mean s.val)) (funext fun i => ?_)))
+      (h.mean v s.val fun j => x (Fin.cast s.property j))
     induction i using Fin.cases <;> rfl
 
 /-- The single-copy reading of `DescriptiveComplexity.readEquiv`. -/

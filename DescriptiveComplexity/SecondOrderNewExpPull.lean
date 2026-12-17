@@ -166,7 +166,7 @@ noncomputable def pullSubst : FormulaSubst (X.E.sum C.lang) (pullLang X C) where
     match r with
     | Sum.inl s => pointRelF (pullPointSyms X C) s id
     | Sum.inr c =>
-        Relations.formula (pullCertSym X C c.1) fun j => Term.var (Fin.cast c.2 j)
+        Relations.formula (pullCertSym X C c.val) fun j => Term.var (Fin.cast c.property j)
 
 variable (X C) in
 /-- The domain formula: the value is a point of the expanded universe. -/
@@ -187,9 +187,9 @@ structure PointRep (e : X.Map A → A ⊕ Fin m) : Prop where
   /-- Distinct points are named by distinct values. -/
   inj : Function.Injective e
   /-- A point's value means its assignment. -/
-  mean : ∀ p : X.Map A, pullMeans ρ (e p) = p.1.2
+  mean : ∀ p : X.Map A, pullMeans ρ (e p) = p.val.2
   /-- A point's value carries its tag and no other. -/
-  tag : ∀ (p : X.Map A) (t : X.Tag), pullTags ρ (e p) t ↔ t = p.1.1
+  tag : ∀ (p : X.Map A) (t : X.Tag), pullTags ρ (e p) t ↔ t = p.val.1
   /-- Every value that is a point is named. -/
   onto : ∀ v : A ⊕ Fin m, (∃ t : X.Tag, pullTags ρ v t ∧
     (∀ t' : X.Tag, pullTags ρ v t' → t' = t) ∧ DomHolds (X := X) (t, pullMeans ρ v)) →
@@ -213,23 +213,23 @@ private theorem pullSubst_rel {n : ℕ} (r : (X.E.sum C.lang).Relations n) (ts :
     refine Iff.trans (realize_pointRelF Sum.inl_injective h s id fun i => e (ts i)) ?_
     change _ ↔ @Sentence.Realize _ A
       ((X.B.replicate n).structure₁ (L := L.sum Language.order)
-        (X.B.replicateAssign fun j => (ts j).1.2)) (X.relSentence s fun j => (ts j).1.1)
+        (X.B.replicateAssign fun j => (ts j).val.2)) (X.relSentence s fun j => (ts j).val.1)
     have hmean : (X.B.replicateAssign fun j => pullMeans ρ (e (ts j))) =
-        X.B.replicateAssign fun j => (ts j).1.2 :=
+        X.B.replicateAssign fun j => (ts j).val.2 :=
       congrArg X.B.replicateAssign (funext fun j => hr.mean (ts j))
     have hstr : ∀ τ : Fin n → X.Tag,
         (@Sentence.Realize _ A ((X.B.replicate n).structure₁ (L := L.sum Language.order)
             (X.B.replicateAssign fun j => pullMeans ρ (e (ts j)))) (X.relSentence s τ) ↔
           @Sentence.Realize _ A ((X.B.replicate n).structure₁ (L := L.sum Language.order)
-            (X.B.replicateAssign fun j => (ts j).1.2)) (X.relSentence s τ)) := fun τ =>
+            (X.B.replicateAssign fun j => (ts j).val.2)) (X.relSentence s τ)) := fun τ =>
       iff_of_eq (congrArg (fun σ => @Sentence.Realize _ A
         ((X.B.replicate n).structure₁ (L := L.sum Language.order) σ) (X.relSentence s τ)) hmean)
     constructor
     · rintro ⟨τ, hτ, hφ⟩
-      have hτ' : τ = fun j => (ts j).1.1 := funext fun j => (hr.tag (ts j) (τ j)).mp (hτ j)
+      have hτ' : τ = fun j => (ts j).val.1 := funext fun j => (hr.tag (ts j) (τ j)).mp (hτ j)
       exact hτ' ▸ (hstr τ).mp hφ
     · intro hφ
-      exact ⟨fun j => (ts j).1.1, fun j => (hr.tag (ts j) _).mpr rfl, (hstr _).mpr hφ⟩
+      exact ⟨fun j => (ts j).val.1, fun j => (hr.tag (ts j) _).mpr rfl, (hstr _).mpr hφ⟩
   | inr c => exact Iff.rfl
 
 include h hr in
@@ -260,10 +260,10 @@ theorem realize_pullKernel (φ : (X.E.sum C.lang).Sentence) :
     refine ⟨fun hx => hr.onto x ?_, ?_⟩
     · simpa using hx
     · rintro ⟨p, rfl⟩
-      refine ⟨p.1.1, (hr.tag p _).mpr rfl, fun t' ht' => (hr.tag p t').mp ht', ?_⟩
+      refine ⟨p.val.1, (hr.tag p _).mpr rfl, fun t' ht' => (hr.tag p t').mp ht', ?_⟩
       simp only [Matrix.cons_val_zero]
       rw [hr.mean p]
-      exact p.2
+      exact p.property
   refine Iff.trans (FormulaSubst.realize_substSentence hr.inj hD φ) ?_
   exact realize_sentence_of_equiv (pullSubstEquiv ρ h hr) φ
 
@@ -326,7 +326,7 @@ theorem fin1_cases {M : Type} (v : M) (w : Fin 0 → M) :
 /-- The assignment of the tagged block a point stands for: its own assignment,
 and the tag bit of its tag alone. -/
 def pointAssign (p : X.Map A) : (taggedBlock X).Assignment A :=
-  consAssign p.1.2 fun t _ => t = p.1.1
+  consAssign p.val.2 fun t _ => t = p.val.1
 
 omit [L.IsRelational] [Finite A] in
 /-- **Distinct points have distinct assignments**: the assignment holds the
@@ -334,8 +334,8 @@ point's own, and its tag in the tag bits. -/
 private theorem pointAssign_injective : Function.Injective (pointAssign (X := X) (A := A)) := by
   intro p q hα
   refine map_ext ?_ ?_
-  · have h₂ : (p.1.1 = p.1.1) = (p.1.1 = q.1.1) :=
-      congrFun (congrFun hα (Sum.inr p.1.1)) Fin.elim0
+  · have h₂ : (p.val.1 = p.val.1) = (p.val.1 = q.val.1) :=
+      congrFun (congrFun hα (Sum.inr p.val.1)) Fin.elim0
     exact h₂ ▸ rfl
   · funext i ts
     exact congrFun (congrFun hα (Sum.inl i)) ts
@@ -384,11 +384,11 @@ private theorem pullPointRep
       (w : Fin ((taggedBlock X).arity i) → A ⊕ Fin m),
       meaningOfB (pullMeanPart ρ) i v w → ¬IsOld v ∧ ∀ j, IsOld (w j)) :
     PointRep ρ (pullName ρ hbij) := by
-  have hmean : ∀ p : X.Map A, pullMeans ρ (pullName ρ hbij p) = p.1.2 := by
+  have hmean : ∀ p : X.Map A, pullMeans ρ (pullName ρ hbij p) = p.val.2 := by
     intro p
     funext i ts
     exact propext ((pullMeans_inr ρ _ i ts).trans (meanAtB_symm ρ hbij _ (Sum.inl i) ts))
-  have htag : ∀ (p : X.Map A) (t : X.Tag), pullTags ρ (pullName ρ hbij p) t ↔ t = p.1.1 :=
+  have htag : ∀ (p : X.Map A) (t : X.Tag), pullTags ρ (pullName ρ hbij p) t ↔ t = p.val.1 :=
     fun p t => (pullTags_inr ρ _ t Fin.elim0).trans (meanAtB_symm ρ hbij _ (Sum.inr t) Fin.elim0)
   refine ⟨fun p q hpq => pointAssign_injective
     ((meanAssignEquiv (pullMeanPart ρ) hbij).symm.injective (Sum.inr_injective hpq)),

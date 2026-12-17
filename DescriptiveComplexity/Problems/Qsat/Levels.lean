@@ -99,12 +99,12 @@ theorem isPredSV_unique {d d' ℓ : A} (h : IsPredSV d ℓ) (h' : IsPredSV d' �
 private theorem exists_isMinSV {x : A} (hx : IsSV x) : ∃ ℓ : A, IsMinSV ℓ := by
   have : Nonempty {z : A // IsSV z} := ⟨⟨x, hx⟩⟩
   obtain ⟨m, hm⟩ := Finite.exists_min (fun z : {z : A // IsSV z} => (z : A))
-  exact ⟨m, m.2, fun z hz hlt => absurd (hm ⟨z, hz⟩) (not_le.mpr hlt)⟩
+  exact ⟨m, m.property, fun z hz hlt => absurd (hm ⟨z, hz⟩) (not_le.mpr hlt)⟩
 
 private theorem exists_isMaxSV {x : A} (hx : IsSV x) : ∃ ℓ : A, IsMaxSV ℓ := by
   have : Nonempty {z : A // IsSV z} := ⟨⟨x, hx⟩⟩
   obtain ⟨m, hm⟩ := Finite.exists_max (fun z : {z : A // IsSV z} => (z : A))
-  exact ⟨m, m.2, fun z hz hlt => absurd (hm ⟨z, hz⟩) (not_le.mpr hlt)⟩
+  exact ⟨m, m.property, fun z hz hlt => absurd (hm ⟨z, hz⟩) (not_le.mpr hlt)⟩
 
 private theorem exists_isPredSV
     {ℓ : A} (hℓ : IsSV ℓ) (hmin : ¬IsMinSV ℓ) : ∃ d : A, IsPredSV d ℓ := by
@@ -113,7 +113,7 @@ private theorem exists_isPredSV
     exact hmin ⟨hℓ, fun z hz hzl => hcon ⟨z, hz, hzl⟩⟩
   have : Nonempty {z : A // IsSV z ∧ z < ℓ} := ⟨⟨x, hx, hlt⟩⟩
   obtain ⟨d, hd⟩ := Finite.exists_max (fun z : {z : A // IsSV z ∧ z < ℓ} => (z : A))
-  refine ⟨d, d.2.1, hℓ, d.2.2, fun z hz hzz => ?_⟩
+  refine ⟨d, d.property.1, hℓ, d.property.2, fun z hz hzz => ?_⟩
   exact absurd (hd ⟨z, hz, hzz.2⟩) (not_le.mpr hzz.1)
 
 omit [Finite A] in
@@ -164,7 +164,7 @@ private theorem exists_isSuccSV
     exact hmax ⟨hℓ, fun z hz hzl => hcon ⟨z, hz, hzl⟩⟩
   have : Nonempty {z : A // IsSV z ∧ ℓ < z} := ⟨⟨x, hx, hlt⟩⟩
   obtain ⟨e, he⟩ := Finite.exists_min (fun z : {z : A // IsSV z ∧ ℓ < z} => (z : A))
-  refine ⟨e, hℓ, e.2.1, e.2.2, fun z hz hzz => ?_⟩
+  refine ⟨e, hℓ, e.property.1, e.property.2, fun z hz hzz => ?_⟩
   exact absurd (he ⟨z, hz, hzz.1⟩) (not_le.mpr hzz.2)
 
 private theorem svAbove_pos {ℓ : A} (hℓ : IsSV ℓ) : 0 < svAbove ℓ := by

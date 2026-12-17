@@ -575,6 +575,7 @@ private theorem ixIGFs_apply_accC (vi : dt.VarIx) (stV : TapeSt dt A R P I)
       rw [hFa]
       exact ih
 
+set_option linter.longDeclaration false in
 omit [Finite I] [Fintype dt.SlotIx] [Finite R] [Finite P] in
 /-- **A round flag survives one atom's machinery**: no kind's exit control
 writes the two VAL-round gate flags. -/
@@ -716,15 +717,15 @@ private theorem ixKindExitCtl_apply_roundFlag {q : dt.CtlIx}
   | @exp k e ts =>
     have hK : dt.ixKindExitCtl F zero one hhas vi av st v (.exp e ts) sem hk hnd hrd
         f =
-        dt.expExit zero one e (fun ℓ => (sem.1 ℓ).1.1)
+        dt.expExit zero one e (fun ℓ => (sem.val ℓ).val.1)
           (le_trans (Finset.le_sup (f := fun τ' : Fin k → dt.X.Tag =>
             (dt.relPk e τ').n)
-            (Finset.mem_univ (fun ℓ => (sem.1 ℓ).1.1))) hnd)
+            (Finset.mem_univ (fun ℓ => (sem.val ℓ).val.1))) hnd)
           (le_trans (Finset.le_sup (f := fun τ' : Fin k → dt.X.Tag =>
             (blkAtoms (dt.relPk e τ').mat).length)
-            (Finset.mem_univ (fun ℓ => (sem.1 ℓ).1.1))) hrd)
+            (Finset.mem_univ (fun ℓ => (sem.val ℓ).val.1))) hrd)
           av
-          (dt.ixExpFam F hhas one vi ts e av st (fun ℓ => (sem.1 ℓ).1.1) hk
+          (dt.ixExpFam F hhas one vi ts e av st (fun ℓ => (sem.val ℓ).val.1) hk
             (fun τ' => le_trans (Finset.le_sup
               (f := fun τ'' : Fin k → dt.X.Tag => (dt.relPk e τ'').n)
               (Finset.mem_univ τ')) hnd)
@@ -742,13 +743,13 @@ private theorem ixKindExitCtl_apply_roundFlag {q : dt.CtlIx}
                 (Finset.mem_univ τ')) hrd)
               v f (Fin.last (k * Fintype.card dt.X.Tag)))
             (toLex topTup)
-            (Fin.last (dt.relNr e (fun ℓ => (sem.1 ℓ).1.1)))) := rfl
+            (Fin.last (dt.relNr e (fun ℓ => (sem.val ℓ).val.1)))) := rfl
     rw [hK, expExit, setCtl_of_ne hne, setSubLeaf, setCtl_of_ne hSub]
     refine Eq.trans (elemFam_apply_of q ?_ ?_ ?_
-      (dt.ixExpECell F hhas one vi ts e (fun ℓ => (sem.1 ℓ).1.1)
+      (dt.ixExpECell F hhas one vi ts e (fun ℓ => (sem.val ℓ).val.1)
         (le_trans (Finset.le_sup (f := fun τ' : Fin k → dt.X.Tag =>
           (dt.relPk e τ').n)
-          (Finset.mem_univ (fun ℓ => (sem.1 ℓ).1.1))) hnd))
+          (Finset.mem_univ (fun ℓ => (sem.val ℓ).val.1))) hnd))
       (dt.ixExpTagFam F hhas one vi ts e av st hk
         (fun τ => le_trans (Finset.le_sup (f := fun τ' : Fin k → dt.X.Tag =>
           (dt.relPk e τ').n) (Finset.mem_univ τ)) hnd)
@@ -756,21 +757,21 @@ private theorem ixKindExitCtl_apply_roundFlag {q : dt.CtlIx}
           (blkAtoms (dt.relPk e τ').mat).length) (Finset.mem_univ τ)) hrd)
         v f (Fin.last (k * Fintype.card dt.X.Tag)))
       (toLex topTup)
-      (Fin.last (dt.relNr e (fun ℓ => (sem.1 ℓ).1.1)))) ?_
+      (Fin.last (dt.relNr e (fun ℓ => (sem.val ℓ).val.1)))) ?_
     · intro r bb fd g
       change dt.setCtl zero one
         (dt.rdfC (Fin.castLE
           (le_trans (Finset.le_sup (f := fun τ' : Fin k → dt.X.Tag =>
             (blkAtoms (dt.relPk e τ').mat).length)
-            (Finset.mem_univ (fun ℓ => (sem.1 ℓ).1.1))) hrd) r))
+            (Finset.mem_univ (fun ℓ => (sem.val ℓ).val.1))) hrd) r))
         (bb = true) fd q = _
       exact setCtl_of_ne (hRdf _) _ _
     · intro fd g
-      change dt.expInit zero one e (fun ℓ => (sem.1 ℓ).1.1) fd q = _
+      change dt.expInit zero one e (fun ℓ => (sem.val ℓ).val.1) fd q = _
       rw [expInit, initSac, putSac_of_not_sac hNotSac, initLvE,
         putLvE_of_not_lv hLvE]
     · intro fd g
-      change dt.expAdv zero one e (fun ℓ => (sem.1 ℓ).1.1) _ _ fd q = _
+      change dt.expAdv zero one e (fun ℓ => (sem.val ℓ).val.1) _ _ fd q = _
       rw [expAdv, advLvE, putLvE_of_not_lv hLvE, carrySac,
         putSac_of_not_sac hNotSac, setSubLeaf, setCtl_of_ne hSub]
     · refine chainSt_apply_of q _ _ ?_ f
@@ -1830,6 +1831,7 @@ private theorem ixRound_reachesIn (stV : TapeSt dt A R P I)
         by rw [h]; rfl, by rw [h]; rfl, by rw [h]; rfl, by rw [h]; rfl,
         fun hc => (by rw [h] at hc; exact hc)⟩
 
+set_option linter.longDeclaration false in
 include hrules hR hlin hix hsepP hhasP hinj heltP hgap hord htop hbot hwork hv hvi
   he₀ hmono hup hvh hxdUse hwP hwR hwK hcostR in
 /-- **One round of the VAL loop, run – threaded**: as

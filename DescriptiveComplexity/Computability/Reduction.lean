@@ -613,12 +613,12 @@ noncomputable def mapIso (s : FinStruct V) (hne : 0 < (goodList I T tagEq V s).l
     (domBool_iff I T tagEq V s _).mp (((mem_goodList I T tagEq V s _).mp (hmem j)).2)
   { toFun := fun j => ⟨ptOfIdx T tagEq dim s ((goodList I T tagEq V s).getD ((j : ℕ)) 0), hdom j⟩
     invFun := fun x =>
-      ⟨(goodList I T tagEq V s).idxOf (ptIdx T tagEq s x.1), by
-        have hx : ptIdx T tagEq s x.1 ∈ goodList I T tagEq V s := by
-          refine (mem_goodList I T tagEq V s _).mpr ⟨ptIdx_lt T tagEq s x.1, ?_⟩
+      ⟨(goodList I T tagEq V s).idxOf (ptIdx T tagEq s x.val), by
+        have hx : ptIdx T tagEq s x.val ∈ goodList I T tagEq V s := by
+          refine (mem_goodList I T tagEq V s _).mpr ⟨ptIdx_lt T tagEq s x.val, ?_⟩
           refine (domBool_iff I T tagEq V s _).mpr ?_
-          rw [ptOfIdx_ptIdx T tagEq s x.1]
-          exact x.2
+          rw [ptOfIdx_ptIdx T tagEq s x.val]
+          exact x.property
         have := List.idxOf_lt_length_iff.mpr hx
         omega⟩
     left_inv := fun j => by
@@ -633,17 +633,17 @@ noncomputable def mapIso (s : FinStruct V) (hne : 0 < (goodList I T tagEq V s).l
       exact (nodup_goodList I T tagEq V s).idxOf_getElem (j : ℕ) hj
     right_inv := fun x => by
       refine Subtype.ext ?_
-      have hx : ptIdx T tagEq s x.1 ∈ goodList I T tagEq V s := by
-        refine (mem_goodList I T tagEq V s _).mpr ⟨ptIdx_lt T tagEq s x.1, ?_⟩
+      have hx : ptIdx T tagEq s x.val ∈ goodList I T tagEq V s := by
+        refine (mem_goodList I T tagEq V s _).mpr ⟨ptIdx_lt T tagEq s x.val, ?_⟩
         refine (domBool_iff I T tagEq V s _).mpr ?_
-        rw [ptOfIdx_ptIdx T tagEq s x.1]
-        exact x.2
+        rw [ptOfIdx_ptIdx T tagEq s x.val]
+        exact x.property
       have hg : (goodList I T tagEq V s).getD
-          ((goodList I T tagEq V s).idxOf (ptIdx T tagEq s x.1)) 0 = ptIdx T tagEq s x.1 := by
+          ((goodList I T tagEq V s).idxOf (ptIdx T tagEq s x.val)) 0 = ptIdx T tagEq s x.val := by
         rw [List.getD_eq_getElem _ _ (List.idxOf_lt_length_iff.mpr hx)]
         exact List.getElem_idxOf (List.idxOf_lt_length_iff.mpr hx)
       change ptOfIdx T tagEq dim s ((goodList I T tagEq V s).getD
-        ((goodList I T tagEq V s).idxOf (ptIdx T tagEq s x.1)) 0) = x.1
+        ((goodList I T tagEq V s).idxOf (ptIdx T tagEq s x.val)) 0) = x.val
       rw [hg, ptOfIdx_ptIdx]
     map_fun' := fun f => isEmptyElim f
     map_rel' := fun {a} R' x => by

@@ -76,10 +76,10 @@ def ucircuitEquiv (u : A ≃ B) {RA : A → A → Prop} {RB : B → B → Prop}
     (hR : ∀ a a', RA a a' ↔ RB (u a) (u a')) :
     {E : A → A → Prop // Finite A ∧ IsUCircuit RA E} ≃
       {E : B → B → Prop // Finite B ∧ IsUCircuit RB E} where
-  toFun N := ⟨fun b b' => N.1 (u.symm b) (u.symm b'), u.finite_iff.mp N.2.1,
-    N.2.2.of_equiv u hR⟩
-  invFun T := ⟨fun a a' => T.1 (u a) (u a'), u.finite_iff.mpr T.2.1, by
-    have h := T.2.2.of_equiv u.symm (RB := RA) fun b b' => by
+  toFun N := ⟨fun b b' => N.val (u.symm b) (u.symm b'), u.finite_iff.mp N.property.1,
+    N.property.2.of_equiv u hR⟩
+  invFun T := ⟨fun a a' => T.val (u a) (u a'), u.finite_iff.mpr T.property.1, by
+    have h := T.property.2.of_equiv u.symm (RB := RA) fun b b' => by
       rw [hR]
       simp
     simpa using h⟩
@@ -140,20 +140,23 @@ theorem card_orientedTour_eq [Nonempty A] (R : A → A → Prop) (hRsym : ∀ x 
   obtain ⟨a₀, ha₀⟩ : ∃ a₀ : A, IsBot a₀ := Finite.exists_min (id : A → A)
   have hbot : ∀ x : A, IsBot x → x = a₀ := fun x hx => le_antisymm (hx a₀) (ha₀ x)
   refine Nat.card_congr (Equiv.ofBijective
-    (fun Le => ⟨fun x y => CycSucc Le.1 x y ∨ CycSucc Le.1 y x, CycSucc Le.1,
-      ⟨Le.1, Le.2.1, fun _ _ => Iff.rfl,
-        fun x y h => h.elim (Le.2.2.1 x y) fun ⟨hmax, hmin⟩ => Le.2.2.2.1 y x hmin hmax⟩,
+    (fun Le => ⟨fun x y => CycSucc Le.val x y ∨ CycSucc Le.val y x, CycSucc Le.val,
+      ⟨Le.val, Le.property.1, fun _ _ => Iff.rfl,
+        fun x y h => h.elim (Le.property.2.1 x y) fun ⟨hmax, hmin⟩ =>
+          Le.property.2.2.1 y x hmin hmax⟩,
       fun _ _ => Iff.rfl⟩)
     ⟨?_, ?_⟩)
   · intro L L' hval
-    have hrel : ∀ x y, (CycSucc L.1 x y ∨ CycSucc L.1 y x) ↔
-        (CycSucc L'.1 x y ∨ CycSucc L'.1 y x) := fun x y =>
+    have hrel : ∀ x y, (CycSucc L.val x y ∨ CycSucc L.val y x) ↔
+        (CycSucc L'.val x y ∨ CycSucc L'.val y x) := fun x y =>
       iff_of_eq (congrFun (congrFun (congrArg Subtype.val hval) x) y)
-    exact Subtype.ext (linOrd_eq_of_cycSucc L.2.1 L'.2.1 (L.2.2.2.2.1 a₀ ha₀)
-      (L'.2.2.2.2.1 a₀ ha₀) fun x y =>
-        ⟨cycSucc_of_sym L.2.1 L'.2.1 ha₀ hrel L.2.2.2.2.2 L'.2.2.2.2.2 x y,
-          cycSucc_of_sym L'.2.1 L.2.1 ha₀ (fun x y => (hrel x y).symm) L'.2.2.2.2.2
-            L.2.2.2.2.2 x y⟩)
+    exact Subtype.ext (linOrd_eq_of_cycSucc L.property.1 L'.property.1 (L.property.2.2.2.1 a₀ ha₀)
+      (L'.property.2.2.2.1 a₀ ha₀) fun x y =>
+        ⟨cycSucc_of_sym L.property.1 L'.property.1 ha₀ hrel
+            L.property.2.2.2.2 L'.property.2.2.2.2 x y,
+          cycSucc_of_sym L'.property.1 L.property.1 ha₀
+            (fun x y => (hrel x y).symm) L'.property.2.2.2.2
+            L.property.2.2.2.2 x y⟩)
   · rintro ⟨E, Nxt, ⟨Le₀, h₀, hiff, hR⟩, hE⟩
     obtain ⟨Le₁, hlin₁, hmin₁, hcyc₁⟩ := exists_rooted_order h₀ a₀
     have hC₁ : ∀ x y, CycSucc Le₁ x y ↔ Nxt x y := fun x y =>

@@ -65,20 +65,20 @@ def fasOfSizeEquiv (u : B ≃ A) {AdjB KB : B → B → Prop} {AdjA KA : A → A
     (hK : ∀ b b', KB b b' ↔ KA (u b) (u b')) :
     {F : B → B → Prop // Finite B ∧ FasOfSizeOn AdjB KB F} ≃
       {F : A → A → Prop // Finite A ∧ FasOfSizeOn AdjA KA F} where
-  toFun F := ⟨fun a a' => F.1 (u.symm a) (u.symm a'), u.finite_iff.mp F.2.1,
+  toFun F := ⟨fun a a' => F.val (u.symm a) (u.symm a'), u.finite_iff.mp F.property.1,
     fun a a' h => by
-      have h' := (hadj _ _).mp (F.2.2.1 _ _ h)
+      have h' := (hadj _ _).mp (F.property.2.1 _ _ h)
       simpa using h',
     AcyclicRel.of_equiv u (fun a a' haa' =>
-      ⟨(hadj (u.symm a) (u.symm a')).mpr (by simpa using haa'.1), haa'.2⟩) F.2.2.2.1,
-    (ncard_setOf_equiv₂ (RB := F.1) (RA := fun a a' => F.1 (u.symm a) (u.symm a')) u
-      (fun b b' => by simp)).symm.trans (F.2.2.2.2.trans (ncard_setOf_equiv₂ u hK))⟩
-  invFun T := ⟨fun b b' => T.1 (u b) (u b'), u.finite_iff.mpr T.2.1,
-    fun b b' h => (hadj b b').mpr (T.2.2.1 _ _ h),
-    AcyclicRel.of_equiv u.symm (RB := UncutArc AdjA T.1) (fun b b' hbb' =>
-      ⟨(hadj b b').mp hbb'.1, hbb'.2⟩) T.2.2.2.1,
-    ((ncard_setOf_equiv₂ (RB := fun b b' => T.1 (u b) (u b')) (RA := T.1) u
-      fun _ _ => Iff.rfl).trans T.2.2.2.2).trans (ncard_setOf_equiv₂ u hK).symm⟩
+      ⟨(hadj (u.symm a) (u.symm a')).mpr (by simpa using haa'.1), haa'.2⟩) F.property.2.2.1,
+    (ncard_setOf_equiv₂ (RB := F.val) (RA := fun a a' => F.val (u.symm a) (u.symm a')) u
+      (fun b b' => by simp)).symm.trans (F.property.2.2.2.trans (ncard_setOf_equiv₂ u hK))⟩
+  invFun T := ⟨fun b b' => T.val (u b) (u b'), u.finite_iff.mpr T.property.1,
+    fun b b' h => (hadj b b').mpr (T.property.2.1 _ _ h),
+    AcyclicRel.of_equiv u.symm (RB := UncutArc AdjA T.val) (fun b b' hbb' =>
+      ⟨(hadj b b').mp hbb'.1, hbb'.2⟩) T.property.2.2.1,
+    ((ncard_setOf_equiv₂ (RB := fun b b' => T.val (u b) (u b')) (RA := T.val) u
+      fun _ _ => Iff.rfl).trans T.property.2.2.2).trans (ncard_setOf_equiv₂ u hK).symm⟩
   left_inv F := Subtype.ext (funext fun b => funext fun b' => by simp)
   right_inv T := Subtype.ext (funext fun a => funext fun a' => by simp)
 
@@ -116,7 +116,7 @@ Registered in the Lax archive as
 theorem sharpFeedbackArcSet_support_iff (A : Type) [Language.markedArcGraph.Structure A]
     [Finite A] : SharpFeedbackArcSet.support A ↔ ∃ F : A → A → Prop, FasOfSize A F := by
   rw [CountingProblem.support_iff, sharpFeedbackArcSet_apply, Nat.card_pos_iff]
-  exact ⟨fun ⟨⟨F⟩, _⟩ => ⟨F.1, F.2⟩, fun ⟨F, hF⟩ => ⟨⟨⟨F, hF⟩⟩, inferInstance⟩⟩
+  exact ⟨fun ⟨⟨F⟩, _⟩ => ⟨F.val, F.property⟩, fun ⟨F, hF⟩ => ⟨⟨⟨F, hF⟩⟩, inferInstance⟩⟩
 
 /-- The support of #Feedback Arc Set implies Feedback Arc Set; the converse
 fails when the threshold exceeds the number of arcs.
@@ -196,12 +196,12 @@ private noncomputable def fasEquiv :
         {p : A × A | ρ .cut (pairArg fasCountBlock .cut rfl p.1 p.2)}.ncard =
           {p : A × A | RelMap magMarked ![p.1, p.2]}.ncard} ≃
       {F : A → A → Prop // FasOfSize A F} where
-  toFun ρ := ⟨fun a b => ρ.1 .cut ![a, b], ‹Finite A›,
-    ((realize_fasCountKernel ρ.1).mp ρ.2.1).1,
-    ((realize_fasCountKernel ρ.1).mp ρ.2.1).2.acyclic, ρ.2.2⟩
-  invFun F := ⟨fasCertOf F.1,
-    (realize_fasCountKernel _).mpr ⟨F.2.2.1, isAcyclicClosure_transGen F.2.2.2.1⟩,
-    F.2.2.2.2⟩
+  toFun ρ := ⟨fun a b => ρ.val .cut ![a, b], ‹Finite A›,
+    ((realize_fasCountKernel ρ.val).mp ρ.property.1).1,
+    ((realize_fasCountKernel ρ.val).mp ρ.property.1).2.acyclic, ρ.property.2⟩
+  invFun F := ⟨fasCertOf F.val,
+    (realize_fasCountKernel _).mpr ⟨F.property.2.1, isAcyclicClosure_transGen F.property.2.2.1⟩,
+    F.property.2.2.2⟩
   left_inv := by
     rintro ⟨ρ, hρ, hcard⟩
     have heq := ((realize_fasCountKernel ρ).mp hρ).2.eq_transGen

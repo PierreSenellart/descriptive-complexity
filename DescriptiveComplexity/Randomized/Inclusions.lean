@@ -73,7 +73,7 @@ theorem acceptCount_of_forall (B : SOBlock) (Q : DecisionProblem (L.sum B.lang))
       (iff_true_intro hp)).trans (Equiv.subtypeUnivEquiv fun _ => trivial))
   · simp only [hp, ↓reduceIte]
     rw [acceptCount, Nat.card_eq_zero]
-    exact Or.inl ⟨fun ρ => hp ((h ρ.1).mp ρ.2)⟩
+    exact Or.inl ⟨fun ρ => hp ((h ρ.val).mp ρ.property)⟩
 
 end Count
 

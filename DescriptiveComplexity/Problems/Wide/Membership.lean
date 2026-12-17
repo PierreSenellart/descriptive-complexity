@@ -63,11 +63,11 @@ theorem wideEquiv_apply (p : WPoint A) : wideEquiv p = wideEmbed p := rfl
 
 @[simp]
 theorem wideEmbed_addr_tag (s : A → Prop) :
-    (wideEmbed (Sum.inl s) : wideExp.Map A).1.1 = AddrExp.WTag.addr := rfl
+    (wideEmbed (Sum.inl s) : wideExp.Map A).val.1 = AddrExp.WTag.addr := rfl
 
 @[simp]
 theorem wideEmbed_ctrl_tag (x : A) :
-    (wideEmbed (Sum.inr x) : wideExp.Map A).1.1 = AddrExp.WTag.ctrl := rfl
+    (wideEmbed (Sum.inr x) : wideExp.Map A).val.1 = AddrExp.WTag.ctrl := rfl
 
 end Embed
 
@@ -90,7 +90,7 @@ private theorem realize_one (rt : Language.turing.Relations 1) (φ : AddrExp.WTa
     (x : wideExp.Map A) :
     letI := wideStructure A
     (RelMap rt ![x] ↔
-      @Sentence.Realize wide1 A (addrBlock.structure₁ (L := wOrd) x.1.2) (φ x.1.1)) :=
+      @Sentence.Realize wide1 A (addrBlock.structure₁ (L := wOrd) x.val.2) (φ x.val.1)) :=
   AddrExp.realize_one rt φ h x
 
 /-- Reading a binary symbol of the expanded vocabulary at two points. -/
@@ -100,8 +100,8 @@ private theorem realize_two (rt : Language.turing.Relations 2)
     (x y : wideExp.Map A) :
     letI := wideStructure A
     (RelMap rt ![x, y] ↔
-      @Sentence.Realize wide2 A (addrBlock.structure₂ (L := wOrd) x.1.2 y.1.2)
-        (φ x.1.1 y.1.1)) :=
+      @Sentence.Realize wide2 A (addrBlock.structure₂ (L := wOrd) x.val.2 y.val.2)
+        (φ x.val.1 y.val.1)) :=
   AddrExp.realize_two rt φ h x y
 
 /-- **The positions of the expanded machine are the addresses.** -/

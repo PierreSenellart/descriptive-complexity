@@ -141,7 +141,7 @@ noncomputable def queryEquiv : (letI := paramStructure p; query.MapRel A) ≃ Pe
       invFun := fun y =>
         match y with
         | .inl (b, u) => ⟨(.inl b, fun _ => u), (realize_domF_copy p b _).mpr rfl⟩
-        | .inr ((b, u), z) => ⟨(.inr b, ![u, z.1]), (realize_domF_pend p b _).mpr z.2⟩
+        | .inr ((b, u), z) => ⟨(.inr b, ![u, z.val]), (realize_domF_pend p b _).mpr z.property⟩
       left_inv := by
         rintro ⟨⟨t | t, w⟩, h⟩
         · have h' := (realize_domF_copy p t w).mp h
@@ -201,7 +201,7 @@ theorem sharpBipMatchings_query [Finite A] :
     letI := paramStructure p
     SharpBipMatchings (query.MapRel A) =
       ∑ᶠ F : {F : A → A → Prop // IsPartialCover (fun u v : A => DGArc u v) F},
-        ((orank (p 0) + 2) ^ 2) ^ (Nat.card A - pairCount F.1) := by
+        ((orank (p 0) + 2) ^ 2) ^ (Nat.card A - pairCount F.val) := by
   let := paramStructure p
   rw [sharpBipMatchings_apply,
     card_isBipMatching_congr (queryEquiv p) (bgLeft_query p) (bgEdge_query p),
@@ -280,8 +280,8 @@ theorem orank_fin_one (I : Fin 1 → A) : orank (toLex I) = orank (I 0) := by
       exact ⟨0, fun j hj => absurd hj (Fin.not_lt_zero j), h⟩
   rw [orank, orank, ← Nat.card_coe_set_eq, ← Nat.card_coe_set_eq]
   exact Nat.card_congr
-    { toFun := fun y => ⟨ofLex y.1 0, (hlt (ofLex y.1)).mp y.2⟩
-      invFun := fun z => ⟨toLex fun _ => z.1, (hlt fun _ => z.1).mpr z.2⟩
+    { toFun := fun y => ⟨ofLex y.val 0, (hlt (ofLex y.val)).mp y.property⟩
+      invFun := fun z => ⟨toLex fun _ => z.val, (hlt fun _ => z.val).mpr z.property⟩
       left_inv := fun y => Subtype.ext (funext fun j => by rw [Subsingleton.elim j 0]; rfl)
       right_inv := fun _ => rfl }
 
@@ -355,8 +355,8 @@ theorem natAbs_detZ_le [Nonempty A] :
       |(Matrix.vandermonde fun i : Fin (size (s := 1) A) => (((i : ℕ) + 2 : ℤ) ^ 2)) i j| ≤
         ((2 ^ (2 * n * n) : ℕ) : ℤ) := fun i j => by
     rw [Matrix.vandermonde_apply]
-    have hi : (i : ℕ) + 2 ≤ n + 1 := by have := i.2; omega
-    have hj : (j : ℕ) ≤ n := by have := j.2; omega
+    have hi : (i : ℕ) + 2 ≤ n + 1 := by have := i.isLt; omega
+    have hj : (j : ℕ) ≤ n := by have := j.isLt; omega
     have hle : (((i : ℕ) + 2) ^ 2) ^ (j : ℕ) ≤ 2 ^ (2 * n * n) :=
       calc (((i : ℕ) + 2) ^ 2) ^ (j : ℕ) ≤ ((n + 1) ^ 2) ^ n :=
             (Nat.pow_le_pow_left (Nat.pow_le_pow_left hi 2) _).trans
@@ -427,7 +427,7 @@ theorem sharpBipMatchings_query_lt [Nonempty A] (p : Fin 1 → A) :
     exact Finite.card_subtype_le _
   rw [finsum_eq_sum_of_fintype]
   calc ∑ F : {F : A → A → Prop // IsPartialCover (fun u v : A => DGArc u v) F},
-        ((orank (p 0) + 2) ^ 2) ^ (n - pairCount F.1)
+        ((orank (p 0) + 2) ^ 2) ^ (n - pairCount F.val)
       ≤ ∑ _F : {F : A → A → Prop // IsPartialCover (fun u v : A => DGArc u v) F},
           ((orank (p 0) + 2) ^ 2) ^ n :=
         Finset.sum_le_sum fun _ _ => Nat.pow_le_pow_right (by positivity) (Nat.sub_le _ _)
@@ -443,11 +443,12 @@ omit [LinearOrder A] in
 pairs. -/
 theorem sharpCycleCover_eq_card :
     SharpCycleCover A = Nat.card {F : {F : A → A → Prop //
-      IsPartialCover (fun u v : A => DGArc u v) F} // pairCount F.1 + 0 = Nat.card A} :=
+      IsPartialCover (fun u v : A => DGArc u v) F} // pairCount F.val + 0 = Nat.card A} :=
   Nat.card_congr
-    { toFun := fun F => ⟨⟨F.1, ((isCycleCover_iff _ _).mp F.2).1⟩,
-        by rw [add_zero]; exact ((isCycleCover_iff _ _).mp F.2).2⟩
-      invFun := fun F => ⟨F.1.1, (isCycleCover_iff _ _).mpr ⟨F.1.2, (add_zero _).symm.trans F.2⟩⟩
+    { toFun := fun F => ⟨⟨F.val, ((isCycleCover_iff _ _).mp F.property).1⟩,
+        by rw [add_zero]; exact ((isCycleCover_iff _ _).mp F.property).2⟩
+      invFun := fun F =>
+        ⟨F.val.val, (isCycleCover_iff _ _).mpr ⟨F.val.property, (add_zero _).symm.trans F.property⟩⟩
       left_inv := fun _ => rfl
       right_inv := fun _ => rfl }
 
@@ -481,13 +482,13 @@ theorem sharpCycleCover_of_subsingleton [Subsingleton A] [Nonempty A]
       fun b => ⟨b, trivial, fun _ _ => Subsingleton.elim _ _⟩,
       fun a b _ => by rwa [Subsingleton.elim a x, Subsingleton.elim b x]⟩, fun F => ?_⟩
     refine Subtype.ext (funext fun a => funext fun b => propext ⟨fun _ => trivial, fun _ => ?_⟩)
-    obtain ⟨y, hy, -⟩ := F.2.1 a
+    obtain ⟨y, hy, -⟩ := F.property.1 a
     rwa [Subsingleton.elim y b] at hy
   · rw [Nat.card_eq_zero]
     refine Or.inl ⟨fun F => ?_⟩
     let a := Classical.arbitrary A
-    obtain ⟨y, hy, -⟩ := F.2.1 a
-    have := F.2.2.2 a y hy
+    obtain ⟨y, hy, -⟩ := F.property.1 a
+    have := F.property.2.2 a y hy
     rw [Subsingleton.elim y a] at this
     exact h ⟨a, this⟩
 
@@ -515,7 +516,7 @@ theorem sharpCycleCover_truthTable_sharpBipMatchings : SharpCycleCover ≤ᵗᵗ
       have : Nontrivial A := not_subsingleton_iff_nontrivial.mp hA
       exact Finite.one_lt_card_iff_nontrivial.mpr this
     set Xf : ℕ → ℕ := fun e => Nat.card {F : {F : A → A → Prop //
-      IsPartialCover (fun u v : A => DGArc u v) F} // pairCount F.1 + e = n} with hXf
+      IsPartialCover (fun u v : A => DGArc u v) F} // pairCount F.val + e = n} with hXf
     have hnT : nT.eval (default : Empty → A) = n := by
       rw [nT, ATerm.eval_cardPow, pow_one]
     have hlo : loT.eval (default : Empty → A) = 4 * (n * n) := by

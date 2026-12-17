@@ -160,8 +160,8 @@ def GE (u w : GV A K) : Prop :=
     (orank (u.2 .i') = μ + 1 ∧ (b && bit (u.2 .i) (u.2 (.xs J))) = false ∧ Next μ a₀ u.2 J w)
   | .cnt J =>
     ∃ t : Ctr A (bd μ J (orank (u.2 .i)) (multiplicity 2 (orank (u.2 .k)))),
-      (fun p => u.2 (.ct p)) = ofLex t.1 ∧
-      ((∃ t', t ⋖ t' ∧ w = (.cnt J, put u.2 (u.2 .v) (u.2 .k) (u.2 .i) a₀ a₀ (ofLex t'.1))) ∨
+      (fun p => u.2 (.ct p)) = ofLex t.val ∧
+      ((∃ t', t ⋖ t' ∧ w = (.cnt J, put u.2 (u.2 .v) (u.2 .k) (u.2 .i) a₀ a₀ (ofLex t'.val))) ∨
         ((∀ c, c ≤ t) ∧ Next μ a₀ u.2 J w))
   | .exit =>
     ∃ k' v', orank k' = orank (u.2 .k) + 1 ∧ (Ed (u.2 .v) v' ∨ v' = u.2 .v) ∧
@@ -358,8 +358,8 @@ omit [Finite A] in
 theorem ge_cnt (J : Fin K) (y : Ix K → A) (w : GV A K) :
     GE μ a₀ Ed (.cnt J, y) w ↔
       ∃ t : Ctr A (bd μ J (orank (y .i)) (multiplicity 2 (orank (y .k)))),
-        (fun p => y (.ct p)) = ofLex t.1 ∧
-        ((∃ t', t ⋖ t' ∧ w = (.cnt J, put y (y .v) (y .k) (y .i) a₀ a₀ (ofLex t'.1))) ∨
+        (fun p => y (.ct p)) = ofLex t.val ∧
+        ((∃ t', t ⋖ t' ∧ w = (.cnt J, put y (y .v) (y .k) (y .i) a₀ a₀ (ofLex t'.val))) ∨
           ((∀ c, c ≤ t) ∧ Next μ a₀ y J w)) :=
   Iff.rfl
 
@@ -579,7 +579,7 @@ variable (μ a₀) (x : Ix K → A) (v kk : A) (J : Fin K) (i : A)
 
 /-- The place of the counter at a tuple. -/
 noncomputable def cntSt (t : Ctr A (bd μ J (orank i) (multiplicity 2 (orank kk)))) : GV A K :=
-  (.cnt J, put x v kk i a₀ a₀ (ofLex t.1))
+  (.cnt J, put x v kk i a₀ a₀ (ofLex t.val))
 
 /-- **The bit of a segment**: the code bit of the name at the position, and
 the bit of the seed. -/

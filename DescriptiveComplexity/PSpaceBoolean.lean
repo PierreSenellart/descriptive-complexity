@@ -48,12 +48,12 @@ open Language Structure
 /-- The left block of a merged block, as a vocabulary. -/
 def SOBlock.consInl (L : Language.{0, 0}) (B M : SOBlock) :
     L.sum B.lang →ᴸ L.sum (SOBlock.cons B M).lang :=
-  LHom.sumMap (LHom.id L) ⟨fun {_} f => isEmptyElim f, fun {_} r => ⟨Sum.inl r.1, r.2⟩⟩
+  LHom.sumMap (LHom.id L) ⟨fun {_} f => isEmptyElim f, fun {_} r => ⟨Sum.inl r.val, r.property⟩⟩
 
 /-- The right block of a merged block, as a vocabulary. -/
 def SOBlock.consInr (L : Language.{0, 0}) (B M : SOBlock) :
     L.sum M.lang →ᴸ L.sum (SOBlock.cons B M).lang :=
-  LHom.sumMap (LHom.id L) ⟨fun {_} f => isEmptyElim f, fun {_} r => ⟨Sum.inr r.1, r.2⟩⟩
+  LHom.sumMap (LHom.id L) ⟨fun {_} f => isEmptyElim f, fun {_} r => ⟨Sum.inr r.val, r.property⟩⟩
 
 section Cons
 

@@ -72,7 +72,7 @@ def replicateAssign (B : SOBlock) {A : Type} {n : ℕ} (ρs : Fin n → B.Assign
 block's own vocabulary. -/
 def replicateSym (B : SOBlock) {n m : ℕ} (k : Fin n) (r : B.lang.Relations m) :
     (B.replicate n).lang.Relations m :=
-  ⟨(k, r.1), r.2⟩
+  ⟨(k, r.val), r.property⟩
 
 /-- **Reading back the relation variable of a copy.** -/
 theorem relMap_replicateSym (B : SOBlock) {A : Type} {n m : ℕ} (k : Fin n)

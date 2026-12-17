@@ -170,10 +170,10 @@ noncomputable def backCompile (S : Set (Σ n, L.Relations n)) :
           | .le => bLeF L k (Sum.elim E H (ts 0).varOf) (Sum.elim E H (ts 1).varOf)
       | Sum.inr rv =>
           Relations.formula (varInSym (L.sum (ordBlock k).lang)
-              (backBlock B' k) rv.1)
+              (backBlock B' k) rv.val)
             fun p => Term.var
               (Sum.elim E H
-                (ts (Fin.cast rv.2 (finProdFinEquiv.symm p).1)).varOf
+                (ts (Fin.cast rv.property (finProdFinEquiv.symm p).1)).varOf
                 (finProdFinEquiv.symm p).2)
   | _, _, _, .imp f₁ f₂, E, H =>
       backCompile S f₁ E H ⟹ backCompile S f₂ E H
@@ -228,6 +228,7 @@ theorem realize_bLeF {γ : Type} (f g : Fin k → γ) (W : γ → A) :
   let := @SOBlock.structure₁ (L.sum (ordBlock k).lang) (backBlock B' k) A _ Y
   rw [bLeF, Formula.realize_sup, realize_bPrecF, realize_bEquivF]
 
+set_option linter.longDeclaration false in
 /-- **Exactness of the class compiler**: over an order variable whose
 incomparability is `≡ᵏ` and an assignment corresponding to one on classes,
 the compiled formula holds at representative tuples exactly when the
@@ -486,26 +487,26 @@ theorem realize_backCompile (lo : LinearOrder (InvMap S k A))
       have he : backCompile L k S (B' := B')
           (BoundedFormula.rel (Sum.inr rv) fun p => Term.var (x p)) E H =
           (Relations.formula (varInSym (L.sum (ordBlock k).lang)
-              (backBlock B' k) rv.1)
+              (backBlock B' k) rv.val)
             fun p => Term.var
               (Sum.elim E H
-                (x (Fin.cast rv.2 (finProdFinEquiv.symm p).1))
+                (x (Fin.cast rv.property (finProdFinEquiv.symm p).1))
                 (finProdFinEquiv.symm p).2)) := by
         simp only [backCompile, Language.Term.varOf]
       rw [he]
-      have hY' := hY rv.1 fun a q =>
-        W (Sum.elim E H (x (Fin.cast rv.2 a)) q)
+      have hY' := hY rv.val fun a q =>
+        W (Sum.elim E H (x (Fin.cast rv.property a)) q)
       have hL : (@Formula.Realize _ A (@SOBlock.structure₁
           (L.sum (ordBlock k).lang) (backBlock B' k) A
           ((ordBlock k).structure₁ (L := L) σ) Y) _
           (Relations.formula (varInSym (L.sum (ordBlock k).lang)
-              (backBlock B' k) rv.1)
+              (backBlock B' k) rv.val)
             fun p => Term.var
               (Sum.elim E H
-                (x (Fin.cast rv.2 (finProdFinEquiv.symm p).1))
+                (x (Fin.cast rv.property (finProdFinEquiv.symm p).1))
                 (finProdFinEquiv.symm p).2)) W) ↔
-          Y rv.1 (backFlatten fun a q =>
-            W (Sum.elim E H (x (Fin.cast rv.2 a)) q)) := by
+          Y rv.val (backFlatten fun a q =>
+            W (Sum.elim E H (x (Fin.cast rv.property a)) q)) := by
         let := (ordBlock k).structure₁ (L := L) σ
         let := @SOBlock.structure₁ (L.sum (ordBlock k).lang)
           (backBlock B' k) A _ Y
@@ -519,13 +520,13 @@ theorem realize_backCompile (lo : LinearOrder (InvMap S k A))
           (BoundedFormula.rel (Sum.inr rv) fun p => Term.var (x p))
           (fun a => InvMap.mk S fun q => W (E a q))
           fun j' => InvMap.mk S fun q => W (H j' q)) ↔
-          X' rv.1 fun a =>
+          X' rv.val fun a =>
             Sum.elim (fun a' => InvMap.mk S fun q => W (E a' q))
               (fun j' => InvMap.mk S fun q => W (H j' q))
-              (x (Fin.cast rv.2 a)) := Iff.rfl
+              (x (Fin.cast rv.property a)) := Iff.rfl
       refine Iff.trans ?_ hR.symm
-      refine iff_of_eq (congrArg (X' rv.1) (funext fun a => ?_))
-      exact (key (x (Fin.cast rv.2 a))).symm
+      refine iff_of_eq (congrArg (X' rv.val) (funext fun a => ?_))
+      exact (key (x (Fin.cast rv.property a))).symm
   | @imp n f₁ f₂ ih₁ ih₂ =>
     intro γ E H W
     have he : backCompile L k S (B' := B') (f₁ ⟹ f₂) E H =

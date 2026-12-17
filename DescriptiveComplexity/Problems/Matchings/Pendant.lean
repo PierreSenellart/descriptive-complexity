@@ -59,23 +59,23 @@ noncomputable def pairCount (F : A → A → Prop) : ℕ :=
 are its sources. -/
 private noncomputable def pairsEquivDom {F : A → A → Prop} (h : ∀ x y z, F x y → F x z → y = z) :
     {q : A × A // F q.1 q.2} ≃ {u : A // ∃ v, F u v} :=
-  Equiv.ofBijective (fun q => ⟨q.1.1, q.1.2, q.2⟩)
+  Equiv.ofBijective (fun q => ⟨q.val.1, q.val.2, q.property⟩)
     ⟨fun q q' hqq' => by
-      have h1 : q.1.1 = q'.1.1 := congrArg Subtype.val hqq'
-      have h2 : q.1.2 = q'.1.2 := h _ _ _ q.2 (h1 ▸ q'.2)
+      have h1 : q.val.1 = q'.val.1 := congrArg Subtype.val hqq'
+      have h2 : q.val.2 = q'.val.2 := h _ _ _ q.property (h1 ▸ q'.property)
       exact Subtype.ext (Prod.ext h1 h2),
-     fun u => ⟨⟨(u.1, u.2.choose), u.2.choose_spec⟩, rfl⟩⟩
+     fun u => ⟨⟨(u.val, u.property.choose), u.property.choose_spec⟩, rfl⟩⟩
 
 /-- The pairs of a relation in which every element has at most one
 predecessor are its targets. -/
 private noncomputable def pairsEquivRan {F : A → A → Prop} (h : ∀ x y z, F x z → F y z → x = y) :
     {q : A × A // F q.1 q.2} ≃ {v : A // ∃ u, F u v} :=
-  Equiv.ofBijective (fun q => ⟨q.1.2, q.1.1, q.2⟩)
+  Equiv.ofBijective (fun q => ⟨q.val.2, q.val.1, q.property⟩)
     ⟨fun q q' hqq' => by
-      have h2 : q.1.2 = q'.1.2 := congrArg Subtype.val hqq'
-      have h1 : q.1.1 = q'.1.1 := h _ _ _ q.2 (h2 ▸ q'.2)
+      have h2 : q.val.2 = q'.val.2 := congrArg Subtype.val hqq'
+      have h1 : q.val.1 = q'.val.1 := h _ _ _ q.property (h2 ▸ q'.property)
       exact Subtype.ext (Prod.ext h1 h2),
-     fun v => ⟨⟨(v.2.choose, v.1), v.2.choose_spec⟩, rfl⟩⟩
+     fun v => ⟨⟨(v.property.choose, v.val), v.property.choose_spec⟩, rfl⟩⟩
 
 /-- A predicate and its negation split the cardinality. -/
 private theorem card_add_card_not [Finite A] (p : A → Prop) :
@@ -123,7 +123,7 @@ theorem isCycleCover_iff [Finite A] (R F : A → A → Prop) :
 
 /-- The only partial cover with no pair is the empty relation. -/
 theorem card_pairCount_eq_zero [Finite A] (R : A → A → Prop) :
-    Nat.card {F : {F : A → A → Prop // IsPartialCover R F} // pairCount F.1 = 0} = 1 := by
+    Nat.card {F : {F : A → A → Prop // IsPartialCover R F} // pairCount F.val = 0} = 1 := by
   have hbot : IsPartialCover R fun _ _ => False :=
     ⟨fun _ _ _ h => h.elim, fun _ _ _ h => h.elim, fun _ _ h => h.elim⟩
   have hzero : ∀ F : A → A → Prop, pairCount F = 0 ↔ ∀ x y, ¬F x y := fun F => by
@@ -134,11 +134,11 @@ theorem card_pairCount_eq_zero [Finite A] (R : A → A → Prop) :
     · rintro (h | h)
       · exact fun x y hxy => h.false ⟨(x, y), hxy⟩
       · exact absurd h (not_infinite_iff_finite.mpr inferInstance)
-    · exact fun h => Or.inl ⟨fun q => h _ _ q.2⟩
+    · exact fun h => Or.inl ⟨fun q => h _ _ q.property⟩
   rw [Nat.card_eq_one_iff_exists]
   refine ⟨⟨⟨fun _ _ => False, hbot⟩, (hzero _).mpr fun _ _ h => h⟩, fun F => ?_⟩
   refine Subtype.ext (Subtype.ext (funext fun x => funext fun y => propext ?_))
-  exact ⟨fun h => (hzero _).mp F.2 x y h, False.elim⟩
+  exact ⟨fun h => (hzero _).mp F.property x y h, False.elim⟩
 
 /-! ### The pendant graph -/
 
@@ -263,8 +263,9 @@ def pendMatchEquiv (R : A → A → Prop) :
     {M : PendV A W → PendV A W → Prop // IsBipMatching pendLeft (pendEdge R) M} ≃
       {FG : (A → A → Prop) × (Bool × A → W → Prop) //
         IsPartialCover R FG.1 ∧ PendOK FG.1 FG.2} where
-  toFun M := ⟨(pendCore M.1, pendPart M.1), isPartialCover_pendCore M.2, pendOK_pendPart M.2⟩
-  invFun FG := ⟨pendGlue FG.1.1 FG.1.2, isBipMatching_pendGlue FG.2.1 FG.2.2⟩
+  toFun M := ⟨(pendCore M.val, pendPart M.val), isPartialCover_pendCore M.property,
+    pendOK_pendPart M.property⟩
+  invFun FG := ⟨pendGlue FG.val.1 FG.val.2, isBipMatching_pendGlue FG.property.1 FG.property.2⟩
   left_inv M := by
     obtain ⟨M, h1, h2, h3⟩ := M
     refine Subtype.ext (funext fun x => funext fun y => propext ?_)
@@ -300,14 +301,14 @@ private noncomputable def atMostOneEquiv :
     {S : W → Prop // ∀ w w', S w → S w' → w = w'} ≃ Option W where
   toFun S := by
     classical
-    exact if h : ∃ w, S.1 w then some h.choose else none
+    exact if h : ∃ w, S.val w then some h.choose else none
   invFun o := ⟨fun w => o = some w, fun w w' hw hw' => Option.some_injective _ (hw.symm.trans hw')⟩
   left_inv S := by
     classical
     refine Subtype.ext (funext fun w => propext ?_)
-    by_cases h : ∃ w, S.1 w
+    by_cases h : ∃ w, S.val w
     · simp only [h, ↓reduceDIte, Option.some.injEq]
-      exact ⟨fun e => e ▸ h.choose_spec, fun hw => S.2 _ _ h.choose_spec hw⟩
+      exact ⟨fun e => e ▸ h.choose_spec, fun hw => S.property _ _ h.choose_spec hw⟩
     · simp only [h, ↓reduceDIte, reduceCtorEq, false_iff]
       exact fun hw => h ⟨w, hw⟩
   right_inv o := by
@@ -324,13 +325,13 @@ each uncovered copy. -/
 private noncomputable def pendOKEquiv (F : A → A → Prop) :
     {G : Bool × A → W → Prop // PendOK F G} ≃
       ({c : Bool × A // PendUncov F c} → {S : W → Prop // ∀ w w', S w → S w' → w = w'}) where
-  toFun G := fun c => ⟨G.1 c.1, G.2.1 c.1⟩
-  invFun f := ⟨fun c w => ∃ h : PendUncov F c, (f ⟨c, h⟩).1 w,
-    fun c w w' hw hw' => (f ⟨c, hw.1⟩).2 w w' hw.2 hw'.2, fun _ _ hw => hw.1⟩
+  toFun G := fun c => ⟨G.val c.val, G.property.1 c.val⟩
+  invFun f := ⟨fun c w => ∃ h : PendUncov F c, (f ⟨c, h⟩).val w,
+    fun c w w' hw hw' => (f ⟨c, hw.1⟩).property w w' hw.2 hw'.2, fun _ _ hw => hw.1⟩
   left_inv G := Subtype.ext (funext fun c => funext fun w => propext
-    ⟨fun ⟨_, h⟩ => h, fun h => ⟨G.2.2 c w h, h⟩⟩)
+    ⟨fun ⟨_, h⟩ => h, fun h => ⟨G.property.2 c w h, h⟩⟩)
   right_inv _ := funext fun c => Subtype.ext (funext fun _ => propext
-    ⟨fun ⟨_, h⟩ => h, fun h => ⟨c.2, h⟩⟩)
+    ⟨fun ⟨_, h⟩ => h, fun h => ⟨c.property, h⟩⟩)
 
 /-- The uncovered copies: the left copies with no successor and the right
 copies with no predecessor. -/
@@ -340,8 +341,8 @@ private def pendUncovEquiv (F : A → A → Prop) :
     | ⟨(false, u), h⟩ => .inl ⟨u, fun ⟨v, hv⟩ => h v hv⟩
     | ⟨(true, v), h⟩ => .inr ⟨v, fun ⟨u, hu⟩ => h u hu⟩
   invFun x := match x with
-    | .inl u => ⟨(false, u.1), fun v hv => u.2 ⟨v, hv⟩⟩
-    | .inr v => ⟨(true, v.1), fun u hu => v.2 ⟨u, hu⟩⟩
+    | .inl u => ⟨(false, u.val), fun v hv => u.property ⟨v, hv⟩⟩
+    | .inr v => ⟨(true, v.val), fun u hu => v.property ⟨u, hu⟩⟩
   left_inv c := by
     obtain ⟨⟨_ | _, u⟩, h⟩ := c <;> rfl
   right_inv x := by
@@ -363,14 +364,14 @@ pairs. -/
 theorem card_pendMatching [Finite A] [Finite W] (R : A → A → Prop) :
     Nat.card {M : PendV A W → PendV A W → Prop // IsBipMatching pendLeft (pendEdge R) M} =
       ∑ᶠ F : {F : A → A → Prop // IsPartialCover R F},
-        ((Nat.card W + 1) ^ 2) ^ (Nat.card A - pairCount F.1) := by
+        ((Nat.card W + 1) ^ 2) ^ (Nat.card A - pairCount F.val) := by
   classical
   let := Fintype.ofFinite {F : A → A → Prop // IsPartialCover R F}
   have e : {FG : (A → A → Prop) × (Bool × A → W → Prop) //
         IsPartialCover R FG.1 ∧ PendOK FG.1 FG.2} ≃
-      Σ F : {F : A → A → Prop // IsPartialCover R F}, {G : Bool × A → W → Prop // PendOK F.1 G} :=
-    { toFun := fun FG => ⟨⟨FG.1.1, FG.2.1⟩, ⟨FG.1.2, FG.2.2⟩⟩
-      invFun := fun FG => ⟨(FG.1.1, FG.2.1), FG.1.2, FG.2.2⟩
+      Σ F : {F : A → A → Prop // IsPartialCover R F}, {G : Bool × A → W → Prop // PendOK F.val G} :=
+    { toFun := fun FG => ⟨⟨FG.val.1, FG.property.1⟩, ⟨FG.val.2, FG.property.2⟩⟩
+      invFun := fun FG => ⟨(FG.1.val, FG.2.val), FG.1.property, FG.2.property⟩
       left_inv := fun _ => rfl
       right_inv := fun _ => rfl }
   rw [Nat.card_congr ((pendMatchEquiv R).trans e), Nat.card_sigma, finsum_eq_sum_of_fintype]
@@ -378,17 +379,17 @@ theorem card_pendMatching [Finite A] [Finite W] (R : A → A → Prop) :
   have hopt : Nat.card (Option W) = Nat.card W + 1 := by
     let := Fintype.ofFinite W
     rw [Nat.card_eq_fintype_card, Nat.card_eq_fintype_card, Fintype.card_option]
-  rw [Nat.card_congr (pendOKEquiv F.1), Nat.card_fun, Nat.card_congr atMostOneEquiv,
-    hopt, card_pendUncov F.2, pow_mul]
+  rw [Nat.card_congr (pendOKEquiv F.val), Nat.card_fun, Nat.card_congr atMostOneEquiv,
+    hopt, card_pendUncov F.property, pow_mul]
 
 /-- **The polynomial, by degree**: the sum over the partial covers of
 `b ^ (n - k(F))` is `b ^ n`, for the empty cover, plus, for each degree
 `e < n`, `b ^ e` times the number of covers with `n - e` pairs. -/
 theorem sum_pow_pairCount [Finite A] (R : A → A → Prop) (b : ℕ) :
-    ∑ᶠ F : {F : A → A → Prop // IsPartialCover R F}, b ^ (Nat.card A - pairCount F.1) =
+    ∑ᶠ F : {F : A → A → Prop // IsPartialCover R F}, b ^ (Nat.card A - pairCount F.val) =
       b ^ Nat.card A + ∑ e ∈ Finset.range (Nat.card A),
         b ^ e * Nat.card {F : {F : A → A → Prop // IsPartialCover R F} //
-          pairCount F.1 + e = Nat.card A} := by
+          pairCount F.val + e = Nat.card A} := by
   classical
   set n := Nat.card A with hn
   let := Fintype.ofFinite {F : A → A → Prop // IsPartialCover R F}
@@ -396,32 +397,32 @@ theorem sum_pow_pairCount [Finite A] (R : A → A → Prop) (b : ℕ) :
       (Finset.univ.filter q).card = Nat.card {F // q F} := fun q _ => by
     rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
   rw [finsum_eq_sum_of_fintype, ← Finset.sum_fiberwise_of_maps_to
-    (g := fun F : {F : A → A → Prop // IsPartialCover R F} => n - pairCount F.1)
+    (g := fun F : {F : A → A → Prop // IsPartialCover R F} => n - pairCount F.val)
     (t := Finset.range (n + 1)) (fun F _ => Finset.mem_range.mpr (by omega)),
     Finset.sum_range_succ, add_comm]
   congr 1
   · have : ∀ F ∈ Finset.univ.filter
-        (fun F : {F : A → A → Prop // IsPartialCover R F} => n - pairCount F.1 = n),
-        b ^ (n - pairCount F.1) = b ^ n := fun F hF => by
+        (fun F : {F : A → A → Prop // IsPartialCover R F} => n - pairCount F.val = n),
+        b ^ (n - pairCount F.val) = b ^ n := fun F hF => by
       rw [(Finset.mem_filter.mp hF).2]
     rw [Finset.sum_congr rfl this, Finset.sum_const, smul_eq_mul, hcard]
     have h0 : Nat.card {F : {F : A → A → Prop // IsPartialCover R F} //
-        n - pairCount F.1 = n} = 1 := by
+        n - pairCount F.val = n} = 1 := by
       rw [← card_pairCount_eq_zero R]
       refine Nat.card_congr (Equiv.subtypeEquivRight fun F => ?_)
-      have := pairCount_le F.2
+      have := pairCount_le F.property
       omega
     rw [h0, one_mul]
   · refine Finset.sum_congr rfl fun e he => ?_
     have he' := Finset.mem_range.mp he
     have : ∀ F ∈ Finset.univ.filter
-        (fun F : {F : A → A → Prop // IsPartialCover R F} => n - pairCount F.1 = e),
-        b ^ (n - pairCount F.1) = b ^ e := fun F hF => by
+        (fun F : {F : A → A → Prop // IsPartialCover R F} => n - pairCount F.val = e),
+        b ^ (n - pairCount F.val) = b ^ e := fun F hF => by
       rw [(Finset.mem_filter.mp hF).2]
     rw [Finset.sum_congr rfl this, Finset.sum_const, smul_eq_mul, hcard, mul_comm]
     congr 1
     refine Nat.card_congr (Equiv.subtypeEquivRight fun F => ?_)
-    have := pairCount_le F.2
+    have := pairCount_le F.property
     omega
 
 end DescriptiveComplexity

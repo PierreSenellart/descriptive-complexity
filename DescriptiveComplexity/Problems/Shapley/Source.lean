@@ -36,38 +36,38 @@ namespace ShapleyKnap
 variable {A : Type} [Language.binWeights.Structure A]
 
 /-- The total weight of a set of items. -/
-noncomputable def wsum (S : Finset (Itm A)) : ℕ := ∑ x ∈ S, BWWeight x.1
+noncomputable def wsum (S : Finset (Itm A)) : ℕ := ∑ x ∈ S, BWWeight x.val
 
 open Classical in
 /-- The sets of items of weight the target, as a predicate on the
 universe, are the sets of items. -/
 noncomputable def knapEquiv [Finite A] (hlin : IsLinOrd (BWLe (A := A))) [Fintype (Itm A)] :
     {S : A → Prop // KnapsackSol A S} ≃ {S : Finset (Itm A) // wsum S = BWTarget A} where
-  toFun S := ⟨Finset.univ.filter fun x => S.1 x.1, by
-    obtain ⟨_, _, hS, hsum⟩ := S.2
+  toFun S := ⟨Finset.univ.filter fun x => S.val x.val, by
+    obtain ⟨_, _, hS, hsum⟩ := S.property
     rw [← hsum, wsum]
-    have : {i : A | S.1 i} = Subtype.val '' ((Finset.univ.filter fun x : Itm A => S.1 x.1) :
+    have : {i : A | S.val i} = Subtype.val '' ((Finset.univ.filter fun x : Itm A => S.val x.val) :
         Set (Itm A)) := by
       ext a
       simp only [Set.mem_ofPred_eq, Finset.coe_filter, Finset.mem_univ, true_and, Set.mem_image,
         Subtype.exists, exists_and_right, exists_eq_right]
       exact ⟨fun h => ⟨hS a h, h⟩, fun ⟨_, h⟩ => h⟩
     rw [this, finsum_mem_image Subtype.val_injective.injOn, finsum_mem_coe_finset]⟩
-  invFun S := ⟨fun a => ∃ h : BWItem a, (⟨a, h⟩ : Itm A) ∈ S.1, by
+  invFun S := ⟨fun a => ∃ h : BWItem a, (⟨a, h⟩ : Itm A) ∈ S.val, by
     refine ⟨inferInstance, hlin, fun i ⟨h, _⟩ => h, ?_⟩
-    refine Eq.trans ?_ S.2
+    refine Eq.trans ?_ S.property
     rw [wsum]
-    have : {i : A | ∃ h : BWItem i, (⟨i, h⟩ : Itm A) ∈ S.1} =
-        Subtype.val '' (S.1 : Set (Itm A)) := by
+    have : {i : A | ∃ h : BWItem i, (⟨i, h⟩ : Itm A) ∈ S.val} =
+        Subtype.val '' (S.val : Set (Itm A)) := by
       ext a
       simp
     rw [this, finsum_mem_image Subtype.val_injective.injOn, finsum_mem_coe_finset]⟩
   left_inv S := Subtype.ext (funext fun a => propext (by
     simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-    exact ⟨fun ⟨_, h⟩ => h, fun h => ⟨S.2.2.2.1 a h, h⟩⟩))
+    exact ⟨fun ⟨_, h⟩ => h, fun h => ⟨S.property.2.2.1 a h, h⟩⟩))
   right_inv S := Subtype.ext (Finset.ext fun x => by
     simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-    exact ⟨fun ⟨_, h⟩ => h, fun h => ⟨x.2, h⟩⟩)
+    exact ⟨fun ⟨_, h⟩ => h, fun h => ⟨x.property, h⟩⟩)
 
 /-- **#Knapsack counts sets of items.** -/
 theorem sharpKnapsack_eq_card [Finite A] (hlin : IsLinOrd (BWLe (A := A))) [Fintype (Itm A)] :
@@ -77,7 +77,7 @@ theorem sharpKnapsack_eq_card [Finite A] (hlin : IsLinOrd (BWLe (A := A))) [Fint
 
 theorem sharpKnapsack_of_not_lin (hlin : ¬IsLinOrd (BWLe (A := A))) : SharpKnapsack A = 0 := by
   change Nat.card {S : A → Prop // KnapsackSol A S} = 0
-  have : IsEmpty {S : A → Prop // KnapsackSol A S} := ⟨fun S => hlin S.2.2.1⟩
+  have : IsEmpty {S : A → Prop // KnapsackSol A S} := ⟨fun S => hlin S.property.2.1⟩
   exact Nat.card_of_isEmpty
 
 /-! ### The unknowns -/
@@ -194,7 +194,7 @@ theorem count_eq_unk [Finite A] [Nonempty A] [LinearOrder A] {q : A} {N : ℕ}
   · have h0 : SharpShapleyShubik (SPt A q) = 0 := by
       rw [sharpShapleyShubik_apply]
       have : IsEmpty {F : SPt A q → SPt A q → Prop // ShapleyOrder (SPt A q) F} :=
-        ⟨fun F => hlin (isLinOrd_of_spLe F.2.1.2.1)⟩
+        ⟨fun F => hlin (isLinOrd_of_spLe F.property.1.2.1)⟩
       exact Nat.card_of_isEmpty
     rw [h0]
     simp [unk, emp, hlin]

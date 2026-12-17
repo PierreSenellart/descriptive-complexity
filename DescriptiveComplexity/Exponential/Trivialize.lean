@@ -122,7 +122,7 @@ private def trivPt (p : X.Point A) : X.trivialize.Map A :=
 
 /-- The inclusion of the original universe into the trivialized one. -/
 private def trivIncl (p : X.Map A) : X.trivialize.Map A :=
-  trivPt p.1
+  trivPt p.val
 
 private theorem trivIncl_injective : Function.Injective (trivIncl (X := X) (A := A)) := by
   intro p q h
@@ -132,9 +132,9 @@ private theorem trivIncl_injective : Function.Injective (trivIncl (X := X) (A :=
 /-- **The mark holds exactly of the old points.** -/
 private theorem relMap_realSym (q : X.trivialize.Map A) :
     (@RelMap X.trivialize.E (X.trivialize.Map A) (X.trivialize.mapStructure A) 1
-        X.realSym ![q] ↔ DomHolds (X := X) q.1) := by
+        X.realSym ![q] ↔ DomHolds (X := X) q.val) := by
   rw [relMap_map]
-  exact realize_rep1LHom _ (X.dom q.1.1)
+  exact realize_rep1LHom _ (X.dom q.val.1)
 
 /-- **The relations are unchanged**: a relation of the original vocabulary holds
 of included points exactly when it held of them. -/
@@ -150,7 +150,7 @@ private theorem exists_trivIncl_iff (q : X.trivialize.Map A) :
       @RelMap X.trivialize.E (X.trivialize.Map A) (X.trivialize.mapStructure A) 1
         X.realSym ![q] := by
   rw [relMap_realSym]
-  exact ⟨fun ⟨p, hp⟩ => hp ▸ p.2, fun h => ⟨⟨q.1, h⟩, rfl⟩⟩
+  exact ⟨fun ⟨p, hp⟩ => hp ▸ p.property, fun h => ⟨⟨q.val, h⟩, rfl⟩⟩
 
 variable [Finite A] [Nonempty A]
 

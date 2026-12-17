@@ -61,11 +61,11 @@ def sideStructure (V : A → Prop) (E : A → A → Prop) : Language.graph.Struc
   funMap f := isEmptyElim f
   RelMap {n} r :=
     match n, r with
-    | _, .adj => fun w => E (w 0).1 (w 1).1
+    | _, .adj => fun w => E (w 0).val (w 1).val
 
 @[simp]
 theorem sideStructure_adj (V : A → Prop) (E : A → A → Prop) (x y : {x : A // V x}) :
-    (sideStructure V E).RelMap Language.adj ![x, y] ↔ E x.1 y.1 :=
+    (sideStructure V E).RelMap Language.adj ![x, y] ↔ E x.val y.val :=
   Iff.rfl
 
 /-- An isomorphism of the two sides, as structures over the language of
@@ -137,35 +137,36 @@ Registered in the Lax archive as
 theorem relIsoOn_iff_equiv (PV HV : A → Prop) (PE HE : A → A → Prop) :
     RelIsoOn PV HV PE HE ↔
       ∃ e : {x : A // PV x} ≃ {y : A // HV y},
-        ∀ x y : {x : A // PV x}, PE x.1 y.1 ↔ HE (e x).1 (e y).1 := by
+        ∀ x y : {x : A // PV x}, PE x.val y.val ↔ HE (e x).val (e y).val := by
   classical
   constructor
   · rintro ⟨f, hmaps, hinj, hsurj, hedge⟩
-    have hbij : Function.Bijective fun x : {x : A // PV x} => (⟨f x.1, hmaps x.1 x.2⟩ :
+    have hbij : Function.Bijective fun x : {x : A // PV x} => (⟨f x.val, hmaps x.val x.property⟩ :
         {y : A // HV y}) := by
       constructor
-      · exact fun x y hxy => Subtype.ext (hinj x.1 y.1 x.2 y.2 (congrArg Subtype.val hxy))
+      · exact fun x y hxy =>
+          Subtype.ext (hinj x.val y.val x.property y.property (congrArg Subtype.val hxy))
       · rintro ⟨y, hy⟩
         obtain ⟨x, hx, hfx⟩ := hsurj y hy
         exact ⟨⟨x, hx⟩, Subtype.ext hfx⟩
-    exact ⟨Equiv.ofBijective _ hbij, fun x y => hedge x.1 y.1 x.2 y.2⟩
+    exact ⟨Equiv.ofBijective _ hbij, fun x y => hedge x.val y.val x.property y.property⟩
   · rintro ⟨e, hedge⟩
-    refine ⟨fun x => if h : PV x then (e ⟨x, h⟩).1 else x, fun x hx => ?_,
+    refine ⟨fun x => if h : PV x then (e ⟨x, h⟩).val else x, fun x hx => ?_,
       fun x y hx hy hxy => ?_, fun y hy => ?_, fun x y hx hy => ?_⟩
-    · change HV (if h : PV x then (e ⟨x, h⟩).1 else x)
+    · change HV (if h : PV x then (e ⟨x, h⟩).val else x)
       rw [dite_eq_left hx]
-      exact (e ⟨x, hx⟩).2
-    · have hxy' : (if h : PV x then (e ⟨x, h⟩).1 else x) =
-          if h : PV y then (e ⟨y, h⟩).1 else y := hxy
+      exact (e ⟨x, hx⟩).property
+    · have hxy' : (if h : PV x then (e ⟨x, h⟩).val else x) =
+          if h : PV y then (e ⟨y, h⟩).val else y := hxy
       rw [dite_eq_left hx, dite_eq_left hy] at hxy'
       exact congrArg Subtype.val (e.injective (Subtype.ext hxy'))
     · obtain ⟨z, hz⟩ : ∃ z : {x : A // PV x}, e z = ⟨y, hy⟩ :=
         ⟨e.symm ⟨y, hy⟩, e.apply_symm_apply _⟩
-      refine ⟨z.1, z.2, ?_⟩
-      change (if h : PV z.1 then (e ⟨z.1, h⟩).1 else z.1) = y
-      rw [dite_eq_left z.2, Subtype.coe_eta, hz]
-    · change PE x y ↔ HE (if h : PV x then (e ⟨x, h⟩).1 else x)
-        (if h : PV y then (e ⟨y, h⟩).1 else y)
+      refine ⟨z.val, z.property, ?_⟩
+      change (if h : PV z.val then (e ⟨z.val, h⟩).val else z.val) = y
+      rw [dite_eq_left z.property, Subtype.coe_eta, hz]
+    · change PE x y ↔ HE (if h : PV x then (e ⟨x, h⟩).val else x)
+        (if h : PV y then (e ⟨y, h⟩).val else y)
       rw [dite_eq_left hx, dite_eq_left hy]
       exact hedge ⟨x, hx⟩ ⟨y, hy⟩
 

@@ -262,7 +262,7 @@ private theorem occPair_of_coe {o : Occ A} {c : A} (hc : o.c = c) : occPair o = 
 
 theorem occDom_occTag (o : Occ A) :
     OccDom (occTag o).1 (occTag o).2 (occPair o).1 (occPair o).2 := by
-  rcases o.2 with ⟨hb, hx⟩ | ⟨c, hc, h⟩
+  rcases o.property with ⟨hb, hx⟩ | ⟨c, hc, h⟩
   · rw [occTag_of_bot hb, occPair_of_bot hb]
     exact ⟨rfl, hx⟩
   · rw [occTag_of_coe hc, occPair_of_coe hc]
@@ -272,7 +272,7 @@ theorem occOf_occTag (o : Occ A) :
     occOf (occTag o).1 (occTag o).2 (occPair o).1 (occPair o).2 (occDom_occTag o) = o := by
   refine Occ.ext ?_ rfl rfl
   rw [occOf_c]
-  rcases o.2 with ⟨hb, _⟩ | ⟨c, hc, _⟩
+  rcases o.property with ⟨hb, _⟩ | ⟨c, hc, _⟩
   · rw [occTag_of_bot hb, occPair_of_bot hb]
     exact hb.symm
   · rw [occTag_of_coe hc, occPair_of_coe hc]
@@ -320,16 +320,16 @@ def nodePair (n : Node A) : A × A :=
   match n with
   | Sum.inl o => occPair o
   | Sum.inr (Sum.inl o) => occPair o
-  | Sum.inr (Sum.inr (Sum.inl c)) => (c.1, c.1)
-  | Sum.inr (Sum.inr (Sum.inr x)) => (x.1, x.1)
+  | Sum.inr (Sum.inr (Sum.inl c)) => (c.val, c.val)
+  | Sum.inr (Sum.inr (Sum.inr x)) => (x.val, x.val)
 
 private theorem nodeDom_nodeTag
     (n : Node A) : NodeDom (nodeTag n) (nodePair n).1 (nodePair n).2 := by
   rcases n with o | o | c | x
   · exact occDom_occTag o
   · exact occDom_occTag o
-  · exact ⟨c.2, rfl⟩
-  · exact ⟨x.2, rfl⟩
+  · exact ⟨c.property, rfl⟩
+  · exact ⟨x.property, rfl⟩
 
 private theorem nodeOf_nodeTag (n : Node A) :
     nodeOf (nodeTag n) (nodePair n).1 (nodePair n).2 (nodeDom_nodeTag n) = n := by
@@ -831,14 +831,14 @@ instance [Finite A] : Finite (Level A) := levelsInterp.mapRel_finite A
 
 noncomputable instance [Finite A] : Fintype (Level A) := Fintype.ofFinite _
 
-theorem levelDom_of (ℓ : Level A) : LevelDom ℓ.1.1 (ℓ.1.2 0) (ℓ.1.2 1) :=
-  realize_levelDomF.mp ℓ.2
+theorem levelDom_of (ℓ : Level A) : LevelDom ℓ.val.1 (ℓ.val.2 0) (ℓ.val.2 1) :=
+  realize_levelDomF.mp ℓ.property
 
 /-- A level, from its tag and its pair. -/
 def mkLevel (t : LevelTag) (c x : A) (h : LevelDom t c x) : Level A :=
   ⟨(t, ![c, x]), realize_levelDomF.mpr h⟩
 
-theorem mkLevel_eq (ℓ : Level A) : mkLevel ℓ.1.1 (ℓ.1.2 0) (ℓ.1.2 1) (levelDom_of ℓ) = ℓ :=
+theorem mkLevel_eq (ℓ : Level A) : mkLevel ℓ.val.1 (ℓ.val.2 0) (ℓ.val.2 1) (levelDom_of ℓ) = ℓ :=
   Subtype.ext (Prod.ext rfl (funext fun j => by fin_cases j <;> rfl))
 
 /-- The extra level, for nonempty instances. -/
@@ -922,9 +922,9 @@ private theorem realize_levelMinF {t : LevelTag} {c x : α} (h : LevelDom t (v c
   simp only [levelMinF, Formula.realize_iInf, Formula.realize_iAlls, Formula.realize_imp]
   constructor
   · intro H ℓ
-    have hd : LevelDom ℓ.1.1 (ℓ.1.2 0) (ℓ.1.2 1) := levelDom_of ℓ
-    have := H ℓ.1.1 ℓ.1.2 (realize_levelDomF.mpr hd)
-    rw [realize_levelLeF (v := Sum.elim v ℓ.1.2) (c := Sum.inl c) (x := Sum.inl x)
+    have hd : LevelDom ℓ.val.1 (ℓ.val.2 0) (ℓ.val.2 1) := levelDom_of ℓ
+    have := H ℓ.val.1 ℓ.val.2 (realize_levelDomF.mpr hd)
+    rw [realize_levelLeF (v := Sum.elim v ℓ.val.2) (c := Sum.inl c) (x := Sum.inl x)
       (c' := Sum.inr 0) (x' := Sum.inr 1) h hd] at this
     exact mkLevel_eq ℓ ▸ this
   · intro H t' w hw
@@ -939,9 +939,9 @@ private theorem realize_levelMaxF {t : LevelTag} {c x : α} (h : LevelDom t (v c
   simp only [levelMaxF, Formula.realize_iInf, Formula.realize_iAlls, Formula.realize_imp]
   constructor
   · intro H ℓ
-    have hd : LevelDom ℓ.1.1 (ℓ.1.2 0) (ℓ.1.2 1) := levelDom_of ℓ
-    have := H ℓ.1.1 ℓ.1.2 (realize_levelDomF.mpr hd)
-    rw [realize_levelLeF (v := Sum.elim v ℓ.1.2) (c := Sum.inr 0) (x := Sum.inr 1)
+    have hd : LevelDom ℓ.val.1 (ℓ.val.2 0) (ℓ.val.2 1) := levelDom_of ℓ
+    have := H ℓ.val.1 ℓ.val.2 (realize_levelDomF.mpr hd)
+    rw [realize_levelLeF (v := Sum.elim v ℓ.val.2) (c := Sum.inr 0) (x := Sum.inr 1)
       (c' := Sum.inl c) (x' := Sum.inl x) hd h] at this
     exact mkLevel_eq ℓ ▸ this
   · intro H t' w hw
@@ -961,11 +961,11 @@ theorem realize_levelCovF {t t' : LevelTag} {c x c' x' : α} (h : LevelDom t (v 
   refine and_congr_right fun _ => ?_
   constructor
   · intro H ℓ hlt hlt'
-    refine H ⟨ℓ.1.1, ℓ.1.2, realize_levelDomF.mpr (levelDom_of ℓ), ?_, ?_⟩
-    · rw [realize_levelLtF (v := Sum.elim v ℓ.1.2) (c := Sum.inl c) (x := Sum.inl x)
+    refine H ⟨ℓ.val.1, ℓ.val.2, realize_levelDomF.mpr (levelDom_of ℓ), ?_, ?_⟩
+    · rw [realize_levelLtF (v := Sum.elim v ℓ.val.2) (c := Sum.inl c) (x := Sum.inl x)
         (c' := Sum.inr 0) (x' := Sum.inr 1) h (levelDom_of ℓ)]
       exact mkLevel_eq ℓ ▸ hlt
-    · rw [realize_levelLtF (v := Sum.elim v ℓ.1.2) (c := Sum.inr 0) (x := Sum.inr 1)
+    · rw [realize_levelLtF (v := Sum.elim v ℓ.val.2) (c := Sum.inr 0) (x := Sum.inr 1)
         (c' := Sum.inl c') (x' := Sum.inl x') (levelDom_of ℓ) h']
       exact mkLevel_eq ℓ ▸ hlt'
   · rintro H ⟨t'', w, hw, h1, h2⟩

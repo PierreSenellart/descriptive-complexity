@@ -102,11 +102,11 @@ theorem leCount_sumLex (S₁ : T₁ → T₁ → Prop) (S₂ : T₂ → T₂ →
   rw [← Nat.card_prod]
   refine Nat.card_congr
     { toFun := fun F =>
-        (⟨fun a b => F.1 (Sum.inl a) (Sum.inl b),
-            F.2.comap Sum.inl_injective fun _ _ h => Sum.Lex.inl h⟩,
-          ⟨fun a b => F.1 (Sum.inr a) (Sum.inr b),
-            F.2.comap Sum.inr_injective fun _ _ h => Sum.Lex.inr h⟩)
-      invFun := fun x => ⟨Sum.Lex x.1.1 x.2.1, isLinExt_sumLex x.1.2 x.2.2⟩
+        (⟨fun a b => F.val (Sum.inl a) (Sum.inl b),
+            F.property.comap Sum.inl_injective fun _ _ h => Sum.Lex.inl h⟩,
+          ⟨fun a b => F.val (Sum.inr a) (Sum.inr b),
+            F.property.comap Sum.inr_injective fun _ _ h => Sum.Lex.inr h⟩)
+      invFun := fun x => ⟨Sum.Lex x.1.val x.2.val, isLinExt_sumLex x.1.property x.2.property⟩
       left_inv := ?_
       right_inv := ?_ }
   · rintro ⟨F, hF⟩
@@ -140,9 +140,9 @@ theorem leCount_initial {E : Type} [Finite E] (X : Set E) :
   · exact ⟨fun h => (Sum.lex_inl_inl.1 h).elim, fun h => (h.2 (by simp)).elim⟩
   · refine ⟨fun _ => ⟨by simp, ?_⟩, fun _ => Sum.Lex.sep a b⟩
     rw [Equiv.Set.sumCompl_apply_inr]
-    exact b.2
-  · exact ⟨fun h => (Sum.lex_inr_inl h).elim, fun h => (a.2 (by simpa using h.1)).elim⟩
-  · exact ⟨fun h => (Sum.lex_inr_inr.1 h).elim, fun h => (a.2 (by simpa using h.1)).elim⟩
+    exact b.property
+  · exact ⟨fun h => (Sum.lex_inr_inl h).elim, fun h => (a.property (by simpa using h.1)).elim⟩
+  · exact ⟨fun h => (Sum.lex_inr_inr.1 h).elim, fun h => (a.property (by simpa using h.1)).elim⟩
 
 /-! ### The positions of the tops of a layered relation -/
 
@@ -311,7 +311,7 @@ private theorem Layered.leCountOn_mul_finprod_topPos [Finite T] (L : Layered S T
 /-- **The count times the positions of the tops is the factorial of the size.** -/
 theorem Layered.leCount_mul_prod_topPos [Finite T] (L : Layered S Top)
     (hlow : ∀ b, ¬Top b → ∃ k, S b k) :
-    leCount S * ∏ᶠ k : {k : T // Top k}, topPos S Top k.1 = (Nat.card T).factorial := by
+    leCount S * ∏ᶠ k : {k : T // Top k}, topPos S Top k.val = (Nat.card T).factorial := by
   have main := L.leCountOn_mul_finprod_topPos _ Set.univ rfl (fun _ _ _ _ => trivial)
     fun b _ hb => (hlow b hb).imp fun _ h => ⟨trivial, h⟩
   rw [leCountOn_univ, Set.ncard_univ] at main
@@ -328,7 +328,7 @@ theorem Layered.leCount_eq_prod [Finite T] (L : Layered S Top)
       ∏ x ∈ Finset.Icc 1 (Nat.card T) with ¬∃ k, Top k ∧ topPos S Top k = x, x := by
   obtain ⟨tops, htops⟩ : ∃ tops : Finset T, ∀ k, k ∈ tops ↔ Top k :=
     ⟨(Set.toFinite {k | Top k}).toFinset, fun k => by simp⟩
-  have hprod : ∏ᶠ k : {k : T // Top k}, topPos S Top k.1 =
+  have hprod : ∏ᶠ k : {k : T // Top k}, topPos S Top k.val =
       ∏ x ∈ tops.image (topPos S Top), x := by
     rw [Finset.prod_image fun a ha b hb h =>
         L.topPos_injective ((htops a).1 ha) ((htops b).1 hb) h,

@@ -354,13 +354,13 @@ private theorem realize_naeFalseKernel {A : Type} [Language.sat.Structure A]
     (@Sentence.Realize satSOLang A
         (@sumStructure _ _ A _ (satAssignBlock.structure ρ)) naeFalseKernel) ↔
       ∀ c : A, RelMap satIsClause ![c] → ∃ x : A,
-        (RelMap satPosIn ![c, x] ∧ ¬ρ satNuSym.1 fun _ => x) ∨
-          (RelMap satNegIn ![c, x] ∧ ρ satNuSym.1 fun _ => x) := by
+        (RelMap satPosIn ![c, x] ∧ ¬ρ satNuSym.val fun _ => x) ∨
+          (RelMap satNegIn ![c, x] ∧ ρ satNuSym.val fun _ => x) := by
   let := satAssignBlock.structure ρ
   have hsub : ∀ (w : Fin 1 → A),
-      RelMap (L := satSOLang) (M := A) kNuSym w ↔ ρ satNuSym.1 fun _ => w 0 := by
+      RelMap (L := satSOLang) (M := A) kNuSym w ↔ ρ satNuSym.val fun _ => w 0 := by
     intro w
-    change ρ satNuSym.1 _ ↔ ρ satNuSym.1 _
+    change ρ satNuSym.val _ ↔ ρ satNuSym.val _
     exact iff_of_eq (congrArg _ (funext fun j => congrArg w (Subsingleton.elim _ _)))
   rw [naeFalseKernel]
   simp only [Sentence.Realize, Formula.realize_iAlls, Formula.realize_imp,
@@ -384,11 +384,11 @@ private theorem realize_naeKernel {A : Type} [Language.sat.Structure A]
     (@Sentence.Realize satSOLang A
         (@sumStructure _ _ A _ (satAssignBlock.structure ρ)) naeKernel) ↔
       (∀ c : A, RelMap satIsClause ![c] → ∃ x : A,
-        (RelMap satPosIn ![c, x] ∧ ρ satNuSym.1 fun _ => x) ∨
-          (RelMap satNegIn ![c, x] ∧ ¬ρ satNuSym.1 fun _ => x)) ∧
+        (RelMap satPosIn ![c, x] ∧ ρ satNuSym.val fun _ => x) ∨
+          (RelMap satNegIn ![c, x] ∧ ¬ρ satNuSym.val fun _ => x)) ∧
       ∀ c : A, RelMap satIsClause ![c] → ∃ x : A,
-        (RelMap satPosIn ![c, x] ∧ ¬ρ satNuSym.1 fun _ => x) ∨
-          (RelMap satNegIn ![c, x] ∧ ρ satNuSym.1 fun _ => x) := by
+        (RelMap satPosIn ![c, x] ∧ ¬ρ satNuSym.val fun _ => x) ∨
+          (RelMap satNegIn ![c, x] ∧ ρ satNuSym.val fun _ => x) := by
   rw [naeKernel]
   simp only [Sentence.Realize, Formula.realize_inf]
   exact and_congr (realize_satKernel ρ) (realize_naeFalseKernel ρ)
@@ -405,7 +405,7 @@ theorem naeSat_sigmaSODefinable : SigmaSODefinable 1 NAESAT := by
       (realize_naeKernel _).mpr ⟨fun c hc => (hν c hc).1, fun c hc => (hν c hc).2⟩⟩
   · rintro ⟨ρ, hρ⟩
     obtain ⟨h₁, h₂⟩ := (realize_naeKernel ρ).mp hρ
-    exact ⟨fun x => ρ satNuSym.1 fun _ => x, fun c hc => ⟨h₁ c hc, h₂ c hc⟩⟩
+    exact ⟨fun x => ρ satNuSym.val fun _ => x, fun c hc => ⟨h₁ c hc, h₂ c hc⟩⟩
 
 end SigmaOne
 

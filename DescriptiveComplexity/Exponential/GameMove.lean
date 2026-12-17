@@ -60,7 +60,7 @@ def moveFstLHom :
   onRelation {_} r :=
     match r with
     | Sum.inl s => Sum.inl (Sum.inl s)
-    | Sum.inr s => Sum.inl (Sum.inr ⟨Sum.inr s.1, s.2⟩)
+    | Sum.inr s => Sum.inl (Sum.inr ⟨Sum.inr s.val, s.property⟩)
 
 /-- A sentence about one assignment of `C`, read in the **second** copy of a
 move – the state the move enters. -/
@@ -74,7 +74,7 @@ def moveSndLHom :
   onRelation {_} r :=
     match r with
     | Sum.inl s => Sum.inl (Sum.inl s)
-    | Sum.inr s => Sum.inr ⟨Sum.inr s.1, s.2⟩
+    | Sum.inr s => Sum.inr ⟨Sum.inr s.val, s.property⟩
 
 variable {L C T} {A : Type} [instL : L.Structure A] [LinearOrder A]
 
@@ -198,7 +198,7 @@ noncomputable def varPairAgreeS (i j : C.ι) (h : C.arity j = C.arity i) :
 /-- **The listed variables are moved into place by the move.** -/
 noncomputable def varsPairAgreeS (ps : List ({p : C.ι × C.ι // C.arity p.2 = C.arity p.1})) :
     (((L.sum Language.order).sum (C.withTag T).lang).sum (C.withTag T).lang).Sentence :=
-  listInf (ps.map fun p => varPairAgreeS L C T p.1.1 p.1.2 p.2)
+  listInf (ps.map fun p => varPairAgreeS L C T p.val.1 p.val.2 p.property)
 
 variable {L C T}
 
@@ -222,17 +222,17 @@ private theorem realize_varsPairAgreeS (σ τ : (C.withTag T).Assignment A)
     (@Sentence.Realize _ A
         (@SOBlock.structure₂ (L.sum Language.order) (C.withTag T) A
           (@sumOrderStructure L A instL _) σ τ) (varsPairAgreeS L C T ps) ↔
-      ∀ p ∈ ps, ∀ x : Fin (C.arity p.1.1) → A,
-        σ (Sum.inr p.1.1) x ↔ τ (Sum.inr p.1.2) fun k => x (Fin.cast p.2 k)) := by
+      ∀ p ∈ ps, ∀ x : Fin (C.arity p.val.1) → A,
+        σ (Sum.inr p.val.1) x ↔ τ (Sum.inr p.val.2) fun k => x (Fin.cast p.property k)) := by
   let := @SOBlock.structure₂ (L.sum Language.order) (C.withTag T) A
     (@sumOrderStructure L A instL _) σ τ
   rw [varsPairAgreeS, Sentence.Realize, realize_listInf]
   constructor
   · intro hh p hp
-    exact (realize_varPairAgreeS σ τ p.1.1 p.1.2 p.2).mp
+    exact (realize_varPairAgreeS σ τ p.val.1 p.val.2 p.property).mp
       (hh _ (List.mem_map.mpr ⟨p, hp, rfl⟩))
   · intro hh ψ hψ
     obtain ⟨p, hp, rfl⟩ := List.mem_map.mp hψ
-    exact (realize_varPairAgreeS σ τ p.1.1 p.1.2 p.2).mpr (hh p hp)
+    exact (realize_varPairAgreeS σ τ p.val.1 p.val.2 p.property).mpr (hh p hp)
 
 end DescriptiveComplexity

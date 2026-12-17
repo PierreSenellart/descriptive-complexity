@@ -212,7 +212,7 @@ theorem wideRegAccept_of_out_of_rules
       (P' := NexPh (Option dt.KIx) (EvalPh dt.nv dt.PMF)),
       (fun _ => False) ≠ (dt.regLaid hlin hR.le).cell u := by
     intro u hc
-    obtain ⟨w, hw⟩ := wmRegSeg_nonempty hlin u.2
+    obtain ⟨w, hw⟩ := wmRegSeg_nonempty hlin u.property
     exact (congrFun hc w ▸ hw : ((fun _ => False) : Univ A
       (R')
       (NexPh (Option dt.KIx) (EvalPh dt.nv dt.PMF)) dt.KIx dt.dd → Prop) w).elim

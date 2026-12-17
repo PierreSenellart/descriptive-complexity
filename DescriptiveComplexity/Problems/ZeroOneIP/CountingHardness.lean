@@ -42,11 +42,12 @@ subset-sum instance**, bijectively. -/
 def solEquiv {a₀ : A} (ha₀ : IsBot a₀) :
     {S : A → Prop // KnapsackSol A S} ≃
       {x : ipInterp.Map A → Prop // ZeroOneSol (ipInterp.Map A) x} where
-  toFun S := ⟨colsOf S.1, ipInterp.map_finite A, isLinOrd_ipLe S.2.2.1,
-    (zeroOneSol_colsOf S.2.2.2.1 S.2.2.2.2).1, (zeroOneSol_colsOf S.2.2.2.1 S.2.2.2.2).2⟩
-  invFun x := ⟨itemsOfCols x.1, ‹Finite A›, isLinOrd_bwLe_of_ipLe x.2.2.1,
-    (subsetSum_itemsOfCols ha₀ x.2.2.2.1 x.2.2.2.2).1,
-    (subsetSum_itemsOfCols ha₀ x.2.2.2.1 x.2.2.2.2).2⟩
+  toFun S := ⟨colsOf S.val, ipInterp.map_finite A, isLinOrd_ipLe S.property.2.1,
+    (zeroOneSol_colsOf S.property.2.2.1 S.property.2.2.2).1,
+      (zeroOneSol_colsOf S.property.2.2.1 S.property.2.2.2).2⟩
+  invFun x := ⟨itemsOfCols x.val, ‹Finite A›, isLinOrd_bwLe_of_ipLe x.property.2.1,
+    (subsetSum_itemsOfCols ha₀ x.property.2.2.1 x.property.2.2.2).1,
+    (subsetSum_itemsOfCols ha₀ x.property.2.2.1 x.property.2.2.2).2⟩
   left_inv := fun _ => rfl
   right_inv := by
     rintro ⟨x, hx⟩

@@ -100,11 +100,11 @@ noncomputable def knapsackEquiv :
         @Sentence.Realize ksSOLang A
           (@sumStructure _ _ A _ (knapsackGuessBlock.structure ρ)) sharpKnapsackKernel} ≃
       {S : A → Prop // KnapsackSol A S} where
-  toFun ρ := ⟨fun i => ρ.1 .sel ![i],
-    knapsackSol_of_cert ((realize_sharpKnapsackKernel ρ.1).mp ρ.2)⟩
-  invFun S := ⟨certOfWalk S.1 (exists_knapsackCert S.2).choose
-      (exists_knapsackCert S.2).choose_spec.choose,
-    (realize_sharpKnapsackKernel _).mpr (exists_knapsackCert S.2).choose_spec.choose_spec.2⟩
+  toFun ρ := ⟨fun i => ρ.val .sel ![i],
+    knapsackSol_of_cert ((realize_sharpKnapsackKernel ρ.val).mp ρ.property)⟩
+  invFun S := ⟨certOfWalk S.val (exists_knapsackCert S.property).choose
+      (exists_knapsackCert S.property).choose_spec.choose,
+    (realize_sharpKnapsackKernel _).mpr (exists_knapsackCert S.property).choose_spec.choose_spec.2⟩
   left_inv := by
     rintro ⟨ρ, hρ⟩
     have hcert := (realize_sharpKnapsackKernel ρ).mp hρ
@@ -153,8 +153,8 @@ noncomputable def SharpKnapsack : CountingProblem Language.binWeights where
       rw [← Nat.card_congr (knapsackEquiv A), ← Nat.card_congr (knapsackEquiv B)]
       exact witnessCount_iso knapsackGuessBlock sharpKnapsackKernel e
     · have hB : ¬Finite B := fun h => hfin (Finite.of_equiv B e.toEquiv.symm)
-      have hA0 : IsEmpty {S : A → Prop // KnapsackSol A S} := ⟨fun S => hfin S.2.1⟩
-      have hB0 : IsEmpty {S : B → Prop // KnapsackSol B S} := ⟨fun S => hB S.2.1⟩
+      have hA0 : IsEmpty {S : A → Prop // KnapsackSol A S} := ⟨fun S => hfin S.property.1⟩
+      have hB0 : IsEmpty {S : B → Prop // KnapsackSol B S} := ⟨fun S => hB S.property.1⟩
       rw [Nat.card_of_isEmpty, Nat.card_of_isEmpty]
 
 private theorem sharpKnapsack_apply (A : Type) [Language.binWeights.Structure A] :

@@ -48,7 +48,7 @@ variable {M N : Type} [L.Structure M] [L.Structure N]
 
 /-- The fact `t` read at a tuple of `j + 1` points. -/
 def NewAtom.Holds {j : ℕ} (t : NewAtom L j) (x : Fin (j + 1) → M) : Prop :=
-  RelMap t.1.1.2 fun p => x (t.1.2 p)
+  RelMap t.val.1.2 fun p => x (t.val.2 p)
 
 /-- **The `k`-th extension axiom**: every extension of a tuple of fewer than
 `k` distinct elements by one point is realized outside the tuple. -/

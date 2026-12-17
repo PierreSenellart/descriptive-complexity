@@ -84,7 +84,7 @@ theorem defines_base (φ : (K.sum Language.order).Formula α) :
 /-- **A relation of the tower**, at given variables. -/
 theorem defines_rel {r : ℕ} (j : e.B.lang.Relations r) (xs : Fin r → α) :
     Defines SwEnv.A (strOf (e := e) (B := B)) fun x v =>
-      e.inflLimit x.A j.1 fun k => v (xs (Fin.cast j.2 k)) :=
+      e.inflLimit x.A j.val fun k => v (xs (Fin.cast j.property k)) :=
   (defines_tower (ctxAt j xs)).congr fun _ _ => Iff.rfl
 
 /-- The lexicographic order of tuples. -/

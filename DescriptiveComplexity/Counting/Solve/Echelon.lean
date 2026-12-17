@@ -6,6 +6,7 @@ Authors: Pierre Senellart
 module
 
 public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+import Mathlib.Data.Set.Finite.Lemmas
 public import DescriptiveComplexity.OrderWalk
 import all DescriptiveComplexity.OrderWalk
 

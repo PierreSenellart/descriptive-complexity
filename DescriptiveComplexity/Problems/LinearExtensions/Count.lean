@@ -120,21 +120,21 @@ linear order they induce on the first summand.** -/
 theorem leCount_eq_finsum_restrict {T₁ T₂ : Type} [Finite T₁] [Finite T₂]
     (S : T₁ ⊕ T₂ → T₁ ⊕ T₂ → Prop) :
     leCount S = ∑ᶠ μ : {μ : T₁ → T₁ → Prop // IsLinExt (fun _ _ => False) μ},
-      leCount fun a b => S a b ∨ Sum.LiftRel μ.1 (fun _ _ => False) a b := by
+      leCount fun a b => S a b ∨ Sum.LiftRel μ.val (fun _ _ => False) a b := by
   let _ := Fintype.ofFinite {μ : T₁ → T₁ → Prop // IsLinExt (fun _ _ => False) μ}
   rw [finsum_eq_sum_of_fintype]
   unfold leCount
   rw [← Nat.card_sigma]
   refine Nat.card_congr
     { toFun := fun F =>
-        ⟨⟨fun x y => F.1 (Sum.inl x) (Sum.inl y),
-            F.2.comap Sum.inl_injective fun _ _ h => h.elim⟩,
-          ⟨F.1, F.2.1, F.2.2.1, F.2.2.2.1, ?_⟩⟩
-      invFun := fun x => ⟨x.2.1, x.2.2.mono fun _ _ h => Or.inl h⟩
+        ⟨⟨fun x y => F.val (Sum.inl x) (Sum.inl y),
+            F.property.comap Sum.inl_injective fun _ _ h => h.elim⟩,
+          ⟨F.val, F.property.1, F.property.2.1, F.property.2.2.1, ?_⟩⟩
+      invFun := fun x => ⟨x.2.val, x.2.property.mono fun _ _ h => Or.inl h⟩
       left_inv := fun _ => rfl
       right_inv := ?_ }
   · rintro a b (h | h)
-    · exact F.2.2.2.2 a b h
+    · exact F.property.2.2.2 a b h
     · cases h with
       | inl h => exact h
       | inr h => exact h.elim
@@ -309,8 +309,8 @@ theorem leCount_optRel [Finite T] (S : T → T → Prop) (Y : T → Prop) (c : �
   let _ := Fintype.ofFinite {F : T → T → Prop // IsLinExt S F}
   have hbij : Function.Bijective
       fun x : (F : {F : T → T → Prop // IsLinExt S F}) ×
-          {p : Option T // ∀ b, Y b → optLe F.1 p b} =>
-        (⟨optInsert x.1.1 x.2.1, isLinExt_optInsert x.1.2 x.2.2⟩ :
+          {p : Option T // ∀ b, Y b → optLe F.val p b} =>
+        (⟨optInsert x.1.val x.2.val, isLinExt_optInsert x.1.property x.2.property⟩ :
           {G : Option T → Option T → Prop // IsLinExt (optRel S Y) G}) := by
     constructor
     · rintro ⟨⟨F, hF⟩, ⟨p, hp⟩⟩ ⟨⟨F', hF'⟩, ⟨p', hp'⟩⟩ h
@@ -321,7 +321,7 @@ theorem leCount_optRel [Finite T] (S : T → T → Prop) (Y : T → Prop) (c : �
       exact ⟨⟨⟨F, hF⟩, ⟨p, hp⟩⟩, rfl⟩
   unfold leCount
   rw [← Nat.card_congr (Equiv.ofBijective _ hbij), Nat.card_sigma,
-    Finset.sum_congr rfl fun F _ => hc F.1 F.2, Finset.sum_const, Finset.card_univ,
+    Finset.sum_congr rfl fun F _ => hc F.val F.property, Finset.sum_const, Finset.card_univ,
     Nat.card_eq_fintype_card, smul_eq_mul, Nat.mul_comm]
 
 /-- **Adding a point below a point whose number of predecessors is forced.**
@@ -339,7 +339,7 @@ theorem leCount_optBelow [Finite T] (S : T → T → Prop) (y : T) (r : ℕ)
       (fun o : Option {a : T // F a y} =>
         (match o with
           | none => ⟨some y, fun b hb => Or.inl hb.symm⟩
-          | some a => ⟨some a.1, fun b hb => Or.inr (hb ▸ a.2)⟩ :
+          | some a => ⟨some a.val, fun b hb => Or.inr (hb ▸ a.property)⟩ :
           {p : Option T // ∀ b, b = y → optLe F p b})) := by
     constructor
     · rintro (_ | ⟨a, ha⟩) (_ | ⟨a', ha'⟩) h

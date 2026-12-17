@@ -77,13 +77,13 @@ namespace Occ
 variable (o : Occ A)
 
 /-- The clause of an occurrence, `⊥` for a dummy one. -/
-abbrev c : WithBot A := o.1.1
+abbrev c : WithBot A := o.val.1
 
 /-- The variable of an occurrence. -/
-abbrev x : A := o.1.2.1
+abbrev x : A := o.val.2.1
 
 /-- The sign of an occurrence. -/
-abbrev s : Bool := o.1.2.2
+abbrev s : Bool := o.val.2.2
 
 theorem ext {o o' : Occ A} (hc : o.c = o'.c) (hx : o.x = o'.x) (hs : o.s = o'.s) : o = o' :=
   Subtype.ext (Prod.ext hc (Prod.ext hx hs))
@@ -98,7 +98,7 @@ theorem satOccurs : SatOccurs A o.x := by
     · exact ⟨c', hc, Or.inl h⟩
 
 theorem occIn_of_coe {c : A} (h : o.c = c) : OccIn c o.x o.s := by
-  rcases o.2 with ⟨hb, _⟩ | ⟨c', hc', h'⟩
+  rcases o.property with ⟨hb, _⟩ | ⟨c', hc', h'⟩
   · exact absurd (hb.symm.trans h) WithBot.bot_ne_coe
   · exact WithBot.coe_injective (hc'.symm.trans h) ▸ h'
 
@@ -151,7 +151,7 @@ private theorem hubOf_of_coe {o : Occ A} {c : A} (h : o.c = c) :
 /-- The hub of an occurrence is that of a clause iff the occurrence is in
 the clause. -/
 private theorem hubOf_eq_inl_iff
-    (o : Occ A) (c : {c : A // IsCl c}) : hubOf o = Sum.inl c ↔ o.c = c.1 := by
+    (o : Occ A) (c : {c : A // IsCl c}) : hubOf o = Sum.inl c ↔ o.c = c.val := by
   constructor
   · intro h
     by_cases hb : o.c = ⊥
@@ -160,14 +160,14 @@ private theorem hubOf_eq_inl_iff
     · obtain ⟨c', hc'⟩ := WithBot.ne_bot_iff_exists.mp hb
       rw [hubOf_of_coe hc'.symm] at h
       rw [← hc']
-      exact congrArg (fun c : {c : A // IsCl c} => ((c.1 : A) : WithBot A)) (Sum.inl.inj h)
+      exact congrArg (fun c : {c : A // IsCl c} => ((c.val : A) : WithBot A)) (Sum.inl.inj h)
   · intro h
     rw [hubOf_of_coe h]
 
 /-- The hub of an occurrence is that of a variable iff the occurrence is the
 dummy one of the variable. -/
 private theorem hubOf_eq_inr_iff (o : Occ A) (x : {x : A // SatOccurs A x}) :
-    hubOf o = Sum.inr x ↔ o.c = ⊥ ∧ o.x = x.1 := by
+    hubOf o = Sum.inr x ↔ o.c = ⊥ ∧ o.x = x.val := by
   constructor
   · intro h
     by_cases hb : o.c = ⊥
@@ -198,7 +198,7 @@ theorem mem_chain {x : A} {s : Bool} {c : WithBot A} :
 
 private theorem c_mem_chain (o : Occ A) : o.c ∈ chain o.x o.s := by
   rw [mem_chain]
-  rcases o.2 with ⟨h, _⟩ | ⟨c, hc, h⟩
+  rcases o.property with ⟨h, _⟩ | ⟨c, hc, h⟩
   · exact Or.inl h
   · exact Or.inr ⟨c, hc, h⟩
 
@@ -353,7 +353,7 @@ abbrev Rem (U : Finset (Occ A)) : Type := {n : Node A // n ∉ del U}
 /-- A cycle cover of the base graph with the chosen loops forced: a
 permutation of the remaining nodes along the base edges. -/
 private def Valid (U : Finset (Occ A)) (e : Rem U ≃ Rem U) : Prop :=
-  ∀ n, BaseEdge n.1 (e n).1
+  ∀ n, BaseEdge n.val (e n).val
 
 /-- **A forced cover exists only for a consistent choice.** -/
 private theorem consistent_of_valid {U : Finset (Occ A)} {e : Rem U ≃ Rem U} (he : Valid U e) :
@@ -364,14 +364,14 @@ private theorem consistent_of_valid {U : Finset (Occ A)} {e : Rem U ≃ Rem U} (
     rw [Equiv.apply_symm_apply] at hm
     obtain ⟨o', ho', hn'⟩ := baseEdge_to_trk_iff.mp hm
     rw [nextOcc_injective hn'] at ho'
-    exact (e.symm _).2 (ho' ▸ trk_mem_del.mpr ho)
+    exact (e.symm _).property (ho' ▸ trk_mem_del.mpr ho)
   · have hm := he ⟨trk o, trk_mem_del.not.mpr ho⟩
     rw [baseEdge_trk_iff] at hm
-    exact fun hn => (e _).2 (hm ▸ trk_mem_del.mpr hn)
+    exact fun hn => (e _).property (hm ▸ trk_mem_del.mpr hn)
   · have hm := he ⟨hub h, hub_notMem_del⟩
     obtain ⟨o, ho, hoh⟩ := baseEdge_hub_iff.mp hm
     have hoU : o ∈ U := by
-      have h2 := (e ⟨hub h, hub_notMem_del⟩).2
+      have h2 := (e ⟨hub h, hub_notMem_del⟩).property
       rw [ho] at h2
       exact not_not.mp (spk_mem_del.not.mp h2)
     refine ⟨o, ⟨hoh, hoU⟩, fun o' ⟨hoh', ho'⟩ => ?_⟩
@@ -425,8 +425,8 @@ private theorem valid_unique {U : Finset (Occ A)} {e e' : Rem U ≃ Rem U} (he :
   · exact (baseEdge_spk_iff.mp (he ⟨spk o, hn⟩)).trans (baseEdge_spk_iff.mp (he' ⟨spk o, hn⟩)).symm
   · obtain ⟨o, ho, hoh⟩ := baseEdge_hub_iff.mp (he ⟨hub h, hn⟩)
     obtain ⟨o', ho', hoh'⟩ := baseEdge_hub_iff.mp (he' ⟨hub h, hn⟩)
-    rw [ho, ho', (hU.2.2 h).unique ⟨hoh, not_not.mp (spk_mem_del.not.mp (ho ▸ (e _).2))⟩
-      ⟨hoh', not_not.mp (spk_mem_del.not.mp (ho' ▸ (e' _).2))⟩]
+    rw [ho, ho', (hU.2.2 h).unique ⟨hoh, not_not.mp (spk_mem_del.not.mp (ho ▸ (e _).property))⟩
+      ⟨hoh', not_not.mp (spk_mem_del.not.mp (ho' ▸ (e' _).property))⟩]
 
 open Classical in
 /-- **The term of the XOR sum of a choice**: `1` when the choice is
@@ -434,14 +434,14 @@ consistent, `0` otherwise. -/
 theorem pdel_base (U : Finset (Occ A)) :
     pdel baseM (del U) (del U) = if Consistent U then 1 else 0 := by
   rw [pdel]
-  change bperm (fun a b : Rem U => if BaseEdge a.1 b.1 then (1 : ℤ) else 0) = _
+  change bperm (fun a b : Rem U => if BaseEdge a.val b.val then (1 : ℤ) else 0) = _
   rw [bperm_boole]
   by_cases hU : Consistent U
   · rw [ite_eq_left hU, Nat.cast_eq_one, Fintype.card_eq_one_iff]
     exact ⟨⟨forcedEquiv hU, valid_forcedEquiv hU⟩, fun e =>
-      Subtype.ext (valid_unique e.2 (valid_forcedEquiv hU))⟩
+      Subtype.ext (valid_unique e.property (valid_forcedEquiv hU))⟩
   · rw [ite_eq_right hU, Nat.cast_eq_zero, Fintype.card_eq_zero_iff]
-    exact ⟨fun e => hU (consistent_of_valid e.2)⟩
+    exact ⟨fun e => hU (consistent_of_valid e.property)⟩
 
 /-! ### The XOR sum over all the choices -/
 

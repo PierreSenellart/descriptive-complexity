@@ -136,18 +136,18 @@ def pt {A : Type} [L.Structure A] [LinearOrder A] (t : X.Tag) (ρ : X.B.Assignme
 
 @[simp]
 theorem pt_tag {A : Type} [L.Structure A] [LinearOrder A] (t : X.Tag)
-    (ρ : X.B.Assignment A) (h : DomHolds (X := X) (t, ρ)) : (pt t ρ h).1.1 = t :=
+    (ρ : X.B.Assignment A) (h : DomHolds (X := X) (t, ρ)) : (pt t ρ h).val.1 = t :=
   rfl
 
 @[simp]
 theorem pt_assign {A : Type} [L.Structure A] [LinearOrder A] (t : X.Tag)
-    (ρ : X.B.Assignment A) (h : DomHolds (X := X) (t, ρ)) : (pt t ρ h).1.2 = ρ :=
+    (ρ : X.B.Assignment A) (h : DomHolds (X := X) (t, ρ)) : (pt t ρ h).val.2 = ρ :=
   rfl
 
 /-- Two points of the expanded universe are equal as soon as their tags and
 their assignments are: the domain condition is a proof. -/
 private theorem map_ext {A : Type} [L.Structure A] [LinearOrder A] {x y : X.Map A}
-    (h₁ : x.1.1 = y.1.1) (h₂ : x.1.2 = y.1.2) : x = y :=
+    (h₁ : x.val.1 = y.val.1) (h₂ : x.val.2 = y.val.2) : x = y :=
   Subtype.ext (Prod.ext_iff.mpr ⟨h₁, h₂⟩)
 
 variable (X)
@@ -161,16 +161,16 @@ instance mapStructure (A : Type) [L.Structure A] [LinearOrder A] :
   RelMap {n} r xs :=
     @Sentence.Realize _ A
       ((X.B.replicate n).structure₁ (L := L.sum Language.order)
-        (X.B.replicateAssign fun i => (xs i).1.2))
-      (X.relSentence r fun i => (xs i).1.1)
+        (X.B.replicateAssign fun i => (xs i).val.2))
+      (X.relSentence r fun i => (xs i).val.1)
 
 theorem relMap_map {A : Type} [L.Structure A] [LinearOrder A] {n : ℕ} (r : X.E.Relations n)
     (xs : Fin n → X.Map A) :
     RelMap r xs ↔
       @Sentence.Realize _ A
         ((X.B.replicate n).structure₁ (L := L.sum Language.order)
-          (X.B.replicateAssign fun i => (xs i).1.2))
-        (X.relSentence r fun i => (xs i).1.1) :=
+          (X.B.replicateAssign fun i => (xs i).val.2))
+        (X.relSentence r fun i => (xs i).val.1) :=
   Iff.rfl
 
 /-! ### Finiteness and nonemptiness -/

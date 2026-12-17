@@ -658,8 +658,8 @@ private theorem relIsoOn_of_dagIso
     RelIsoOn (TGPatV (A := A)) TGHostV TGPatE TGHostE := by
   classical
   obtain ⟨F, hmaps, hinj, hsurj, hedge⟩ := h
-  have hstep : ∀ v : {v : A // TGPatV v}, ∃ w, TGHostV w ∧ F (vPt v.1) = vPt w :=
-    fun v => image_vPt F hmaps hsurj hedge v.2
+  have hstep : ∀ v : {v : A // TGPatV v}, ∃ w, TGHostV w ∧ F (vPt v.val) = vPt w :=
+    fun v => image_vPt F hmaps hsurj hedge v.property
   choose gg hgg1 hgg2 using hstep
   set g : A → A := fun v => if h : TGPatV v then gg ⟨v, h⟩ else v with hgdef
   have hg : ∀ v, TGPatV v → TGHostV (g v) ∧ F (vPt v) = vPt (g v) := by

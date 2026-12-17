@@ -174,7 +174,7 @@ private theorem domHolds_toExp (p : spec.toExp.Point A) : ExpExpansion.DomHolds 
 
 /-- **The points of the expansion are the states of the game.** -/
 private def toExpEquiv : spec.toExp.Map A ≃ spec.State A where
-  toFun x := x.1.2
+  toFun x := x.val.2
   invFun ρ := ⟨((), ρ), spec.domHolds_toExp A ((), ρ)⟩
   left_inv _ := ExpExpansion.map_ext rfl rfl
   right_inv _ := rfl
@@ -186,36 +186,36 @@ variable {A}
 /-- **The move symbol is the move sentence.** -/
 private theorem agMove_toExp (x y : spec.toExp.Map A) :
     letI := spec.toExpStructure A
-    AGMove x y ↔ spec.Move x.1.2 y.1.2 :=
+    AGMove x y ↔ spec.Move x.val.2 y.val.2 :=
   SOBlock.realize_twoLHom (L := L.sum Language.order) spec.B
-    (fun i => ((![x, y] : Fin 2 → spec.toExp.Map A) i).1.2) spec.move
+    (fun i => ((![x, y] : Fin 2 → spec.toExp.Map A) i).val.2) spec.move
 
 /-- **The universal nodes are the universal states.** -/
 private theorem agUniv_toExp (x : spec.toExp.Map A) :
     letI := spec.toExpStructure A
-    AGUniv x ↔ spec.IsUniv x.1.2 :=
+    AGUniv x ↔ spec.IsUniv x.val.2 :=
   SOBlock.realize_oneLHom (L := L.sum Language.order) spec.B
-    (fun i => ((![x] : Fin 1 → spec.toExp.Map A) i).1.2) spec.univ
+    (fun i => ((![x] : Fin 1 → spec.toExp.Map A) i).val.2) spec.univ
 
 /-- **The nodes that win outright are the states that do.** -/
 private theorem agWon_toExp (x : spec.toExp.Map A) :
     letI := spec.toExpStructure A
-    AGWon x ↔ spec.IsWon x.1.2 :=
+    AGWon x ↔ spec.IsWon x.val.2 :=
   SOBlock.realize_oneLHom (L := L.sum Language.order) spec.B
-    (fun i => ((![x] : Fin 1 → spec.toExp.Map A) i).1.2) spec.won
+    (fun i => ((![x] : Fin 1 → spec.toExp.Map A) i).val.2) spec.won
 
 /-- **The marked starts are the starting states.** -/
 private theorem agStart_toExp (x : spec.toExp.Map A) :
     letI := spec.toExpStructure A
-    AGStart x ↔ spec.IsStart x.1.2 :=
+    AGStart x ↔ spec.IsStart x.val.2 :=
   SOBlock.realize_oneLHom (L := L.sum Language.order) spec.B
-    (fun i => ((![x] : Fin 1 → spec.toExp.Map A) i).1.2) spec.start
+    (fun i => ((![x] : Fin 1 → spec.toExp.Map A) i).val.2) spec.start
 
 /-! ### Winning is winning -/
 
 private theorem wins_of_winsOn :
     letI := spec.toExpStructure A
-    ∀ {x : spec.toExp.Map A}, WinsOn (spec.toExp.Map A) x → spec.Wins x.1.2 := by
+    ∀ {x : spec.toExp.Map A}, WinsOn (spec.toExp.Map A) x → spec.Wins x.val.2 := by
   let := spec.toExpStructure A
   intro x h
   induction h with
@@ -225,7 +225,7 @@ private theorem wins_of_winsOn :
   | @all a hu hex _ ih =>
     refine .all ((spec.agUniv_toExp a).mp hu) ?_ ?_
     · obtain ⟨b, hb⟩ := hex
-      exact ⟨b.1.2, (spec.agMove_toExp a b).mp hb⟩
+      exact ⟨b.val.2, (spec.agMove_toExp a b).mp hb⟩
     · intro σ hσ
       exact ih ((spec.toExpEquiv A).symm σ) ((spec.agMove_toExp a _).mpr hσ)
 
@@ -245,9 +245,9 @@ private theorem winsOn_of_wins :
     · obtain ⟨σ, hσ⟩ := hex
       exact ⟨(spec.toExpEquiv A).symm σ, (spec.agMove_toExp _ _).mpr hσ⟩
     · intro y hy
-      have hy' : spec.Move ρ y.1.2 := (spec.agMove_toExp _ y).mp hy
-      have := ih y.1.2 hy'
-      rwa [show (spec.toExpEquiv A).symm y.1.2 = y from
+      have hy' : spec.Move ρ y.val.2 := (spec.agMove_toExp _ y).mp hy
+      have := ih y.val.2 hy'
+      rwa [show (spec.toExpEquiv A).symm y.val.2 = y from
         (spec.toExpEquiv A).symm_apply_apply y] at this
 
 variable (A)
@@ -259,7 +259,7 @@ theorem gameWon_toExp_iff :
   let := spec.toExpStructure A
   constructor
   · rintro ⟨s, hs, hw⟩
-    exact ⟨s.1.2, (spec.agStart_toExp s).mp hs, spec.wins_of_winsOn hw⟩
+    exact ⟨s.val.2, (spec.agStart_toExp s).mp hs, spec.wins_of_winsOn hw⟩
   · rintro ⟨ρ, hρ, hw⟩
     exact ⟨(spec.toExpEquiv A).symm ρ, (spec.agStart_toExp _).mpr hρ, spec.winsOn_of_wins hw⟩
 

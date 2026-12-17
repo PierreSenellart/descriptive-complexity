@@ -140,7 +140,7 @@ private theorem exists_ext_of_family {J : Type} [Finite J] {r : ℕ}
     (h : ∀ (τ : J) (A : Type) [K.Structure A] [LinearOrder A] [Finite A] [Nonempty A]
       (x : Fin r → A), (@Formula.Realize _ A (ctxStr e A) _ (ψ τ) x) ↔ R τ A x) :
     ∃ (e' : StepDef (K.sum Language.order)) (_ : e.Ext e') (j : J → e'.B.lang.Relations r),
-      Function.Injective (fun τ => (j τ).1) ∧ ∀ τ, e'.Computes (j τ) (R τ) := by
+      Function.Injective (fun τ => (j τ).val) ∧ ∀ τ, e'.Computes (j τ) (R τ) := by
   refine ⟨e.stratify (foStratum J (fun _ => r) ψ), StepDef.Ext.stratify e _,
     fun τ => ⟨.inr τ, rfl⟩, fun τ τ' h => Sum.inr.inj h, ?_⟩
   intro τ A _ _ _ _ x

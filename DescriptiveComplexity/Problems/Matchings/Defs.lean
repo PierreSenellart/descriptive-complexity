@@ -51,11 +51,11 @@ theorem card_isBipMatching_congr {V V' : Type} {left : V → Prop} {edge : V →
     Nat.card {M : V → V → Prop // IsBipMatching left edge M} =
       Nat.card {M : V' → V' → Prop // IsBipMatching left' edge' M} := by
   refine Nat.card_congr
-    { toFun := fun M => ⟨fun a b => M.1 (E.symm a) (E.symm b), ?_⟩
-      invFun := fun M => ⟨fun a b => M.1 (E a) (E b), ?_⟩
+    { toFun := fun M => ⟨fun a b => M.val (E.symm a) (E.symm b), ?_⟩
+      invFun := fun M => ⟨fun a b => M.val (E a) (E b), ?_⟩
       left_inv := fun M => Subtype.ext (by simp)
       right_inv := fun M => Subtype.ext (by simp) }
-  · obtain ⟨h1, h2, h3⟩ := M.2
+  · obtain ⟨h1, h2, h3⟩ := M.property
     refine ⟨fun x y h => ?_, fun x y z hy hz => E.symm.injective (h2 _ _ _ hy hz),
       fun x y z hx hy => E.symm.injective (h3 _ _ _ hx hy)⟩
     obtain ⟨a, b, c⟩ := h1 _ _ h
@@ -63,7 +63,7 @@ theorem card_isBipMatching_congr {V V' : Type} {left : V → Prop} {edge : V →
     rw [hl, E.apply_symm_apply] at b
     rw [he, E.apply_symm_apply, E.apply_symm_apply] at c
     exact ⟨a, b, c⟩
-  · obtain ⟨h1, h2, h3⟩ := M.2
+  · obtain ⟨h1, h2, h3⟩ := M.property
     refine ⟨fun x y h => ?_, fun x y z hy hz => E.injective (h2 _ _ _ hy hz),
       fun x y z hx hy => E.injective (h3 _ _ _ hx hy)⟩
     obtain ⟨a, b, c⟩ := h1 _ _ h

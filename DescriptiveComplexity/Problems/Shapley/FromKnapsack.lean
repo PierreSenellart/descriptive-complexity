@@ -100,8 +100,8 @@ theorem orank_fin_one (I : Fin 1 → A) : orank (toLex I) = orank (I 0) := by
       exact ⟨0, fun j hj => absurd hj (Fin.not_lt_zero j), h⟩
   rw [orank, orank, ← Nat.card_coe_set_eq, ← Nat.card_coe_set_eq]
   exact Nat.card_congr
-    { toFun := fun y => ⟨ofLex y.1 0, (hlt (ofLex y.1)).mp y.2⟩
-      invFun := fun z => ⟨toLex fun _ => z.1, (hlt fun _ => z.1).mpr z.2⟩
+    { toFun := fun y => ⟨ofLex y.val 0, (hlt (ofLex y.val)).mp y.property⟩
+      invFun := fun z => ⟨toLex fun _ => z.val, (hlt fun _ => z.val).mpr z.property⟩
       left_inv := fun y => Subtype.ext (funext fun j => by rw [Subsingleton.elim j 0]; rfl)
       right_inv := fun _ => rfl }
 
@@ -189,8 +189,8 @@ theorem natMat_le (hN : 2 ≤ Nat.card A) (i j : Fin (size (s := 1) A)) :
     natMat (sysOf aT yT) A i j ≤ 2 ^ (5 * Nat.card A * Nat.card A) := by
   set N := Nat.card A with hNd
   have hs : size (s := 1) A = N := size_eq
-  have hi : (i : ℕ) < N := hs ▸ i.2
-  have hj : (j : ℕ) < N := hs ▸ j.2
+  have hi : (i : ℕ) < N := hs ▸ i.isLt
+  have hj : (j : ℕ) < N := hs ▸ j.isLt
   have hn : Nat.card (Itm A) ≤ N := card_itm_le
   have h2 : N + 1 ≤ 2 ^ N := Nat.lt_two_pow_self
   rw [natMat_eq hN]
@@ -338,7 +338,7 @@ theorem binNum_subsingleton [Subsingleton A] {Le : A → A → Prop} {Posn b : A
 omit [LinearOrder A] [Finite A] [(ansLang Unit 145 1 2).Structure A] in
 /-- In a one-element structure, the nonempty sets of weight the target. -/
 theorem card_solSets [Subsingleton A] [Fintype (Itm A)] :
-    (solSets A).card = if ∃ i : Itm A, BWWeight i.1 = BWTarget A then 1 else 0 := by
+    (solSets A).card = if ∃ i : Itm A, BWWeight i.val = BWTarget A then 1 else 0 := by
   classical
   have hS : ∀ (S : Finset (Itm A)) (i : Itm A), i ∈ S → S = {i} := fun S i hi =>
     Finset.eq_singleton_iff_unique_mem.mpr ⟨hi, fun j _ => Subsingleton.elim j i⟩
@@ -365,26 +365,26 @@ theorem sharpKnapsack_of_subsingleton [Subsingleton A] [Nonempty A] :
   classical
   let x := Classical.arbitrary A
   let := Fintype.ofFinite (Itm A)
-  have hw : ∀ i : Itm A, BWWeight i.1 = BWTarget A ↔
+  have hw : ∀ i : Itm A, BWWeight i.val = BWTarget A ↔
       ((BWPosn x ∧ BWBit x x) ↔ (BWPosn x ∧ BWTgt x)) := fun i => by
-    rw [Subsingleton.elim i.1 x, BWWeight, BWTarget, binNum_subsingleton x,
+    rw [Subsingleton.elim i.val x, BWWeight, BWTarget, binNum_subsingleton x,
       binNum_subsingleton x]
     split_ifs <;> simp_all
   have hone : Formula.Realize oneSent (default : Empty → A) ↔ IsLinOrd (BWLe (A := A)) ∧
-        ∃ i : Itm A, BWWeight i.1 = BWTarget A := by
+        ∃ i : Itm A, BWWeight i.val = BWTarget A := by
     simp only [oneSent, Formula.realize_inf, Formula.realize_iExs, Formula.realize_iff,
       Formula.realize_rel₁, Formula.realize_rel₂, Term.realize_var, Sum.elim_inr]
     rw [show Formula.Realize (linOrdSentence pLe) (default : Empty → A) ↔
       A ⊨ linOrdSentence pLe from Iff.rfl, realize_linOrdSentence pLe]
     refine and_congr Iff.rfl ⟨fun ⟨w, hi, he⟩ => ⟨⟨w 0, hi⟩, ?_⟩, fun ⟨i, he⟩ =>
-      ⟨fun _ => i.1, i.2, ?_⟩⟩
+      ⟨fun _ => i.val, i.property, ?_⟩⟩
     · rw [hw]
       rw [Subsingleton.elim (w 0) x] at he
       exact he
-    · rw [Subsingleton.elim i.1 x]
+    · rw [Subsingleton.elim i.val x]
       exact (hw i).mp he
   have hval : oneT.value A = emp A + if IsLinOrd (BWLe (A := A)) ∧
-      ∃ i : Itm A, BWWeight i.1 = BWTarget A then 1 else 0 := by
+      ∃ i : Itm A, BWWeight i.val = BWTarget A then 1 else 0 := by
     simp only [oneT, ATerm.value, ATerm.eval, eval_eT]
     exact congrArg _ (if_congr hone rfl rfl)
   rw [hval]

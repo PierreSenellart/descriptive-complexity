@@ -196,13 +196,13 @@ theorem shapleyOrder_of_iso (e : A ≃[Language.voting] B) {F : A → A → Prop
 /-- The orderings counted at `A` and at an isomorphic `B` correspond. -/
 noncomputable def shapleyOrderEquiv (e : A ≃[Language.voting] B) :
     {F : A → A → Prop // ShapleyOrder A F} ≃ {F : B → B → Prop // ShapleyOrder B F} where
-  toFun F := ⟨transportRel e.toEquiv F.1, shapleyOrder_of_iso e F.2⟩
-  invFun F := ⟨transportRel e.symm.toEquiv F.1, shapleyOrder_of_iso e.symm F.2⟩
+  toFun F := ⟨transportRel e.toEquiv F.val, shapleyOrder_of_iso e F.property⟩
+  invFun F := ⟨transportRel e.symm.toEquiv F.val, shapleyOrder_of_iso e.symm F.property⟩
   left_inv F := Subtype.ext (funext fun a => funext fun a' => by
-    change F.1 (e.toEquiv.symm (e.toEquiv a)) (e.toEquiv.symm (e.toEquiv a')) = F.1 a a'
+    change F.val (e.toEquiv.symm (e.toEquiv a)) (e.toEquiv.symm (e.toEquiv a')) = F.val a a'
     simp)
   right_inv F := Subtype.ext (funext fun b => funext fun b' => by
-    change F.1 (e.toEquiv (e.toEquiv.symm b)) (e.toEquiv (e.toEquiv.symm b')) = F.1 b b'
+    change F.val (e.toEquiv (e.toEquiv.symm b)) (e.toEquiv (e.toEquiv.symm b')) = F.val b b'
     simp)
 
 end Iso

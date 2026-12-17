@@ -303,14 +303,15 @@ theorem ge_cnt_iff [Finite A] [NeZero K] (J : Fin K) (y : Ix K → A) (w : GV A 
     obtain rfl : tl = toLex fun p => y (.ct p) := (congrArg toLex ht).symm
     refine ⟨htl, ?_⟩
     rcases hrest with ⟨t', hcov, hw⟩ | ⟨htop, hnext⟩
-    · exact Or.inl ⟨ofLex t'.1, t'.2, hcov.1,
+    · exact Or.inl ⟨ofLex t'.val, t'.property, hcov.1,
         fun c'' hc'' h1 h2 => hcov.2 (c := ⟨toLex c'', hc''⟩) h1 h2, hw⟩
     · exact Or.inr ⟨fun c hc => htop ⟨toLex c, hc⟩, hnext⟩
   · rintro ⟨hin, hrest⟩
     refine ⟨⟨toLex fun p => y (.ct p), hin⟩, rfl, ?_⟩
     rcases hrest with ⟨c', hc', hlt, hno, hw⟩ | ⟨htop, hnext⟩
-    · exact Or.inl ⟨⟨toLex c', hc'⟩, ⟨hlt, fun c'' h1 h2 => hno (ofLex c''.1) c''.2 h1 h2⟩, hw⟩
-    · exact Or.inr ⟨fun c => htop (ofLex c.1) c.2, hnext⟩
+    · exact Or.inl
+        ⟨⟨toLex c', hc'⟩, ⟨hlt, fun c'' h1 h2 => hno (ofLex c''.val) c''.property h1 h2⟩, hw⟩
+    · exact Or.inr ⟨fun c => htop (ofLex c.val) c.property, hnext⟩
 
 end Counter
 

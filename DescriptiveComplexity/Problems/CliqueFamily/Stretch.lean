@@ -39,13 +39,13 @@ abbrev EdgePair (Adj : V → V → Prop) : Type := {p : V × V // p.1 ≠ p.2 �
 /-- Independence in the stretched graph: no chosen middle vertex has a chosen
 endpoint. -/
 def StretchIndep (Adj : V → V → Prop) (T : V ⊕ EdgePair Adj × W → Prop) : Prop :=
-  ∀ (q : EdgePair Adj × W) (a : V), T (.inr q) → T (.inl a) → ¬(a = q.1.1.1 ∨ a = q.1.1.2)
+  ∀ (q : EdgePair Adj × W) (a : V), T (.inr q) → T (.inl a) → ¬(a = q.1.val.1 ∨ a = q.1.val.2)
 
 /-- An independent set of the stretched graph is a set of vertices, and middle
 vertices of edges with no endpoint in it. -/
 private theorem stretchIndep_iff (Adj : V → V → Prop) (T : V ⊕ EdgePair Adj × W → Prop) :
     StretchIndep Adj T ↔
-      ∀ q : EdgePair Adj × W, T (.inr q) → ¬T (.inl q.1.1.1) ∧ ¬T (.inl q.1.1.2) := by
+      ∀ q : EdgePair Adj × W, T (.inr q) → ¬T (.inl q.1.val.1) ∧ ¬T (.inl q.1.val.2) := by
   constructor
   · intro h q hq
     exact ⟨fun ha => h q _ hq ha (Or.inl rfl), fun ha => h q _ hq ha (Or.inr rfl)⟩
@@ -56,7 +56,7 @@ private theorem stretchIndep_iff (Adj : V → V → Prop) (T : V ⊕ EdgePair Ad
 /-- The edges of the stretched graph, from a middle vertex to an endpoint. -/
 private def stretchEdge (Adj : V → V → Prop) :
     V ⊕ EdgePair Adj × W → V ⊕ EdgePair Adj × W → Prop
-  | .inr q, .inl a => a = q.1.1.1 ∨ a = q.1.1.2
+  | .inr q, .inl a => a = q.1.val.1 ∨ a = q.1.val.2
   | _, _ => False
 
 /-- Independence in a bipartite graph presented as the stretched graph, the
@@ -99,32 +99,32 @@ theorem card_stretchIndep_mod [Finite V] [Finite W] (Adj : V → V → Prop)
   let := Fintype.ofFinite (V → Prop)
   have hcount : Nat.card {T : V ⊕ EdgePair Adj × W → Prop // StretchIndep Adj T} =
       ∑ S : V → Prop, (2 ^ Nat.card W) ^
-        Nat.card {p : EdgePair Adj // ¬S p.1.1 ∧ ¬S p.1.2} := by
+        Nat.card {p : EdgePair Adj // ¬S p.val.1 ∧ ¬S p.val.2} := by
     have e1 : {T : V ⊕ EdgePair Adj × W → Prop // StretchIndep Adj T} ≃
         {q : (V → Prop) × (EdgePair Adj × W → Prop) //
-          ∀ p, q.2 p → ¬q.1 p.1.1.1 ∧ ¬q.1 p.1.1.2} :=
+          ∀ p, q.2 p → ¬q.1 p.1.val.1 ∧ ¬q.1 p.1.val.2} :=
       Equiv.subtypeEquiv (Equiv.sumArrowEquivProdArrow V (EdgePair Adj × W) Prop)
         fun T => stretchIndep_iff Adj T
     have e2 : {q : (V → Prop) × (EdgePair Adj × W → Prop) //
-          ∀ p, q.2 p → ¬q.1 p.1.1.1 ∧ ¬q.1 p.1.1.2} ≃
+          ∀ p, q.2 p → ¬q.1 p.1.val.1 ∧ ¬q.1 p.1.val.2} ≃
         Σ S : V → Prop, {F : EdgePair Adj × W → Prop //
-          ∀ p, F p → ¬S p.1.1.1 ∧ ¬S p.1.1.2} :=
-      { toFun := fun q => ⟨q.1.1, ⟨q.1.2, q.2⟩⟩
-        invFun := fun x => ⟨(x.1, x.2.1), x.2.2⟩
+          ∀ p, F p → ¬S p.1.val.1 ∧ ¬S p.1.val.2} :=
+      { toFun := fun q => ⟨q.val.1, ⟨q.val.2, q.property⟩⟩
+        invFun := fun x => ⟨(x.1, x.2.val), x.2.property⟩
         left_inv := fun _ => rfl
         right_inv := fun _ => rfl }
     rw [Nat.card_congr (e1.trans e2), Nat.card_sigma]
     refine Finset.sum_congr rfl fun S _ => ?_
-    have e3 : {p : EdgePair Adj × W // ¬S p.1.1.1 ∧ ¬S p.1.1.2} ≃
-        W × {p : EdgePair Adj // ¬S p.1.1 ∧ ¬S p.1.2} :=
-      { toFun := fun p => (p.1.2, ⟨p.1.1, p.2⟩)
-        invFun := fun x => ⟨(x.2.1, x.1), x.2.2⟩
+    have e3 : {p : EdgePair Adj × W // ¬S p.1.val.1 ∧ ¬S p.1.val.2} ≃
+        W × {p : EdgePair Adj // ¬S p.val.1 ∧ ¬S p.val.2} :=
+      { toFun := fun p => (p.val.2, ⟨p.val.1, p.property⟩)
+        invFun := fun x => ⟨(x.2.val, x.1), x.2.property⟩
         left_inv := fun _ => rfl
         right_inv := fun _ => rfl }
-    rw [card_subsets_eq_two_pow fun p : EdgePair Adj × W => ¬S p.1.1.1 ∧ ¬S p.1.1.2,
+    rw [card_subsets_eq_two_pow fun p : EdgePair Adj × W => ¬S p.1.val.1 ∧ ¬S p.1.val.2,
       Nat.card_congr e3, Nat.card_prod, pow_mul]
   have hbound : ∀ q, (Finset.univ.filter fun S : V → Prop =>
-      Nat.card {p : EdgePair Adj // ¬S p.1.1 ∧ ¬S p.1.2} = q).card < 2 ^ Nat.card W := by
+      Nat.card {p : EdgePair Adj // ¬S p.val.1 ∧ ¬S p.val.2} = q).card < 2 ^ Nat.card W := by
     intro q
     have hpow : Fintype.card (V → Prop) = 2 ^ Nat.card V := by
       rw [← Nat.card_eq_fintype_card, Nat.card_fun, Nat.card_eq_fintype_card,
@@ -133,10 +133,10 @@ theorem card_stretchIndep_mod [Finite V] [Finite W] (Adj : V → V → Prop)
       _ = 2 ^ Nat.card V := hpow
       _ < 2 ^ Nat.card W := Nat.pow_lt_pow_right (by norm_num) hW
   have h := sum_pow_div_mod (fun S : V → Prop =>
-    Nat.card {p : EdgePair Adj // ¬S p.1.1 ∧ ¬S p.1.2}) (Nat.pow_pos (by norm_num)) hbound 0
+    Nat.card {p : EdgePair Adj // ¬S p.val.1 ∧ ¬S p.val.2}) (Nat.pow_pos (by norm_num)) hbound 0
   rw [pow_zero, Nat.div_one] at h
   rw [hcount, h, ← Fintype.card_subtype, ← Nat.card_eq_fintype_card]
-  have hiff : ∀ S : V → Prop, Nat.card {p : EdgePair Adj // ¬S p.1.1 ∧ ¬S p.1.2} = 0 ↔
+  have hiff : ∀ S : V → Prop, Nat.card {p : EdgePair Adj // ¬S p.val.1 ∧ ¬S p.val.2} = 0 ↔
       IndepSet Adj fun v => ¬S v := by
     intro S
     rw [Nat.card_eq_zero, or_iff_left (not_infinite_iff_finite.mpr inferInstance)]
@@ -144,11 +144,12 @@ theorem card_stretchIndep_mod [Finite V] [Finite W] (Adj : V → V → Prop)
     · intro hE x y hx hy hxy hadj
       exact hE.false ⟨⟨(x, y), hxy, hadj⟩, hx, hy⟩
     · intro hI
-      exact ⟨fun p => hI p.1.1.1 p.1.1.2 p.2.1 p.2.2 p.1.2.1 p.1.2.2⟩
+      exact ⟨fun p =>
+        hI p.val.val.1 p.val.val.2 p.property.1 p.property.2 p.val.property.1 p.val.property.2⟩
   exact Nat.card_congr
-    { toFun := fun S => ⟨fun v => ¬S.1 v, (hiff S.1).mp S.2⟩
-      invFun := fun U => ⟨fun v => ¬U.1 v, (hiff fun v => ¬U.1 v).mpr fun x y hx hy =>
-        U.2 x y (not_not.mp hx) (not_not.mp hy)⟩
+    { toFun := fun S => ⟨fun v => ¬S.val v, (hiff S.val).mp S.property⟩
+      invFun := fun U => ⟨fun v => ¬U.val v, (hiff fun v => ¬U.val v).mpr fun x y hx hy =>
+        U.property x y (not_not.mp hx) (not_not.mp hy)⟩
       left_inv := fun S => Subtype.ext (funext fun v => propext not_not)
       right_inv := fun U => Subtype.ext (funext fun v => propext not_not) }
 

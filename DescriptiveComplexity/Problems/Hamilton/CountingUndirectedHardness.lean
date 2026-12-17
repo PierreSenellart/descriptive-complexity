@@ -292,7 +292,8 @@ noncomputable def splitEquiv [Nonempty A] (R : A → A → Prop) :
     {Nxt : A → A → Prop // IsCircuit R Nxt} ≃
       {E : T3 × A → T3 × A → Prop // IsUCircuit (SEdge R) E} :=
   Equiv.ofBijective
-    (fun Nxt => ⟨fun p q => SArc Nxt.1 p q ∨ SArc Nxt.1 q p, SArc Nxt.1, isCircuit_sarc Nxt.2,
+    (fun Nxt =>
+      ⟨fun p q => SArc Nxt.val p q ∨ SArc Nxt.val q p, SArc Nxt.val, isCircuit_sarc Nxt.property,
       fun _ _ => Iff.rfl⟩) (by
     constructor
     · intro Nxt Nxt' hval

@@ -219,12 +219,12 @@ noncomputable def coverEquiv :
           Sum.inr (Sum.inr (w 0, ⟨(i', w ∘ Fin.succ), (realize_domF_col i p i' w).mp h⟩))
       invFun := fun y =>
         match y with
-        | Sum.inl e => ⟨(none, topTuple e.1.1 e.1.2),
-            (realize_domF_top i p _).mpr ⟨e.2, fun s => by fin_cases s <;> rfl⟩⟩
+        | Sum.inl e => ⟨(none, topTuple e.val.1 e.val.2),
+            (realize_domF_top i p _).mpr ⟨e.property, fun s => by fin_cases s <;> rfl⟩⟩
         | Sum.inr (Sum.inl (x, q)) => ⟨(some none, rowTuple x q),
             (realize_domF_row i p _).mpr fun s => by fin_cases s <;> rfl⟩
         | Sum.inr (Sum.inr (x, c)) =>
-          ⟨(some (some c.1.1), Fin.cons x c.1.2), (realize_domF_col i p _ _).mpr c.2⟩
+          ⟨(some (some c.val.1), Fin.cons x c.val.2), (realize_domF_col i p _ _).mpr c.property⟩
       left_inv := by
         rintro ⟨⟨t, w⟩, h⟩
         rcases t with _ | _ | i'
@@ -325,10 +325,10 @@ theorem oracleAnswer_query_modEq [Nonempty A] (hD : CountsLinExt D) {P : ℕ} (h
       have : IsEmpty {F : A → A → Prop // IsCycleCover (fun x y : A => DGArc x y) F} := by
         refine ⟨fun F => ?_⟩
         rcases hdef with ⟨v, hv⟩ | ⟨w, hw⟩
-        · obtain ⟨y, hy, -⟩ := F.2.1 v
-          exact hv y (F.2.2.2 v y hy)
-        · obtain ⟨x, hx, -⟩ := F.2.2.1 w
-          exact hw x (F.2.2.2 x w hx)
+        · obtain ⟨y, hy, -⟩ := F.property.1 v
+          exact hv y (F.property.2.2 v y hy)
+        · obtain ⟨x, hx, -⟩ := F.property.2.1 w
+          exact hw x (F.property.2.2 x w hx)
       exact Nat.card_of_isEmpty
     rw [scaled, h0', mul_zero, mul_zero]
 
@@ -378,11 +378,12 @@ omit [LinearOrder A] in
 theorem sharpCycleCover_le : SharpCycleCover A ≤ Nat.card A ^ Nat.card A := by
   rw [← Nat.card_fun]
   refine Nat.card_le_card_of_injective
-    (fun F : {F : A → A → Prop // IsCycleCover (fun x y : A => DGArc x y) F} => F.2.toFun)
+    (fun F : {F : A → A → Prop // IsCycleCover (fun x y : A => DGArc x y) F} => F.property.toFun)
     fun F F' h => Subtype.ext (funext fun x => funext fun y => propext ?_)
   have key : ∀ G : {F : A → A → Prop // IsCycleCover (fun x y : A => DGArc x y) F},
-      G.1 x y ↔ y = G.2.toFun x := fun G =>
-    ⟨fun hxy => (G.2.1 x).unique hxy (G.2.rel_toFun x), fun hy => hy ▸ G.2.rel_toFun x⟩
+      G.val x y ↔ y = G.property.toFun x := fun G =>
+    ⟨fun hxy => (G.property.1 x).unique hxy (G.property.rel_toFun x), fun hy =>
+      hy ▸ G.property.rel_toFun x⟩
   rw [key F, key F']
   exact ⟨fun hy => hy.trans (congrFun h x), fun hy => hy.trans (congrFun h x).symm⟩
 

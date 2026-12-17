@@ -59,9 +59,9 @@ def collapseMerge :
   onRelation := fun {_} r =>
     match r with
     | Sum.inl (Sum.inl (Sum.inl r)) => Sum.inl r
-    | Sum.inl (Sum.inl (Sum.inr r)) => Sum.inr ⟨Sum.inl r.1, r.2⟩
+    | Sum.inl (Sum.inl (Sum.inr r)) => Sum.inr ⟨Sum.inl r.val, r.property⟩
     | Sum.inl (Sum.inr r) => Sum.inl (Sum.inr r)
-    | Sum.inr r => Sum.inr ⟨Sum.inr r.1, r.2⟩
+    | Sum.inr r => Sum.inr ⟨Sum.inr r.val, r.property⟩
 
 variable {L B B'} {A : Type} [instL : L.Structure A] [LinearOrder A]
   (ρ : B.Assignment A) (ρ' : B'.Assignment A)

@@ -184,12 +184,12 @@ theorem consistent_ofModel
 /-- **The consistent choices are the exactly-one models.** -/
 noncomputable def consistentEquiv :
     {U : Finset (Occ A) // Consistent U} ≃ {ν : A → Prop // OneInModel A ν} where
-  toFun U := ⟨toModel U.1, oneInModel_toModel U.2⟩
-  invFun ν := ⟨ofModel ν.1, consistent_ofModel ν.2⟩
+  toFun U := ⟨toModel U.val, oneInModel_toModel U.property⟩
+  invFun ν := ⟨ofModel ν.val, consistent_ofModel ν.property⟩
   left_inv U := Subtype.ext (Finset.ext fun o => by
-    rw [mem_ofModel, litTrue_toModel_iff U.2])
+    rw [mem_ofModel, litTrue_toModel_iff U.property])
   right_inv ν := Subtype.ext (funext fun x => propext ⟨fun ⟨_, h⟩ => mem_ofModel.mp h,
-    fun h => ⟨ν.2.2 x h, mem_ofModel.mpr h⟩⟩)
+    fun h => ⟨ν.property.2 x h, mem_ofModel.mpr h⟩⟩)
 
 open Classical in
 /-- The number of consistent choices is the number of exactly-one models. -/

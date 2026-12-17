@@ -207,26 +207,26 @@ private theorem ixExp_hStage (f : dt.CtlIx → A) (w : ℕ)
       2 * (wideRank (F.cell (dt.ixExpTagCell F hhasP PR.one vi ts i)) -
         wideRank v) + 2 ≤ w)
     (hcostE : ∀ (a : Lex (Fin dt.eDim → A))
-        (r : Fin (dt.relNr e (fun ℓ => (pts ℓ).1.1))),
+        (r : Fin (dt.relNr e (fun ℓ => (pts ℓ).val.1))),
       2 * (wideRank (F.cell (dt.ixExpECell F hhasP PR.one vi ts e
-        (fun ℓ => (pts ℓ).1.1) (hn (fun ℓ => (pts ℓ).1.1)) a r)) -
+        (fun ℓ => (pts ℓ).val.1) (hn (fun ℓ => (pts ℓ).val.1)) a r)) -
         wideRank v) + 2 ≤ w) :
     (wideData (Univ A R P dt.KIx dt.dd)).ReachesIn
       (1 + ((w + 2) * (k * Fintype.card dt.X.Tag) + 2 +
-        ((2 + (w + 2) * dt.relNr e (fun ℓ => (pts ℓ).1.1)) *
+        ((2 + (w + 2) * dt.relNr e (fun ℓ => (pts ℓ).val.1)) *
           (Nat.card (Lex (Fin dt.eDim → A)) + 1) + 1)))
       ⟨Sum.inr (PR.stElt (tagFirstRd emb) f), Sum.inl v',
         wideTape (PR.trackTapeAt F.cell Slot.val
           (dt.ixBack F.toLayout PR.zero PR.one dt.dd0Le st) st.val) (PR.syElt PR.blank)⟩
       ⟨Sum.inr (PR.stElt exitPh
           ((dt.expArgs PR.zero PR.one vi ts e av hk hn hrd).exitSt
-            (fun ℓ => (pts ℓ).1.1)
-            (dt.ixExpFam F hhasP PR.one vi ts e av st (fun ℓ => (pts ℓ).1.1)
+            (fun ℓ => (pts ℓ).val.1)
+            (dt.ixExpFam F hhasP PR.one vi ts e av st (fun ℓ => (pts ℓ).val.1)
               hk hn hrd v
               (dt.ixExpTagFam F hhasP PR.one vi ts e av st hk hn hrd v f
                 (Fin.last (k * Fintype.card dt.X.Tag)))
               (toLex topTup)
-              (Fin.last (dt.relNr e (fun ℓ => (pts ℓ).1.1))))
+              (Fin.last (dt.relNr e (fun ℓ => (pts ℓ).val.1))))
             (dt.ixBack F.toLayout PR.zero PR.one dt.dd0Le st v))), Sum.inl v',
         wideTape (PR.trackTapeAt F.cell Slot.val
           (dt.ixBack F.toLayout PR.zero PR.one dt.dd0Le st) st.val)

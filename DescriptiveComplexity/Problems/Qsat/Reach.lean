@@ -46,13 +46,13 @@ abbrev StateVar : Type := {x : A // RelMap tsStateVar ![x]}
 
 /-- The **class** of a state: its restriction to the state variables. Two states
 with the same class are interchangeable everywhere in the semantics. -/
-def stCls (S : A → Prop) : StateVar A → Prop := fun x => S x.1
+def stCls (S : A → Prop) : StateVar A → Prop := fun x => S x.val
 
 private theorem stCls_eq_iff {S S' : A → Prop} :
     stCls S = stCls S' ↔ ∀ x : A, RelMap tsStateVar ![x] → (S x ↔ S' x) := by
   refine ⟨fun h x hx => iff_of_eq (congrFun h ⟨x, hx⟩), fun h => ?_⟩
   funext x
-  exact propext (h x.1 x.2)
+  exact propext (h x.val x.property)
 
 variable (A) in
 /-- The number of state variables: the depth of the Savitch recursion the

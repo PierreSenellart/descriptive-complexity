@@ -68,7 +68,7 @@ def blkRelAtom : ∀ {n m : ℕ},
     BlkAtom L B n
   | _, _, Sum.inl (Sum.inl r), ts => .baseA r fun j => matVar (ts j)
   | _, _, Sum.inl (Sum.inr .le), ts => .ordA (matVar (ts 0)) (matVar (ts 1))
-  | _, _, Sum.inr b, ts => .blkA b.1 fun j => matVar (ts (Fin.cast b.2 j))
+  | _, _, Sum.inr b, ts => .blkA b.val fun j => matVar (ts (Fin.cast b.property j))
 
 /-- **The classifier**: the kind of an atom, read off the syntax; `none`
 only on non-atoms. -/
@@ -204,7 +204,7 @@ theorem exists_blkA_of_isBlkAtom {n : ℕ}
     · exact absurd h (by simp [isBlkAtom])
     · cases o
       exact absurd h (by simp [isBlkAtom])
-    · exact ⟨b.1, _, rfl⟩
+    · exact ⟨b.val, _, rfl⟩
 
 /-- The converse test: a classified block atom passes the syntactic one. -/
 private theorem isBlkAtom_of_blkA {n : ℕ}

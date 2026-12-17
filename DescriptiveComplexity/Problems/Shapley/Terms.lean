@@ -128,9 +128,9 @@ theorem eval_nT {γ : Type} (v : γ → A) : (nT : ATerm postL γ).eval v = Nat.
   rw [finsum_eq_sum_of_fintype, Finset.sum_boole, Nat.cast_id, ← Fintype.card_subtype,
     ← Nat.card_eq_fintype_card]
   exact Nat.card_congr
-    { toFun := fun w => ⟨w.1 0, w.2⟩
-      invFun := fun x => ⟨fun _ => x.1, x.2⟩
-      left_inv := fun w => Subtype.ext (fun_fin_one_eq w.1)
+    { toFun := fun w => ⟨w.val 0, w.property⟩
+      invFun := fun x => ⟨fun _ => x.val, x.property⟩
+      left_inv := fun w => Subtype.ext (fun_fin_one_eq w.val)
       right_inv := fun _ => rfl }
 
 omit [Language.binWeights.Structure A] [LinearOrder A] [(ansLang Unit 145 1 2).Structure A] in

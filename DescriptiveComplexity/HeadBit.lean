@@ -719,6 +719,7 @@ section Sound
 variable {A : Type} [L.Structure A] [LinearOrder A] [Finite A]
 variable {ih xh y cnt cand w tmk a b mk : Fin K} {p S m : ℕ}
 
+set_option linter.longDeclaration false in
 /-- **The invariant holds all along the control walk**: this is the whole
 soundness argument, the two exits being read off it. -/
 private theorem bitInv_of_walk (hh : BitHeads ih xh y cnt cand w tmk a b mk p S m) (x : Fin K → A) :

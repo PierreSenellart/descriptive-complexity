@@ -97,12 +97,12 @@ def TCHostMark (a : A) : Prop := RelMap (tcHostMark L₁) ![a]
 /-- The pattern side, as a structure over the base vocabulary. -/
 instance patSideStructure : L₁.Structure {x : A // TCPatMark (L₁ := L₁) x} where
   funMap f := isEmptyElim f
-  RelMap {_} r w := RelMap (tcPat r) fun i => (w i).1
+  RelMap {_} r w := RelMap (tcPat r) fun i => (w i).val
 
 /-- The host side, as a structure over the base vocabulary. -/
 instance hostSideStructure : L₁.Structure {x : A // TCHostMark (L₁ := L₁) x} where
   funMap f := isEmptyElim f
-  RelMap {_} r w := RelMap (tcHost r) fun i => (w i).1
+  RelMap {_} r w := RelMap (tcHost r) fun i => (w i).val
 
 /-- An isomorphism of the two sides, over the base vocabulary. -/
 abbrev TCSideEquiv (A : Type) [(Language.twoCopies L₁).Structure A] : Type :=
@@ -120,16 +120,16 @@ variable [(Language.twoCopies L₁).Structure A] [(Language.twoCopies L₁).Stru
 /-- An isomorphism of the ambient structures restricts to the pattern sides. -/
 def patSideMap (e : A ≃[Language.twoCopies L₁] B) (x : {x : A // TCPatMark (L₁ := L₁) x}) :
     {y : B // TCPatMark (L₁ := L₁) y} :=
-  ⟨e x.1, by
-    have h := relMap_equiv₁ e (tcPatMark L₁) x.1
-    exact h.mp x.2⟩
+  ⟨e x.val, by
+    have h := relMap_equiv₁ e (tcPatMark L₁) x.val
+    exact h.mp x.property⟩
 
 /-- An isomorphism of the ambient structures restricts to the host sides. -/
 def hostSideMap (e : A ≃[Language.twoCopies L₁] B) (x : {x : A // TCHostMark (L₁ := L₁) x}) :
     {y : B // TCHostMark (L₁ := L₁) y} :=
-  ⟨e x.1, by
-    have h := relMap_equiv₁ e (tcHostMark L₁) x.1
-    exact h.mp x.2⟩
+  ⟨e x.val, by
+    have h := relMap_equiv₁ e (tcHostMark L₁) x.val
+    exact h.mp x.property⟩
 
 /-- The restriction of an ambient isomorphism to the pattern sides is itself an
 isomorphism over the base vocabulary. -/
@@ -137,11 +137,11 @@ def patSideEquiv (e : A ≃[Language.twoCopies L₁] B) :
     {x : A // TCPatMark (L₁ := L₁) x} ≃[L₁] {y : B // TCPatMark (L₁ := L₁) y} where
   toFun := patSideMap e
   invFun := patSideMap e.symm
-  left_inv x := Subtype.ext (e.symm_apply_apply x.1)
-  right_inv y := Subtype.ext (e.apply_symm_apply y.1)
+  left_inv x := Subtype.ext (e.symm_apply_apply x.val)
+  right_inv y := Subtype.ext (e.apply_symm_apply y.val)
   map_fun' f := isEmptyElim f
   map_rel' {n} r x := by
-    have h := e.map_rel' (tcPat r) fun i => (x i).1
+    have h := e.map_rel' (tcPat r) fun i => (x i).val
     exact h
 
 /-- The restriction of an ambient isomorphism to the host sides. -/
@@ -149,11 +149,11 @@ def hostSideEquiv (e : A ≃[Language.twoCopies L₁] B) :
     {x : A // TCHostMark (L₁ := L₁) x} ≃[L₁] {y : B // TCHostMark (L₁ := L₁) y} where
   toFun := hostSideMap e
   invFun := hostSideMap e.symm
-  left_inv x := Subtype.ext (e.symm_apply_apply x.1)
-  right_inv y := Subtype.ext (e.apply_symm_apply y.1)
+  left_inv x := Subtype.ext (e.symm_apply_apply x.val)
+  right_inv y := Subtype.ext (e.apply_symm_apply y.val)
   map_fun' f := isEmptyElim f
   map_rel' {n} r x := by
-    have h := e.map_rel' (tcHost r) fun i => (x i).1
+    have h := e.map_rel' (tcHost r) fun i => (x i).val
     exact h
 
 /-- Isomorphic sides transport along an isomorphism of the ambient

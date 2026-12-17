@@ -82,7 +82,7 @@ theorem ind (φ : M.Formula α) :
         ⟨⟨default, (hr default).mpr h⟩⟩⟩
     exact hc.symm
   · rw [ite_eq_right h]
-    exact (Nat.card_eq_zero.mpr (Or.inl ⟨fun ρ => h ((hr ρ.1).mp ρ.2)⟩)).symm
+    exact (Nat.card_eq_zero.mpr (Or.inl ⟨fun ρ => h ((hr ρ.val).mp ρ.property)⟩)).symm
 
 /-! ### Products -/
 
@@ -279,13 +279,13 @@ private noncomputable def sumEquiv :
     rw [consAssign_split (ρ := fun j => ρ' (Sum.inr j)), consAssign_split] at h
     exact h
   · exact
-      { toFun := fun t => if hs : boolSel t.1.2.2 then
-            Sum.inl ⟨t.1.1, (t.2.resolve_right fun h => h.1 hs).2.1⟩
-          else Sum.inr ⟨t.1.2.1, (t.2.resolve_left fun h => hs h.1).2.1⟩
-        invFun := Sum.elim (fun w => ⟨(w.1, emptyAssign C A, selAssign True A),
-            Or.inl ⟨(boolSel_iff _ finZeroElim).mpr trivial, w.2, fun _ _ h => h⟩⟩)
-          fun w => ⟨(emptyAssign B A, w.1, selAssign False A),
-            Or.inr ⟨fun h => (boolSel_iff _ finZeroElim).mp h, w.2, fun _ _ h => h⟩⟩
+      { toFun := fun t => if hs : boolSel t.val.2.2 then
+            Sum.inl ⟨t.val.1, (t.property.resolve_right fun h => h.1 hs).2.1⟩
+          else Sum.inr ⟨t.val.2.1, (t.property.resolve_left fun h => hs h.1).2.1⟩
+        invFun := Sum.elim (fun w => ⟨(w.val, emptyAssign C A, selAssign True A),
+            Or.inl ⟨(boolSel_iff _ finZeroElim).mpr trivial, w.property, fun _ _ h => h⟩⟩)
+          fun w => ⟨(emptyAssign B A, w.val, selAssign False A),
+            Or.inr ⟨fun h => (boolSel_iff _ finZeroElim).mp h, w.property, fun _ _ h => h⟩⟩
         left_inv := fun t => by
           obtain ⟨⟨ρ, μ, ζ⟩, ht⟩ := t
           by_cases hs : boolSel ζ

@@ -217,8 +217,8 @@ private theorem digraphIso_sigmaSODefinable : SigmaSODefinable 1 DigraphIso := b
   · rintro ⟨ρ, hρ⟩
     obtain ⟨htot, hfunc, hinj, hsurj, hedge, hedgeBack⟩ := (realize_digraphIsoKernel ρ).mp hρ
     classical
-    have hch : ∀ x : {x : A // TGPatV x}, ∃ y : A, ρ .map ![x.1, y] ∧ TGHostV y :=
-      fun x => htot x.1 x.2
+    have hch : ∀ x : {x : A // TGPatV x}, ∃ y : A, ρ .map ![x.val, y] ∧ TGHostV y :=
+      fun x => htot x.val x.property
     choose g hg1 hg2 using hch
     refine ⟨‹Finite A›, fun x => if h : TGPatV x then g ⟨x, h⟩ else x, fun x hx => ?_,
       fun x y hx hy hxy => ?_, fun y hy => ?_, fun x y hx hy => ?_⟩

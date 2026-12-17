@@ -81,9 +81,9 @@ private def notWithGadgetEquiv
     match w with
     | ⟨Sum.inl a, h⟩ => ⟨a, fun ha => h ((mem_withGadget A _).mpr (Or.inl ⟨a, ha, rfl⟩))⟩
     | ⟨Sum.inr x, h⟩ => absurd ((mem_withGadget A _).mpr (Or.inr ⟨x, rfl⟩)) h
-  invFun a := ⟨Sum.inl a.1, fun h => by
+  invFun a := ⟨Sum.inl a.val, fun h => by
     rcases (mem_withGadget A _).mp h with ⟨a', ha', h⟩ | ⟨x, h⟩
-    · exact a.2 (Sum.inl.inj h ▸ ha')
+    · exact a.property (Sum.inl.inj h ▸ ha')
     · exact Sum.inl_ne_inr h⟩
   left_inv w := by
     obtain ⟨w, h⟩ := w
@@ -126,7 +126,7 @@ private def gadgetRowsEquiv (O : Finset X) : gadgetRows (V := V) O ≃ {x // x �
     | ⟨Sum.inr x, h⟩ => ⟨x, by
         obtain ⟨x', hx', hx⟩ := (mem_gadgetRows O _).mp h
         exact Sum.inr.inj hx' ▸ hx⟩
-  invFun x := ⟨Sum.inr x.1, (mem_gadgetRows O _).mpr ⟨x.1, rfl, x.2⟩⟩
+  invFun x := ⟨Sum.inr x.val, (mem_gadgetRows O _).mpr ⟨x.val, rfl, x.property⟩⟩
   left_inv w := by
     obtain ⟨w, h⟩ := w
     cases w with

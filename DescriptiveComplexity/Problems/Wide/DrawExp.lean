@@ -69,23 +69,23 @@ predicate, played from level `0`, does – whatever the loop's slots held when
 it began, since level `0` reads no valuation. -/
 theorem relMap_iff_altQuantFrom_expLeaf {k : ℕ} (e : dt.X.E.Relations k)
     (p : Fin k → dt.X.Map A)
-    (v : Fin (dt.relPk e fun ℓ => (p ℓ).1.1).n → A) :
+    (v : Fin (dt.relPk e fun ℓ => (p ℓ).val.1).n → A) :
     RelMap (M := dt.X.Map A) e p ↔
-      altQuantFrom (dt.relPk e fun ℓ => (p ℓ).1.1).pol
-        (dt.expLeaf e (fun ℓ => (p ℓ).1.1) fun ℓ => (p ℓ).1.2) 0 v := by
+      altQuantFrom (dt.relPk e fun ℓ => (p ℓ).val.1).pol
+        (dt.expLeaf e (fun ℓ => (p ℓ).val.1) fun ℓ => (p ℓ).val.2) 0 v := by
   let inst := (dt.X.B.replicate k).structure₁ (L := L.sum Language.order)
-    (dt.X.B.replicateAssign fun ℓ => (p ℓ).1.2)
-  have hspec := (dt.relPk e fun ℓ => (p ℓ).1.1).spec A v default fun i => i.elim0
-  have hrel : (((dt.X.relSentence e fun ℓ => (p ℓ).1.1).relabel
+    (dt.X.B.replicateAssign fun ℓ => (p ℓ).val.2)
+  have hspec := (dt.relPk e fun ℓ => (p ℓ).val.1).spec A v default fun i => i.elim0
+  have hrel : (((dt.X.relSentence e fun ℓ => (p ℓ).val.1).relabel
         (Empty.elim : Empty → Fin 0)).Realize (default : Fin 0 → A)) ↔
-      @Sentence.Realize _ A inst (dt.X.relSentence e fun ℓ => (p ℓ).1.1) := by
+      @Sentence.Realize _ A inst (dt.X.relSentence e fun ℓ => (p ℓ).val.1) := by
     rw [Formula.realize_relabel]
     exact Iff.rfl
-  have hmat : (fun w : Fin (dt.relPk e fun ℓ => (p ℓ).1.1).n → A =>
-        @BoundedFormula.Realize _ A inst _ _ (dt.relPk e fun ℓ => (p ℓ).1.1).mat default w) =
-      dt.expLeaf e (fun ℓ => (p ℓ).1.1) fun ℓ => (p ℓ).1.2 :=
+  have hmat : (fun w : Fin (dt.relPk e fun ℓ => (p ℓ).val.1).n → A =>
+        @BoundedFormula.Realize _ A inst _ _ (dt.relPk e fun ℓ => (p ℓ).val.1).mat default w) =
+      dt.expLeaf e (fun ℓ => (p ℓ).val.1) fun ℓ => (p ℓ).val.2 :=
     funext fun w => propext
-      (realize_iff_qfValue_blkHolds (dt.relPk e fun ℓ => (p ℓ).1.1).isQF _ w)
+      (realize_iff_qfValue_blkHolds (dt.relPk e fun ℓ => (p ℓ).val.1).isQF _ w)
   rw [ExpExpansion.relMap_map, ← hrel, hspec, hmat]
 
 /-- **The loop the machine runs**, over every loop-variable slot: the levels
@@ -93,13 +93,13 @@ past the sentence's own prefix are read by nobody, so playing them changes
 nothing. -/
 private theorem relMap_iff_altQuantFrom_expLeaf_pad {k : ℕ} (e : dt.X.E.Relations k)
     (p : Fin k → dt.X.Map A) {N : ℕ}
-    (hn : (dt.relPk e fun ℓ => (p ℓ).1.1).n ≤ N) (t : Fin N → A) :
+    (hn : (dt.relPk e fun ℓ => (p ℓ).val.1).n ≤ N) (t : Fin N → A) :
     RelMap (M := dt.X.Map A) e p ↔
-      altQuantFrom (dt.relPk e fun ℓ => (p ℓ).1.1).pol
+      altQuantFrom (dt.relPk e fun ℓ => (p ℓ).val.1).pol
         (fun w : Fin N → A =>
-          dt.expLeaf e (fun ℓ => (p ℓ).1.1) (fun ℓ => (p ℓ).1.2)
+          dt.expLeaf e (fun ℓ => (p ℓ).val.1) (fun ℓ => (p ℓ).val.2)
             fun j => w (Fin.castLE hn j)) 0 t := by
-  rw [altQuantFrom_pad (P := dt.expLeaf e (fun ℓ => (p ℓ).1.1) fun ℓ => (p ℓ).1.2)
+  rw [altQuantFrom_pad (P := dt.expLeaf e (fun ℓ => (p ℓ).val.1) fun ℓ => (p ℓ).val.2)
     hn (Nat.zero_le _) t]
   exact dt.relMap_iff_altQuantFrom_expLeaf e p _
 

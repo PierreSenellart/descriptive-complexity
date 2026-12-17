@@ -167,7 +167,7 @@ noncomputable def wideTwoOrdF : satOrd.Formula α :=
   (Formula.iSup fun s : Fin 3 → Bool =>
       (Formula.iInf fun i : Fin 3 => occF (s i) (Sum.inr 0) (Sum.inr i.succ)) ⊓
       Formula.iInf fun p : {p : Fin 3 × Fin 3 // p.1 ≠ p.2 ∧ s p.1 = s p.2} =>
-        ∼(eqF (Sum.inr (p.1.1.succ : Fin 4)) (Sum.inr p.1.2.succ))).iExs (Fin 4)
+        ∼(eqF (Sum.inr (p.val.1.succ : Fin 4)) (Sum.inr p.val.2.succ))).iExs (Fin 4)
 
 @[simp]
 theorem realize_wideTwoOrdF {A : Type} [Language.sat.Structure A] [LinearOrder A]
@@ -180,7 +180,7 @@ theorem realize_wideTwoOrdF {A : Type} [Language.sat.Structure A] [LinearOrder A
   · rintro ⟨c, x, s, hocc, hdist⟩
     refine ⟨Fin.cases c x, s, fun i => ?_, fun p => ?_⟩
     · simpa using hocc i
-    · simpa using hdist p.1.1 p.1.2 p.2.1 p.2.2
+    · simpa using hdist p.val.1 p.val.2 p.property.1 p.property.2
 
 end Formula
 

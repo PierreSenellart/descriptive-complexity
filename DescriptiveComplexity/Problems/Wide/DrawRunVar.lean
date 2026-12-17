@@ -258,6 +258,7 @@ variable (hStore : ∀ a a' : ιV, a < a' → (∀ b, ¬(a < b ∧ b < a')) →
 variable (hTestT : ∀ u, dt.InnerFull RF.blk (mV aT) u)
 variable (hTestF : ∀ a, a < aT → ∃ u, ¬dt.InnerFull RF.blk (mV a) u)
 
+set_option linter.longDeclaration false in
 omit hbgM in
 include hrules hR hlin hix htop hbot hv hvi hbg hGates hflag hbgC hCoff hbotV htopV
   hmV0 hbgO hM0 hfM0 hMatrix hIncr hOMagree hStore hTestT hTestF hgap in

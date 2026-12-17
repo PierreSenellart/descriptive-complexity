@@ -353,7 +353,7 @@ def ordStr : (L.sum Language.order).Structure (Fin S.size) :=
 /-- The semantics of `guardAlg`. -/
 private theorem guardSem (η : RelationEnv S.size ρ) :
     letI := ordStr V S
-    FOAlg.Sem (guardAlg V (ρ := ρ)) (Fin S.size) (fun φ w => eval φ.1 S w η) := by
+    FOAlg.Sem (guardAlg V (ρ := ρ)) (Fin S.size) (fun φ w => eval φ.val S w η) := by
   let := ordStr V S
   refine { truth := fun _ => trivial, equal := fun _ _ _ => Iff.rfl, atom := ?_,
            neg := fun _ _ => Iff.rfl, conj := fun _ _ _ => Iff.rfl, ex := ?_, ext := ?_ }
@@ -369,7 +369,7 @@ private theorem guardSem (η : RelationEnv S.size ρ) :
     · rintro ⟨w', rfl, ha⟩
       refine ⟨w' 0, ?_⟩
       have : (Fin.cons (w' 0) (w' ∘ Fin.succ) : Fin (m + 1) → _) = w' := Fin.cons_self_tail w'
-      change eval φ.1 S (Fin.cons (w' 0) (w' ∘ Fin.succ)) η
+      change eval φ.val S (Fin.cons (w' 0) (w' ∘ Fin.succ)) η
       rw [this]
       exact ha
   · intro m a w
@@ -385,7 +385,7 @@ noncomputable def firedF (c : HornClause (L.sum Language.order) B kk) (a : SOAto
   exV kk (.conj (.conj
     (bigAnd ((List.finRange _).map fun q =>
       .equal (exLift kk (x q)) (exPos (a.args (Fin.cast (congrArg B.arity h.symm) q)))))
-    ((guardAlg V (ρ := ρ)).tr c.guard (Sum.elim exPos Fin.elim0)).1)
+    ((guardAlg V (ρ := ρ)).tr c.guard (Sum.elim exPos Fin.elim0)).val)
     (bigAnd (c.body.map fun b => atF b.idx (exPos ∘ b.args))))
 
 open Classical in
@@ -418,7 +418,7 @@ private theorem pos_firedF (c : HornClause (L.sum Language.order) B kk) (a : SOA
     obtain ⟨q, -, rfl⟩ := List.mem_map.mp hφ
     exact ⟨trivial, fun _ => trivial⟩
   have hG := (((guardAlg V (ρ := ρ)).tr c.guard
-    (Sum.elim exPos Fin.elim0 : Fin kk ⊕ Fin 0 → Fin (m + kk))).2).pos
+    (Sum.elim exPos Fin.elim0 : Fin kk ⊕ Fin 0 → Fin (m + kk))).property).pos
   have hB : Pos (bigAnd (c.body.map fun b => atF b.idx
       (exPos ∘ b.args : _ → Fin (m + kk)))) := by
     refine pos_bigAnd fun φ hφ => ?_
@@ -492,7 +492,7 @@ private theorem eval_firedF (c : HornClause (L.sum Language.order) B kk) (a : SO
       obtain ⟨q, -, rfl⟩ := List.mem_map.mp hφ
       exact h q
   have hG : eval ((guardAlg V (ρ := ρ)).tr c.guard
-      (Sum.elim exPos Fin.elim0 : Fin kk ⊕ Fin 0 → Fin (m + kk))).1 S (exVal y v) η ↔
+      (Sum.elim exPos Fin.elim0 : Fin kk ⊕ Fin 0 → Fin (m + kk))).val S (exVal y v) η ↔
       c.guard.Realize y := by
     refine ((guardSem V S η).eval_tr c.guard _ (exVal y v)).trans ?_
     exact iff_of_eq (congrArg₂ _ (funext fun q => exVal_pos y v q) (Subsingleton.elim _ _))
@@ -590,7 +590,7 @@ open Classical in
 noncomputable def Look.push {ρ : List ℕ} (look : Look B ρ) (j₀ : B.ι) :
     Look B (B.arity j₀ :: ρ) := fun j =>
   if h : j = j₀ then some ⟨0, by subst h; rfl⟩ else
-    (look j).map fun r => ⟨r.1.succ, r.2⟩
+    (look j).map fun r => ⟨r.val.succ, r.property⟩
 
 /-- The value of a variable of the block on the arguments `args`: read if it is bound, and
 otherwise the least fixed point of its rules, the others being solved recursively. -/
@@ -598,11 +598,11 @@ noncomputable def atF : ℕ → ∀ {ρ : List ℕ}, Look B ρ → (j : B.ι) �
     (Fin (B.arity j) → Fin m) → RawFormula V.σ m ρ
   | 0, _, look, j, _, args =>
     match look j with
-    | some r => .variable r.1 (args ∘ Fin.cast r.2)
+    | some r => .variable r.val (args ∘ Fin.cast r.property)
     | none => falseF
   | n + 1, _, look, j, m, args =>
     match look j with
-    | some r => .variable r.1 (args ∘ Fin.cast r.2)
+    | some r => .variable r.val (args ∘ Fin.cast r.property)
     | none => .lfp (B.arity j)
         (bodyF V rules j (Fin.castAdd m) fun k a => atF n (look.push j) k a) args
 
@@ -640,7 +640,7 @@ private theorem ruleOp_mono : Monotone (ruleOp V rules S) := by
 def EnvMatch {ρ : List ℕ} (look : Look B ρ) (η : RelationEnv S.size ρ)
     (E : ∀ i : B.ι, Set (Fin (B.arity i) → Fin S.size)) : Prop :=
   ∀ (j : B.ι) (r : {r : Fin ρ.length // ρ.get r = B.arity j}), look j = some r →
-    ∀ a : Fin (B.arity j) → Fin S.size, (a ∘ Fin.cast r.2) ∈ η r.1 ↔ a ∈ E j
+    ∀ a : Fin (B.arity j) → Fin S.size, (a ∘ Fin.cast r.property) ∈ η r.val ↔ a ∈ E j
 
 /-- The variables bound by a list of positions. -/
 def boundOf {ρ : List ℕ} (look : Look B ρ) : Set B.ι := {j | (look j).isSome}
@@ -768,8 +768,8 @@ variable {L : Language.{0, 0}} [L.IsRelational] (V : FinVocab L) (d : LFPDef L)
 noncomputable def outAtom {m n : ℕ} :
     ((L.sum Language.order).sum d.B.lang).Relations n → (Fin n → Fin m) →
       {φ : RawFormula V.σ m [] // φ.Admissible}
-  | .inl Q, a => ⟨(ordAtom V Q a).1, (ordAtom V Q a).2.1⟩
-  | .inr Q, a => ⟨atF V d.rules (Nat.card d.B.ι) (fun _ => none) Q.1 (a ∘ Fin.cast Q.2),
+  | .inl Q, a => ⟨(ordAtom V Q a).val, (ordAtom V Q a).property.1⟩
+  | .inr Q, a => ⟨atF V d.rules (Nat.card d.B.ι) (fun _ => none) Q.val (a ∘ Fin.cast Q.property),
       (atF_pos V d.rules _ _ _ _).1⟩
 
 /-- The translation of the output of a definition. -/
@@ -781,22 +781,23 @@ noncomputable def outAlg : FOAlg ((L.sum Language.order).sum d.B.lang) :=
 structure. -/
 noncomputable def lfpSentence : Lax.FixedPointSyntax.Sentence V.σ :=
   ⟨.conj (.exists' .truth)
-      ((outAlg V d).tr d.out (Sum.elim Empty.elim Fin.elim0 : Empty ⊕ Fin 0 → Fin 0)).1,
-    trivial, ((outAlg V d).tr d.out (Sum.elim Empty.elim Fin.elim0 : Empty ⊕ Fin 0 → Fin 0)).2⟩
+      ((outAlg V d).tr d.out (Sum.elim Empty.elim Fin.elim0 : Empty ⊕ Fin 0 → Fin 0)).val,
+    trivial, ((outAlg V d).tr d.out
+      (Sum.elim Empty.elim Fin.elim0 : Empty ⊕ Fin 0 → Fin 0)).property⟩
 
 variable (S : OrderedStructure V.σ)
 
 private theorem outSem (η : RelationEnv S.size []) :
     letI := ordStr V S
     letI : d.B.lang.Structure (Fin S.size) := d.B.structure (lfpAssign d.rules)
-    FOAlg.Sem (outAlg V d) (Fin S.size) (fun φ w => eval φ.1 S w η) := by
+    FOAlg.Sem (outAlg V d) (Fin S.size) (fun φ w => eval φ.val S w η) := by
   let := ordStr V S
   let : d.B.lang.Structure (Fin S.size) := d.B.structure (lfpAssign d.rules)
   refine { truth := fun _ => trivial, equal := fun _ _ _ => Iff.rfl, atom := ?_,
            neg := fun _ _ => Iff.rfl, conj := fun _ _ _ => Iff.rfl, ex := ?_, ext := ?_ }
   · rintro m k (Q | Q) a w
     · exact (guardSem V S η).atom Q a w
-    · exact eval_atF_top V S d.rules Q.1 _ w η
+    · exact eval_atF_top V S d.rules Q.val _ w η
   · intro m φ w
     constructor
     · rintro ⟨a, ha⟩
@@ -804,7 +805,7 @@ private theorem outSem (η : RelationEnv S.size []) :
     · rintro ⟨w', rfl, ha⟩
       refine ⟨w' 0, ?_⟩
       have : (Fin.cons (w' 0) (w' ∘ Fin.succ) : Fin (m + 1) → _) = w' := Fin.cons_self_tail w'
-      change eval φ.1 S (Fin.cons (w' 0) (w' ∘ Fin.succ)) η
+      change eval φ.val S (Fin.cons (w' 0) (w' ∘ Fin.succ)) η
       rw [this]
       exact ha
   · intro m a w

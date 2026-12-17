@@ -183,7 +183,7 @@ noncomputable def akInitTapeF (x y : α) : (akLang k).Formula α :=
 
 /-- The state `x` is in a block at most `i`. -/
 noncomputable def akBlkLeF (i : Fin k) (x : α) : (akLang k).Formula α :=
-  Formula.iSup fun j : {j : Fin k // (j : ℕ) ≤ (i : ℕ)} => akBlkF j.1 x
+  Formula.iSup fun j : {j : Fin k // (j : ℕ) ≤ (i : ℕ)} => akBlkF j.val x
 
 /-- In round `i`, the state at time `t` is in a block at most `i` – that is, in
 a block below `i + 1`. -/
@@ -603,7 +603,7 @@ noncomputable def akInitClause (i : Fin k) : (akLang k).Sentence :=
 noncomputable def akBlkMonoClause (i : Fin k) : (akLang k).Sentence :=
   fo% ∀ t t' q q', akSuccPosF⟨t, t'⟩ ∧ (akStF i)⟨t, q⟩ ∧ (akStF i)⟨t', q'⟩ →
     ⋀ jj : {jj : Fin k × Fin k // ¬((jj.1 : ℕ) ≤ (jj.2 : ℕ))},
-      ¬ ((akBlkF jj.1.1)⟨q⟩ ∧ (akBlkF jj.1.2)⟨q'⟩)
+      ¬ ((akBlkF jj.val.1)⟨q⟩ ∧ (akBlkF jj.val.2)⟨q'⟩)
 
 /-- In round `i` consecutive times step or stutter, as far as the round answers
 for them. -/
@@ -666,17 +666,17 @@ noncomputable def akWfClause : (akLang k).Sentence :=
 
 /-- Every state carries exactly one block mark. -/
 noncomputable def akOneBlkClause : (akLang k).Sentence :=
-  fo% ∀ q, ⋁ j : Fin k, (akBlkF j)⟨q⟩ ∧ ⋀ j' : {j' : Fin k // j' ≠ j}, ¬ (akBlkF j'.1)⟨q⟩
+  fo% ∀ q, ⋁ j : Fin k, (akBlkF j)⟨q⟩ ∧ ⋀ j' : {j' : Fin k // j' ≠ j}, ¬ (akBlkF j'.val)⟨q⟩
 
 /-- A transition stays in its block or moves to the next one. -/
 noncomputable def akStepBlkClause : (akLang k).Sentence :=
   fo% ∀ τ q q', akTrF⟨τ⟩ ∧ akSrcF⟨τ, q⟩ ∧ akDstF⟨τ, q'⟩ →
     ⋀ jj : {jj : Fin k × Fin k // ¬((jj.1 : ℕ) ≤ (jj.2 : ℕ) ∧ (jj.2 : ℕ) ≤ (jj.1 : ℕ) + 1)},
-      ¬ ((akBlkF jj.1.1)⟨q⟩ ∧ (akBlkF jj.1.2)⟨q'⟩)
+      ¬ ((akBlkF jj.val.1)⟨q⟩ ∧ (akBlkF jj.val.2)⟨q'⟩)
 
 /-- A start state is in block `0`. -/
 noncomputable def akStartBlkClause : (akLang k).Sentence :=
-  fo% ∀ q, akStartF⟨q⟩ → ⋁ j : {j : Fin k // (j : ℕ) = 0}, (akBlkF j.1)⟨q⟩
+  fo% ∀ q, akStartF⟨q⟩ → ⋁ j : {j : Fin k // (j : ℕ) = 0}, (akBlkF j.val)⟨q⟩
 
 /-- **The block structure is well formed.** -/
 noncomputable def akBwfClause : (akLang k).Sentence :=

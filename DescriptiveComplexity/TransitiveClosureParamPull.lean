@@ -201,23 +201,23 @@ variable (τp)
 
 /-- A node of the target, read as a node of the pulled walk. -/
 def encode (c : s.Node (I.MapRel A)) : (s.comapRel I τp).Node A :=
-  ((c.1, fun i => (c.2 i).1.1), fun m =>
-    (c.2 (finProdFinEquiv.symm m).1).1.2 (finProdFinEquiv.symm m).2)
+  ((c.1, fun i => (c.2 i).val.1), fun m =>
+    (c.2 (finProdFinEquiv.symm m).1).val.2 (finProdFinEquiv.symm m).2)
 
 variable {τp}
 
 private theorem coord_encode (τp : Fin s.par → Tag) (c : s.Node (I.MapRel A)) (i : Fin s.k)
-    (j : Fin dim) : (encode τp c).2 (coordIx dim i j) = (c.2 i).1.2 j := by
+    (j : Fin dim) : (encode τp c).2 (coordIx dim i j) = (c.2 i).val.2 j := by
   simp only [encode, coordIx, Equiv.symm_apply_apply]
 
 /-- The encoding of a node of the target is in domain. -/
 private theorem inDom_encode (τp : Fin s.par → Tag) (c : s.Node (I.MapRel A)) :
     InDom (encode τp c) := by
   intro i
-  have hco : (fun j => (encode τp c).2 (coordIx dim i j)) = (c.2 i).1.2 :=
+  have hco : (fun j => (encode τp c).2 (coordIx dim i j)) = (c.2 i).val.2 :=
     funext fun j => coord_encode τp c i j
   rw [hco]
-  exact (c.2 i).2
+  exact (c.2 i).property
 
 /-- Encoding and decoding are inverse on nodes of the target. -/
 private theorem decode_encode (τp : Fin s.par → Tag) (c : s.Node (I.MapRel A)) :
@@ -324,14 +324,14 @@ theorem reachAt_comapRel_iff {z : Fin (s.par * dim) → A} {a b : (s.comapRel I 
   · intro h
     have hae : encode τp (decode a ha) = a := by
       refine Prod.ext_iff.mpr ⟨Prod.ext_iff.mpr ⟨rfl, rfl⟩, funext fun m => ?_⟩
-      change (decode a ha).2 (finProdFinEquiv.symm m).1 |>.1.2 (finProdFinEquiv.symm m).2 = a.2 m
+      change (decode a ha).2 (finProdFinEquiv.symm m).1 |>.val.2 (finProdFinEquiv.symm m).2 = a.2 m
       change a.2 (coordIx dim (finProdFinEquiv.symm m).1 (finProdFinEquiv.symm m).2) = a.2 m
       refine congrArg a.2 ?_
       simp only [coordIx, Prod.mk.eta]
       exact Equiv.apply_symm_apply _ _
     have hbe : encode τp (decode b hb) = b := by
       refine Prod.ext_iff.mpr ⟨Prod.ext_iff.mpr ⟨rfl, rfl⟩, funext fun m => ?_⟩
-      change (decode b hb).2 (finProdFinEquiv.symm m).1 |>.1.2 (finProdFinEquiv.symm m).2 = b.2 m
+      change (decode b hb).2 (finProdFinEquiv.symm m).1 |>.val.2 (finProdFinEquiv.symm m).2 = b.2 m
       change b.2 (coordIx dim (finProdFinEquiv.symm m).1 (finProdFinEquiv.symm m).2) = b.2 m
       refine congrArg b.2 ?_
       simp only [coordIx, Prod.mk.eta]

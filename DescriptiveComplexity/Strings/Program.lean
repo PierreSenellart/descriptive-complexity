@@ -273,12 +273,12 @@ def pinAtom {mm n : ℕ} : (SL p).Relations n → (Fin n → Fin mm) →
   | .inl (.inl (.inl R)), args =>
       BoundedFormula.rel (Sum.inl (Sum.inl R)) fun i => Term.var (.inr (args i))
   | .inl (.inl (.inr Q)), args =>
-      BoundedFormula.rel (l := D + n) (Sum.inr ⟨.inr (.inl ()), congrArg (D + ·) Q.2⟩)
+      BoundedFormula.rel (l := D + n) (Sum.inr ⟨.inr (.inl ()), congrArg (D + ·) Q.property⟩)
         (pinTerms p D args)
   | .inl (.inr R), args =>
       BoundedFormula.rel (Sum.inl (Sum.inr R)) fun i => Term.var (.inr (args i))
   | .inr Q, args =>
-      BoundedFormula.rel (l := D + n) (Sum.inr ⟨.inr (.inr Q.1), congrArg (D + ·) Q.2⟩)
+      BoundedFormula.rel (l := D + n) (Sum.inr ⟨.inr (.inr Q.val), congrArg (D + ·) Q.property⟩)
         (pinTerms p D args)
 
 /-- The formulas with the round as free variables receive the formulas of `p`. -/

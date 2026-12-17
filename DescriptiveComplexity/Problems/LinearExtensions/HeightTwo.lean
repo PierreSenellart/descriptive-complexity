@@ -78,7 +78,7 @@ theorem h2Count_of_heightTwo {S : T → T → Prop} (h : HeightTwo S) : h2Count 
   Nat.card_congr (Equiv.subtypeEquivRight fun _ => and_iff_right h)
 
 theorem h2Count_of_not_heightTwo {S : T → T → Prop} (h : ¬HeightTwo S) : h2Count S = 0 := by
-  have : IsEmpty {F : T → T → Prop // HeightTwo S ∧ IsLinExt S F} := ⟨fun F => h F.2.1⟩
+  have : IsEmpty {F : T → T → Prop // HeightTwo S ∧ IsLinExt S F} := ⟨fun F => h F.property.1⟩
   exact Nat.card_of_isEmpty
 
 theorem heightTwo_congr (e : T ≃ T') {S : T → T → Prop} {S' : T' → T' → Prop}
@@ -101,7 +101,8 @@ theorem leCount_le_factorial [Finite T] (S : T → T → Prop) :
   rw [← leCount_false (T := T)]
   exact Nat.card_le_card_of_injective
     (fun F : {F : T → T → Prop // IsLinExt S F} =>
-      (⟨F.1, F.2.mono fun _ _ h => h.elim⟩ : {F : T → T → Prop // IsLinExt (fun _ _ => False) F}))
+      (⟨F.val, F.property.mono fun _ _ h => h.elim⟩ :
+        {F : T → T → Prop // IsLinExt (fun _ _ => False) F}))
     fun _ _ h => Subtype.ext (Subtype.mk.inj h)
 
 theorem h2Count_le_factorial [Finite T] (S : T → T → Prop) :
@@ -275,7 +276,7 @@ noncomputable def starEquiv :
         match y with
         | Sum.inl x => ⟨(none, Fin.cons x p), (realize_domF_none i p _).mpr ⟨rfl, rfl⟩⟩
         | Sum.inr (x, c) =>
-          ⟨(some c.1.1, Fin.cons x c.1.2), (realize_domF_some i p _ _).mpr c.2⟩
+          ⟨(some c.val.1, Fin.cons x c.val.2), (realize_domF_some i p _ _).mpr c.property⟩
       left_inv := by
         rintro ⟨⟨t, w⟩, h⟩
         cases t with
@@ -353,7 +354,7 @@ theorem oracleAnswer_query_modEq (hP : (ATerm.codeVal idx (i, p)).Prime) :
       exact hH (heightTwo_starRel fun w hw => hcon ⟨w, hw⟩)
     have h0 : SharpLinearExtensions A = 0 := by
       have : IsEmpty {F : A → A → Prop // IsLinExt (fun x y : A => DGArc x y) F} :=
-        ⟨fun F => F.2.1 w (F.2.2.2.2 w w hw)⟩
+        ⟨fun F => F.property.1 w (F.property.2.2.2 w w hw)⟩
       exact Nat.card_of_isEmpty
     rw [h0, mul_zero]
 

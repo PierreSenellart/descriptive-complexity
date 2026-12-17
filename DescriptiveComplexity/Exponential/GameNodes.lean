@@ -57,8 +57,8 @@ def nodeState (p : Ph T Dm) (pts : Fin n → X.Map A) : (gameBlock X n T Dm).Ass
 
 omit [Finite T] [Finite A] [Nonempty A] in
 theorem pointAssign_injective (p q : X.Map A) (h : pointAssign p = pointAssign q) : p = q := by
-  have ht : p.1.1 = q.1.1 := by
-    have hbit := congrFun (congrFun h (Sum.inl p.1.1)) fun i => isEmptyElim i
+  have ht : p.val.1 = q.val.1 := by
+    have hbit := congrFun (congrFun h (Sum.inl p.val.1)) fun i => isEmptyElim i
     exact Eq.mp hbit rfl
   exact map_ext ht (congrArg SOBlock.dropTag h)
 

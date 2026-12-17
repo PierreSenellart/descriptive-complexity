@@ -371,10 +371,10 @@ omit [L.IsRelational] [Finite (Univ A R' P' dt.KIx dt.dd)] in
 theorem passEnc_regLaid (hzo : PR.zero ≠ PR.one) (vi : dt.VarIx)
     (stV : TapeSt dt A R' P' (dt.RegIx (A := A) (R' := R') (P' := P')))
     (ℓ : Fin (dt.nIn vi)) :
-    dt.ixIGPassP (elt := fun u : dt.RegIx (A := A) (R' := R') (P' := P') => (u.1 : _))
+    dt.ixIGPassP (elt := fun u : dt.RegIx (A := A) (R' := R') (P' := P') => (u.val : _))
         (dt.regLaid h hord) PR.zero PR.one vi stV ℓ ↔
       IsEnc dt.ly PR.zero PR.one
-        (wmBlk (ixAddr (fun u : dt.RegIx (A := A) (R' := R') (P' := P') => (u.1 : _)) stV.val)
+        (wmBlk (ixAddr (fun u : dt.RegIx (A := A) (R' := R') (P' := P') => (u.val : _)) stV.val)
           (Tag.arg (toLex (dt.igBlk vi ℓ)) : Tag R' P' dt.KIx)) :=
   dt.ixIGPassP_iff_isEnc (F := dt.regLaid h hord) Subtype.val_injective
     isLinOrd_regLaid_le (fun u => dt.blk_regLaid_eq_tagBlk u) (fun _ => rfl) hzo vi stV ℓ
@@ -384,11 +384,11 @@ omit [L.IsRelational] in
 theorem gateEnc_regLaid (hzo : PR.zero ≠ PR.one) (j : Fin dt.nv)
     (st : TapeSt dt A R' P' (dt.RegIx (A := A) (R' := R') (P' := P'))) :
     dt.ixGatedAt (PR := PR)
-        (elt := fun u : dt.RegIx (A := A) (R' := R') (P' := P') => (u.1 : _))
+        (elt := fun u : dt.RegIx (A := A) (R' := R') (P' := P') => (u.val : _))
         (F := dt.regLaid h hord) j st ↔
       ∀ ℓ : Fin (dt.arOf (dt.varAt j)),
         IsEnc dt.ly PR.zero PR.one
-          (wmBlk (ixAddr (fun u : dt.RegIx (A := A) (R' := R') (P' := P') => (u.1 : _)) st.mir)
+          (wmBlk (ixAddr (fun u : dt.RegIx (A := A) (R' := R') (P' := P') => (u.val : _)) st.mir)
             (Tag.arg (toLex ((Sum.inl
               (Fin.castLE (dt.arOf_le_ko (dt.varAt j)) ℓ) :
               Fin dt.ko ⊕ Fin dt.ki))) : Tag R' P' dt.KIx)) :=
@@ -423,7 +423,7 @@ abbrev NexRegIx : Type :=
 variable (A R B) in
 /-- **The element a register stands for**: itself. -/
 abbrev regElt (u : dt.NexRegIx A R B) :
-    Univ A R (NexPh B (EvalPh dt.nv dt.PMF)) dt.KIx dt.dd := u.1
+    Univ A R (NexPh B (EvalPh dt.nv dt.PMF)) dt.KIx dt.dd := u.val
 
 variable (A R B) in
 /-- The handed file's four widths, at the clocked phases. -/

@@ -67,7 +67,7 @@ noncomputable def kernel [Finite (RelSym L)] : (kLang (L := L) B).Sentence :=
     Formula.iInf fun R : RelSym L => Formula.iAlls (Fin R.1)
       ((Relations.formula (Sum.inl R.2) fun j => Term.var (Sum.inr j)).imp
         (Formula.iSup fun t : {t : Fin R.1 → B // RelMap R.2 t} =>
-          Formula.iInf fun j => colF (t.1 j) (Term.var (Sum.inr j))))
+          Formula.iInf fun j => colF (t.val j) (Term.var (Sum.inr j))))
 
 variable {A : Type} [L.Structure A]
 
@@ -98,7 +98,7 @@ theorem realize_kernel [Finite (RelSym L)] (ρ : (block B).Assignment A) :
     fun x b b' hb => h2 (fun _ => x) (b, b') hb, fun R x hx => ?_⟩,
     fun ⟨h1, h2, h3⟩ => ⟨⟨fun i => h1 (i 0), fun i bb hb => h2 (i 0) _ _ hb⟩, fun R x hx => ?_⟩⟩
   · obtain ⟨t, ht⟩ := h3 R x hx
-    exact ⟨t.1, t.2, ht⟩
+    exact ⟨t.val, t.property, ht⟩
   · obtain ⟨t, ht, hj⟩ := h3 R x hx
     exact ⟨⟨t, ht⟩, hj⟩
 

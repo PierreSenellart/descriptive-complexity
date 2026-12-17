@@ -256,9 +256,9 @@ theorem steinerTree_sigmaSODefinable : SigmaSODefinable 1 SteinerTree := by
       | .order => fun w : Fin 2 → A => Lt (w 0) (w 1)
       | .inj => fun w : Fin 2 → A =>
           ∃ h : S (w 0) ∧ ¬STTerminal (w 0),
-            (e ⟨w 0, h⟩ : {x // STMarked x}).1 = w 1, ?_⟩
+            (e ⟨w 0, h⟩ : {x // STMarked x}).val = w 1, ?_⟩
     refine (realize_steinerKernel _).mpr ⟨hterms, hRtS, huniq, htrans, hirr, ?_,
-      fun x hx hnt => ⟨(e ⟨x, hx, hnt⟩).1, ⟨⟨hx, hnt⟩, rfl⟩, (e ⟨x, hx, hnt⟩).2⟩, ?_⟩
+      fun x hx hnt => ⟨(e ⟨x, hx, hnt⟩).val, ⟨⟨hx, hnt⟩, rfl⟩, (e ⟨x, hx, hnt⟩).property⟩, ?_⟩
     · intro x hx hnr
       obtain ⟨y, hlink, hlt⟩ := hstep x hx hnr
       exact ⟨y, ⟨hlink.2.1, hlink.2.2⟩, hlt⟩
@@ -268,7 +268,7 @@ theorem steinerTree_sigmaSODefinable : SigmaSODefinable 1 SteinerTree := by
     obtain ⟨hterms, hRtS, huniq, htrans, hirr, hstep, htot, hinj⟩ :=
       (realize_steinerKernel ρ).mp hρ
     have hch : ∀ x : {x : A // ρ .set ![x] ∧ ¬STTerminal x},
-        ∃ y : A, ρ .inj ![x.1, y] ∧ STMarked y := fun x => htot x.1 x.2.1 x.2.2
+        ∃ y : A, ρ .inj ![x.val, y] ∧ STMarked y := fun x => htot x.val x.property.1 x.property.2
     choose f hf1 hf2 using hch
     refine ⟨‹Finite A›, (steinerOn_iff_certificate _ _ _).mpr
       ⟨fun x => ρ .set ![x], hterms,
@@ -278,7 +278,7 @@ theorem steinerTree_sigmaSODefinable : SigmaSODefinable 1 SteinerTree := by
       obtain ⟨y, ⟨hy, hadj⟩, hlt⟩ := hstep x hx hnr
       exact ⟨y, ⟨hx, hy, hadj⟩, hlt⟩
     · have hval : f x = f x' := congrArg Subtype.val hxx'
-      refine Subtype.ext (hinj x.1 x'.1 (f x) (hf1 x) ?_)
+      refine Subtype.ext (hinj x.val x'.val (f x) (hf1 x) ?_)
       rw [hval]
       exact hf1 x'
 
@@ -428,10 +428,10 @@ theorem edgeSteinerTree_sigmaSODefinable : SigmaSODefinable 1 EdgeSteinerTree :=
       | .root => fun w : Fin 1 → A => Rt (w 0)
       | .order => fun w : Fin 2 → A => Lt (w 0) (w 1)
       | .inj => fun w : Fin 3 → A =>
-          ∃ h : T (w 0) (w 1), (e ⟨(w 0, w 1), h⟩ : {x // STMarked x}).1 = w 2, ?_⟩
+          ∃ h : T (w 0) (w 1), (e ⟨(w 0, w 1), h⟩ : {x // STMarked x}).val = w 2, ?_⟩
     refine (realize_edgeSteinerKernel _).mpr
       ⟨hsub, hterms, hRtS, huniq, htrans, hirr, ?_,
-        fun a b hab => ⟨(e ⟨(a, b), hab⟩).1, ⟨hab, rfl⟩, (e ⟨(a, b), hab⟩).2⟩, ?_⟩
+        fun a b hab => ⟨(e ⟨(a, b), hab⟩).val, ⟨hab, rfl⟩, (e ⟨(a, b), hab⟩).property⟩, ?_⟩
     · intro x hx hnr
       obtain ⟨y, hlink, hlt⟩ := hstep x hx hnr
       exact ⟨y, ⟨hlink.2.1, hlink.2.2⟩, hlt⟩
@@ -444,7 +444,7 @@ theorem edgeSteinerTree_sigmaSODefinable : SigmaSODefinable 1 EdgeSteinerTree :=
     obtain ⟨hsub, hterms, hRtS, huniq, htrans, hirr, hstep, htot, hinj⟩ :=
       (realize_edgeSteinerKernel ρ).mp hρ
     have hch : ∀ p : {p : A × A // ρ .tree ![p.1, p.2]},
-        ∃ y : A, ρ .inj ![p.1.1, p.1.2, y] ∧ STMarked y := by
+        ∃ y : A, ρ .inj ![p.val.1, p.val.2, y] ∧ STMarked y := by
       rintro ⟨⟨a, b⟩, hab⟩
       exact htot a b hab
     choose f hf1 hf2 using hch
@@ -456,7 +456,7 @@ theorem edgeSteinerTree_sigmaSODefinable : SigmaSODefinable 1 EdgeSteinerTree :=
       obtain ⟨y, ⟨hy, hlink⟩, hlt⟩ := hstep x hx hnr
       exact ⟨y, ⟨hx, hy, hlink⟩, hlt⟩
     · have hval : f p = f p' := congrArg Subtype.val hpp'
-      obtain ⟨h₁, h₂⟩ := hinj p.1.1 p.1.2 p'.1.1 p'.1.2 (f p) (hf1 p)
+      obtain ⟨h₁, h₂⟩ := hinj p.val.1 p.val.2 p'.val.1 p'.val.2 (f p) (hf1 p)
         (by rw [hval]; exact hf1 p')
       exact Subtype.ext (Prod.ext h₁ h₂)
 

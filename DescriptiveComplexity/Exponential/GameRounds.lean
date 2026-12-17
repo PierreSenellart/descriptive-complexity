@@ -48,11 +48,11 @@ open Language Structure
 /-- Round `i`'s copy of the variable `x`, as a relation variable of the merged
 block. -/
 def repIx (B : SOBlock) (n : ℕ) (i : Fin n) : B.ι → (repMerged B n).ι :=
-  fun x => (repSym B x rfl n i).1
+  fun x => (repSym B x rfl n i).val
 
 theorem repIx_arity (B : SOBlock) (n : ℕ) (i : Fin n) (x : B.ι) :
     (repMerged B n).arity (repIx B n i x) = B.arity x :=
-  (repSym B x rfl n i).2
+  (repSym B x rfl n i).property
 
 /-- **Reading back one variable of one round.** -/
 theorem repBlockAssign_repIx (B : SOBlock) (A : Type) (n : ℕ)

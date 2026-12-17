@@ -892,6 +892,7 @@ to be quantified. -/
 private theorem mem_restCells {p : QV A} {x : A} (hx : IsQVar x) (hle : QLe p (posCell x)) :
     x ∈ RestCells p := ⟨hx, hle⟩
 
+set_option linter.longDeclaration false in
 /-- **The machine computes the game.** From the descent at `p` the machine
 comes back, at the position just below `p`, returning the value of the game
 position whose already-quantified variables are exactly those below `p`.

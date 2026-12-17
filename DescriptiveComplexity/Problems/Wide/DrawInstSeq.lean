@@ -210,9 +210,9 @@ noncomputable def kindSemCast (zero one : A) (vi : dt.VarIx)
   | .ord _ _, s => s
   | .stage _ _, s => s
   | @MatAtom.exp _ _ _ _ _ _ ts, s =>
-    ⟨s.1, fun ℓ => by
+    ⟨s.val, fun ℓ => by
       rw [← dt.lvSet_congr vi hmir hval (ts ℓ)]
-      exact s.2 ℓ⟩
+      exact s.property ℓ⟩
 
 omit [Fintype dt.SlotIx] [LinearOrder R] [LinearOrder P]
   [Language.wide.Structure (Univ A R P dt.KIx dt.dd)] [Finite A] [Finite R]
@@ -269,8 +269,8 @@ noncomputable def kindExitCtl :
         (dt.relPk e τ').n) (Finset.mem_univ τ)) hn)
       (fun τ => le_trans (Finset.le_sup (f := fun τ' : Fin k → dt.X.Tag =>
         (blkAtoms (dt.relPk e τ').mat).length) (Finset.mem_univ τ)) hrd)).exitSt
-      (fun ℓ => (sem.1 ℓ).1.1)
-      (dt.expFam RF zero one vi ts e av st (fun ℓ => (sem.1 ℓ).1.1) hk
+      (fun ℓ => (sem.val ℓ).val.1)
+      (dt.expFam RF zero one vi ts e av st (fun ℓ => (sem.val ℓ).val.1) hk
         (fun τ => le_trans (Finset.le_sup (f := fun τ' : Fin k → dt.X.Tag =>
           (dt.relPk e τ').n) (Finset.mem_univ τ)) hn)
         (fun τ => le_trans (Finset.le_sup (f := fun τ' : Fin k → dt.X.Tag =>
@@ -282,7 +282,7 @@ noncomputable def kindExitCtl :
             (blkAtoms (dt.relPk e τ').mat).length) (Finset.mem_univ τ)) hrd)
           v f (Fin.last (k * Fintype.card dt.X.Tag)))
         (toLex topTup)
-        (Fin.last (dt.relNr e (fun ℓ => (sem.1 ℓ).1.1))))
+        (Fin.last (dt.relNr e (fun ℓ => (sem.val ℓ).val.1))))
       (dt.back RF.cell zero one dt.dd0Le st v)
 
 variable {dt zero one vi av st v}
@@ -757,18 +757,18 @@ private theorem kindExitCtl_apply_avC
   | @exp k e ts =>
     change dt.setCtl zero one (dt.avC av) _
       (dt.setSubLeaf zero one _
-        (dt.expFam RF zero one vi ts e av st (fun ℓ => (sem.1 ℓ).1.1) hk _ _ v
+        (dt.expFam RF zero one vi ts e av st (fun ℓ => (sem.val ℓ).val.1) hk _ _ v
           (dt.expTagFam RF zero one vi ts e av st hk _ _ v f
             (Fin.last (k * Fintype.card dt.X.Tag)))
           (toLex topTup)
-          (Fin.last (dt.relNr e (fun ℓ => (sem.1 ℓ).1.1)))))
+          (Fin.last (dt.relNr e (fun ℓ => (sem.val ℓ).val.1)))))
       (dt.avC a') = _
     rw [setCtl_of_ne hne, setSubLeaf, setCtl_of_ne hSub]
     refine Eq.trans (elemFam_apply_of (dt.avC a') ?_ ?_ ?_
-      (dt.expECell zero one vi ts e (fun ℓ => (sem.1 ℓ).1.1)
+      (dt.expECell zero one vi ts e (fun ℓ => (sem.val ℓ).val.1)
         (le_trans (Finset.le_sup (f := fun τ' : Fin k → dt.X.Tag =>
           (dt.relPk e τ').n)
-          (Finset.mem_univ (fun ℓ => (sem.1 ℓ).1.1))) hnd))
+          (Finset.mem_univ (fun ℓ => (sem.val ℓ).val.1))) hnd))
       (dt.expTagFam RF zero one vi ts e av st hk
         (fun τ => le_trans (Finset.le_sup (f := fun τ' : Fin k → dt.X.Tag =>
           (dt.relPk e τ').n) (Finset.mem_univ τ)) hnd)
@@ -776,22 +776,22 @@ private theorem kindExitCtl_apply_avC
           (blkAtoms (dt.relPk e τ').mat).length) (Finset.mem_univ τ)) hrd)
         v f (Fin.last (k * Fintype.card dt.X.Tag)))
       (toLex topTup)
-      (Fin.last (dt.relNr e (fun ℓ => (sem.1 ℓ).1.1)))) ?_
+      (Fin.last (dt.relNr e (fun ℓ => (sem.val ℓ).val.1)))) ?_
     · intro r bb fd g
       change dt.setCtl zero one
         (dt.rdfC (Fin.castLE
           (le_trans (Finset.le_sup (f := fun τ' : Fin k → dt.X.Tag =>
             (blkAtoms (dt.relPk e τ').mat).length)
-            (Finset.mem_univ (fun ℓ => (sem.1 ℓ).1.1))) hrd) r))
+            (Finset.mem_univ (fun ℓ => (sem.val ℓ).val.1))) hrd) r))
         (bb = true) fd (dt.avC a') = _
       exact setCtl_of_ne
         (show dt.avC a' ≠ dt.rdfC _ from fun h => nomatch h) _ _
     · intro fd g
-      change dt.expInit zero one e (fun ℓ => (sem.1 ℓ).1.1) fd (dt.avC a')
+      change dt.expInit zero one e (fun ℓ => (sem.val ℓ).val.1) fd (dt.avC a')
         = _
       rw [expInit, initSac, putSac_of_not_sac hNotSac, initLvE, putLvE_av]
     · intro fd g
-      change dt.expAdv zero one e (fun ℓ => (sem.1 ℓ).1.1) _ _ fd
+      change dt.expAdv zero one e (fun ℓ => (sem.val ℓ).val.1) _ _ fd
         (dt.avC a') = _
       rw [expAdv, advLvE, putLvE_av, carrySac, putSac_of_not_sac hNotSac,
         setSubLeaf, setCtl_of_ne hSub]
@@ -942,15 +942,15 @@ private theorem kindExitCtl_apply_accC
   | @exp k e ts =>
     have hK : dt.kindExitCtl RF hord zero one vi av st v (.exp e ts) sem hk hnd hrd
         f =
-        dt.expExit zero one e (fun ℓ => (sem.1 ℓ).1.1)
+        dt.expExit zero one e (fun ℓ => (sem.val ℓ).val.1)
           (le_trans (Finset.le_sup (f := fun τ' : Fin k → dt.X.Tag =>
             (dt.relPk e τ').n)
-            (Finset.mem_univ (fun ℓ => (sem.1 ℓ).1.1))) hnd)
+            (Finset.mem_univ (fun ℓ => (sem.val ℓ).val.1))) hnd)
           (le_trans (Finset.le_sup (f := fun τ' : Fin k → dt.X.Tag =>
             (blkAtoms (dt.relPk e τ').mat).length)
-            (Finset.mem_univ (fun ℓ => (sem.1 ℓ).1.1))) hrd)
+            (Finset.mem_univ (fun ℓ => (sem.val ℓ).val.1))) hrd)
           av
-          (dt.expFam RF zero one vi ts e av st (fun ℓ => (sem.1 ℓ).1.1) hk
+          (dt.expFam RF zero one vi ts e av st (fun ℓ => (sem.val ℓ).val.1) hk
             (fun τ' => le_trans (Finset.le_sup
               (f := fun τ'' : Fin k → dt.X.Tag => (dt.relPk e τ'').n)
               (Finset.mem_univ τ')) hnd)
@@ -968,13 +968,13 @@ private theorem kindExitCtl_apply_accC
                 (Finset.mem_univ τ')) hrd)
               v f (Fin.last (k * Fintype.card dt.X.Tag)))
             (toLex topTup)
-            (Fin.last (dt.relNr e (fun ℓ => (sem.1 ℓ).1.1)))) := rfl
+            (Fin.last (dt.relNr e (fun ℓ => (sem.val ℓ).val.1)))) := rfl
     rw [hK, expExit_apply_of hne hSub]
     refine Eq.trans (elemFam_apply_of (dt.accC jj) ?_ ?_ ?_
-      (dt.expECell zero one vi ts e (fun ℓ => (sem.1 ℓ).1.1)
+      (dt.expECell zero one vi ts e (fun ℓ => (sem.val ℓ).val.1)
         (le_trans (Finset.le_sup (f := fun τ' : Fin k → dt.X.Tag =>
           (dt.relPk e τ').n)
-          (Finset.mem_univ (fun ℓ => (sem.1 ℓ).1.1))) hnd))
+          (Finset.mem_univ (fun ℓ => (sem.val ℓ).val.1))) hnd))
       (dt.expTagFam RF zero one vi ts e av st hk
         (fun τ => le_trans (Finset.le_sup (f := fun τ' : Fin k → dt.X.Tag =>
           (dt.relPk e τ').n) (Finset.mem_univ τ)) hnd)
@@ -982,22 +982,22 @@ private theorem kindExitCtl_apply_accC
           (blkAtoms (dt.relPk e τ').mat).length) (Finset.mem_univ τ)) hrd)
         v f (Fin.last (k * Fintype.card dt.X.Tag)))
       (toLex topTup)
-      (Fin.last (dt.relNr e (fun ℓ => (sem.1 ℓ).1.1)))) ?_
+      (Fin.last (dt.relNr e (fun ℓ => (sem.val ℓ).val.1)))) ?_
     · intro r bb fd g
       change dt.setCtl zero one
         (dt.rdfC (Fin.castLE
           (le_trans (Finset.le_sup (f := fun τ' : Fin k → dt.X.Tag =>
             (blkAtoms (dt.relPk e τ').mat).length)
-            (Finset.mem_univ (fun ℓ => (sem.1 ℓ).1.1))) hrd) r))
+            (Finset.mem_univ (fun ℓ => (sem.val ℓ).val.1))) hrd) r))
         (bb = true) fd (dt.accC jj) = _
       exact setCtl_of_ne
         (show dt.accC jj ≠ dt.rdfC _ from fun h => nomatch h) _ _
     · intro fd g
-      change dt.expInit zero one e (fun ℓ => (sem.1 ℓ).1.1) fd (dt.accC jj)
+      change dt.expInit zero one e (fun ℓ => (sem.val ℓ).val.1) fd (dt.accC jj)
         = _
       rw [expInit, initSac, putSac_of_not_sac hNotSac, initLvE, putLvE_acc]
     · intro fd g
-      change dt.expAdv zero one e (fun ℓ => (sem.1 ℓ).1.1) _ _ fd
+      change dt.expAdv zero one e (fun ℓ => (sem.val ℓ).val.1) _ _ fd
         (dt.accC jj) = _
       rw [expAdv, advLvE, putLvE_acc, carrySac, putSac_of_not_sac hNotSac,
         setSubLeaf, setCtl_of_ne hSub]

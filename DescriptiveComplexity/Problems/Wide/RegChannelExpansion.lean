@@ -143,8 +143,8 @@ private theorem realize_twoReg (rt : Language.turing.Relations 2) (φ : WTag →
     (x y : wideExp.Map A) :
     letI := wideRegStructure A
     (RelMap rt ![x, y] ↔
-      @Sentence.Realize wide2 A (addrBlock.structure₂ (L := wOrd) x.1.2 y.1.2)
-        (φ x.1.1 y.1.1)) := by
+      @Sentence.Realize wide2 A (addrBlock.structure₂ (L := wOrd) x.val.2 y.val.2)
+        (φ x.val.1 y.val.1)) := by
   let := wideRegStructure A
   have h1 := wideRegExp.relMap_map rt ![x, y]
   rw [h] at h1

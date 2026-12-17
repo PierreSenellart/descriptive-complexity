@@ -195,7 +195,7 @@ its arguments name. -/
 private theorem twoRealize_fst {l : ℕ} (s : B.lang.Relations l)
     (ts : Fin l → ((K.sum B.lang).sum B.lang).Term (Empty ⊕ Fin n)) :
     twoRealize (Relations.boundedFormula (twoFstSym (K := K) s) ts) ρ σ v ↔
-      ρ s.1 fun j => v (bvarOf (ts (Fin.cast s.2 j)).varOf) := by
+      ρ s.val fun j => v (bvarOf (ts (Fin.cast s.property j)).varOf) := by
   let := B.structure₂ (L := K) ρ σ
   change (Relations.boundedFormula (twoFstSym (K := K) s) ts).Realize default v ↔ _
   rw [realize_rel, args_eq (ρ := ρ) (σ := σ) ts]
@@ -206,7 +206,7 @@ its arguments name. -/
 private theorem twoRealize_snd {l : ℕ} (s : B.lang.Relations l)
     (ts : Fin l → ((K.sum B.lang).sum B.lang).Term (Empty ⊕ Fin n)) :
     twoRealize (Relations.boundedFormula (twoSndSym (K := K) s) ts) ρ σ v ↔
-      σ s.1 fun j => v (bvarOf (ts (Fin.cast s.2 j)).varOf) := by
+      σ s.val fun j => v (bvarOf (ts (Fin.cast s.property j)).varOf) := by
   let := B.structure₂ (L := K) ρ σ
   change (Relations.boundedFormula (twoSndSym (K := K) s) ts).Realize default v ↔ _
   rw [realize_rel, args_eq (ρ := ρ) (σ := σ) ts]
@@ -247,14 +247,16 @@ theorem exists_blockClaims :
           fun A _ ρ σ v b _ => ?_⟩
         rw [twoRealize_base r ts, realize_rel]
         rfl
-      · refine ⟨1, fun _ => ⟨false, s.1, fun j => bvarOf (ts (Fin.cast s.2 j)).varOf⟩,
+      · refine ⟨1, fun _ => ⟨false, s.val, fun j => bvarOf (ts (Fin.cast s.property j)).varOf⟩,
           fun b => if b 0 = true then ⊤ else ⊥, fun A _ ρ σ v b hb => ?_⟩
-        have hb0 : b 0 = true ↔ ρ s.1 fun j => v (bvarOf (ts (Fin.cast s.2 j)).varOf) := hb 0
+        have hb0 : b 0 = true ↔ ρ s.val fun j => v (bvarOf (ts (Fin.cast s.property j)).varOf) :=
+          hb 0
         rw [twoRealize_fst s ts, ← hb0]
         cases hv : b 0 <;> simp [hv]
-      · refine ⟨1, fun _ => ⟨true, s.1, fun j => bvarOf (ts (Fin.cast s.2 j)).varOf⟩,
+      · refine ⟨1, fun _ => ⟨true, s.val, fun j => bvarOf (ts (Fin.cast s.property j)).varOf⟩,
           fun b => if b 0 = true then ⊤ else ⊥, fun A _ ρ σ v b hb => ?_⟩
-        have hb0 : b 0 = true ↔ σ s.1 fun j => v (bvarOf (ts (Fin.cast s.2 j)).varOf) := hb 0
+        have hb0 : b 0 = true ↔ σ s.val fun j => v (bvarOf (ts (Fin.cast s.property j)).varOf) :=
+          hb 0
         rw [twoRealize_snd s ts, ← hb0]
         cases hv : b 0 <;> simp [hv]
   | @imp φ₁ φ₂ _ _ ih₁ ih₂ =>

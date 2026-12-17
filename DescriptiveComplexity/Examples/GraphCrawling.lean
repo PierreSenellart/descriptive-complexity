@@ -132,7 +132,7 @@ structure CrawlInstance where
 /-- The textbook size of a packaged instance: pages, links, targets, and the
 budget in unary. The one audited line of the encoding. -/
 def crawlSize : CrawlInstance → ℕ
-  | ⟨n, E, _, T, B⟩ => (n + 1) + E.card + T.card + B.1
+  | ⟨n, E, _, T, B⟩ => (n + 1) + E.card + T.card + B.val
 
 /-- The textbook semantics of a packaged instance: some set of pages
 containing the root and every target, each of its pages reachable from the
@@ -140,7 +140,7 @@ root by links inside it, within budget. -/
 def ConcreteCrawlHolds : CrawlInstance → Prop
   | ⟨n, E, r, T, B⟩ => ∃ S : Finset (Fin (n + 1)), r ∈ S ∧ T ⊆ S ∧
       (∀ v ∈ S, Relation.ReflTransGen (fun a b => a ∈ S ∧ b ∈ S ∧ (a, b) ∈ E) r v) ∧
-      S.card ≤ B.1
+      S.card ≤ B.val
 
 end DescriptiveComplexity
 
@@ -215,7 +215,7 @@ def crawlRelBool (i : CrawlInstance) {n : ℕ} (R : Language.siteGraph.Relations
   | _, .edge => fun x => decide ((x 0, x 1) ∈ i.edges)
   | _, .root => fun x => decide (x 0 = i.root)
   | _, .target => fun x => decide (x 0 ∈ i.targets)
-  | _, .marked => fun x => decide ((x 0).1 < i.budget.1)
+  | _, .marked => fun x => decide ((x 0).val < i.budget.val)
 
 /-- The encoding of packaged crawling instances by
 `Language.siteGraph`-structures: the pages themselves as universe, the budget
@@ -237,7 +237,7 @@ def crawlEncoding : Encoding Language.siteGraph CrawlInstance where
       simpa [Fintype.card_prod, Fintype.card_fin] using E.card_le_univ
     have hT : T.card ≤ n + 1 := by
       simpa [Fintype.card_fin] using T.card_le_univ
-    have hB : B.1 < n + 2 := B.isLt
+    have hB : B.val < n + 2 := B.isLt
     obtain ⟨p, hp⟩ : ∃ p, (n + 1) * (n + 1) = p := ⟨_, rfl⟩
     rw [hp] at hE
     have key : n + 1 + p + (n + 1) + (n + 2) ≤ 4 * (n + 1 + 1) ^ 2 := by
@@ -523,10 +523,10 @@ theorem crawlEncoding_faithful :
   change ConcreteCrawlHolds ⟨n, E, r, T, B⟩ ↔ Finite (Fin (n + 1)) ∧
     CrawlOn (A := Fin (n + 1)) (fun a b => decide ((a, b) ∈ E) = true)
       (fun a => decide (a = r) = true) (fun a => decide (a ∈ T) = true)
-      (fun a => decide ((a : ℕ) < B.1) = true)
+      (fun a => decide ((a : ℕ) < B.val) = true)
   -- the marked set of the encoded structure decodes the budget
-  have hRH : {x : Fin (n + 1) | (fun a => decide ((a : ℕ) < B.1) = true) x} =
-      initSeg (n + 1) B.1 := by
+  have hRH : {x : Fin (n + 1) | (fun a => decide ((a : ℕ) < B.val) = true) x} =
+      initSeg (n + 1) B.val := by
     ext x
     simp [initSeg]
   constructor
@@ -1122,10 +1122,10 @@ theorem graphCrawling_sigmaSODefinable : SigmaSODefinable 1 GraphCrawling := by
       | .start => fun w : Fin 1 → A => Rt (w 0)
       | .order => fun w : Fin 2 → A => Lt (w 0) (w 1)
       | .inj => fun w : Fin 2 → A =>
-          ∃ h : S (w 0), (e ⟨w 0, h⟩ : {x // WSMarked x}).1 = w 1, ?_⟩
+          ∃ h : S (w 0), (e ⟨w 0, h⟩ : {x // WSMarked x}).val = w 1, ?_⟩
     refine (realize_crawlKernel _).mpr ⟨htargets, ⟨r, hr⟩,
       fun x hx => ⟨(hRtP x hx).1, (hRtP x hx).2⟩, huniq, htrans, hirr, ?_,
-      fun x hx => ⟨(e ⟨x, hx⟩).1, ⟨hx, rfl⟩, (e ⟨x, hx⟩).2⟩, ?_⟩
+      fun x hx => ⟨(e ⟨x, hx⟩).val, ⟨hx, rfl⟩, (e ⟨x, hx⟩).property⟩, ?_⟩
     · intro x hx hnr
       obtain ⟨y, hy, hadj, hlt⟩ := hstep x hx hnr
       exact ⟨y, ⟨hy, hadj⟩, hlt⟩
@@ -1134,8 +1134,8 @@ theorem graphCrawling_sigmaSODefinable : SigmaSODefinable 1 GraphCrawling := by
   · rintro ⟨ρ, hρ⟩
     obtain ⟨htargets, hex, hRtP, huniq, htrans, hirr, hstep, htot, hinj⟩ :=
       (realize_crawlKernel ρ).mp hρ
-    have hch : ∀ x : {x : A // ρ .set ![x]}, ∃ y : A, ρ .inj ![x.1, y] ∧ WSMarked y :=
-      fun x => htot x.1 x.2
+    have hch : ∀ x : {x : A // ρ .set ![x]}, ∃ y : A, ρ .inj ![x.val, y] ∧ WSMarked y :=
+      fun x => htot x.val x.property
     choose f hf1 hf2 using hch
     refine ⟨‹Finite A›, (crawlOn_iff_certificate _ _ _ _).mpr
       ⟨fun x => ρ .set ![x], htargets,
@@ -1146,7 +1146,7 @@ theorem graphCrawling_sigmaSODefinable : SigmaSODefinable 1 GraphCrawling := by
       obtain ⟨y, ⟨hy, hadj⟩, hlt⟩ := hstep x hx hnr
       exact ⟨y, hy, hadj, hlt⟩
     · have hval : f x = f x' := congrArg Subtype.val hxx'
-      refine Subtype.ext (hinj x.1 x'.1 (f x) (hf1 x) ?_)
+      refine Subtype.ext (hinj x.val x'.val (f x) (hf1 x) ?_)
       rw [hval]
       exact hf1 x'
 
@@ -2030,13 +2030,13 @@ theorem quotaCrawling_sigmaSODefinable : SigmaSODefinable 1 QuotaCrawling := by
       | .start => fun w : Fin 1 → A => Rt (w 0)
       | .order => fun w : Fin 2 → A => Lt (w 0) (w 1)
       | .inj => fun w : Fin 2 → A =>
-          ∃ h : S (w 0), (e ⟨w 0, h⟩ : {x // QWMarked x}).1 = w 1
+          ∃ h : S (w 0), (e ⟨w 0, h⟩ : {x // QWMarked x}).val = w 1
       | .pick => fun w : Fin 2 → A =>
-          ∃ h : QWQuota (w 0), (q ⟨w 0, h⟩ : {x // S x ∧ QWTarget x}).1 = w 1, ?_⟩
+          ∃ h : QWQuota (w 0), (q ⟨w 0, h⟩ : {x // S x ∧ QWTarget x}).val = w 1, ?_⟩
     refine (realize_quotaKernel _).mpr ⟨⟨r, hr⟩,
       fun x hx => ⟨(hRtP x hx).1, (hRtP x hx).2⟩, huniq, htrans, hirr, ?_,
-      fun x hx => ⟨(e ⟨x, hx⟩).1, ⟨hx, rfl⟩, (e ⟨x, hx⟩).2⟩, ?_,
-      fun x hx => ⟨(q ⟨x, hx⟩).1, ⟨hx, rfl⟩, (q ⟨x, hx⟩).2.1, (q ⟨x, hx⟩).2.2⟩, ?_⟩
+      fun x hx => ⟨(e ⟨x, hx⟩).val, ⟨hx, rfl⟩, (e ⟨x, hx⟩).property⟩, ?_,
+      fun x hx => ⟨(q ⟨x, hx⟩).val, ⟨hx, rfl⟩, (q ⟨x, hx⟩).property.1, (q ⟨x, hx⟩).property.2⟩, ?_⟩
     · intro x hx hnr
       obtain ⟨y, hy, hadj, hlt⟩ := hstep x hx hnr
       exact ⟨y, ⟨hy, hadj⟩, hlt⟩
@@ -2047,12 +2047,12 @@ theorem quotaCrawling_sigmaSODefinable : SigmaSODefinable 1 QuotaCrawling := by
   · rintro ⟨ρ, hρ⟩
     obtain ⟨hex, hRtP, huniq, htrans, hirr, hstep, htot, hinj, hptot, hpinj⟩ :=
       (realize_quotaKernel ρ).mp hρ
-    have hch : ∀ x : {x : A // ρ .set ![x]}, ∃ y : A, ρ .inj ![x.1, y] ∧ QWMarked y :=
-      fun x => htot x.1 x.2
+    have hch : ∀ x : {x : A // ρ .set ![x]}, ∃ y : A, ρ .inj ![x.val, y] ∧ QWMarked y :=
+      fun x => htot x.val x.property
     choose f hf1 hf2 using hch
     have hpch : ∀ x : {x : A // QWQuota x},
-        ∃ y : A, ρ .pick ![x.1, y] ∧ (ρ .set ![y] ∧ QWTarget y) :=
-      fun x => hptot x.1 x.2
+        ∃ y : A, ρ .pick ![x.val, y] ∧ (ρ .set ![y] ∧ QWTarget y) :=
+      fun x => hptot x.val x.property
     choose g hg1 hg2 using hpch
     refine ⟨‹Finite A›, (quotaCrawlOn_iff_certificate _ _ _ _ _).mpr
       ⟨fun x => ρ .set ![x],
@@ -2064,11 +2064,11 @@ theorem quotaCrawling_sigmaSODefinable : SigmaSODefinable 1 QuotaCrawling := by
       obtain ⟨y, ⟨hy, hadj⟩, hlt⟩ := hstep x hx hnr
       exact ⟨y, hy, hadj, hlt⟩
     · have hval : f x = f x' := congrArg Subtype.val hxx'
-      refine Subtype.ext (hinj x.1 x'.1 (f x) (hf1 x) ?_)
+      refine Subtype.ext (hinj x.val x'.val (f x) (hf1 x) ?_)
       rw [hval]
       exact hf1 x'
     · have hval : g x = g x' := congrArg Subtype.val hxx'
-      refine Subtype.ext (hpinj x.1 x'.1 (g x) (hg1 x) ?_)
+      refine Subtype.ext (hpinj x.val x'.val (g x) (hg1 x) ?_)
       rw [hval]
       exact hg1 x'
 

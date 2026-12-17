@@ -69,7 +69,7 @@ abbrev Ctr : Type := {c : Lex (Fin D → A) // ∀ p, orank (ofLex c p) < bd p}
 /-- The elements of rank below a bound are as many as the bound says. -/
 theorem card_rank_lt {B : ℕ} (hB : B ≤ Nat.card A) : Nat.card {a : A // orank a < B} = B := by
   have h : Nat.card {a : A // orank a < B} = Nat.card (Fin B) :=
-    Nat.card_congr (Equiv.ofBijective (fun a => (⟨orank a.1, a.2⟩ : Fin B))
+    Nat.card_congr (Equiv.ofBijective (fun a => (⟨orank a.val, a.property⟩ : Fin B))
       ⟨fun a b h => Subtype.ext (orank_inj (Fin.mk.inj h)), fun m => by
         obtain ⟨a, ha⟩ := exists_orank_eq (A := A) (m := m) (by have := m.isLt; omega)
         exact ⟨⟨a, ha ▸ m.isLt⟩, Fin.ext ha⟩⟩)
@@ -89,7 +89,7 @@ omit [Finite A] in
 theorem ctr_bot_le {a₀ : A} (hbot : ∀ a : A, a₀ ≤ a) (c : Ctr A bd)
     (h0 : ∀ p, orank (a₀ : A) < bd p) :
     (⟨toLex fun _ => a₀, h0⟩ : Ctr A bd) ≤ c :=
-  Subtype.mk_le_mk.mpr (Pi.toLex_monotone fun p => hbot (ofLex c.1 p))
+  Subtype.mk_le_mk.mpr (Pi.toLex_monotone fun p => hbot (ofLex c.val p))
 
 /-- **A counter is a stretch without a choice**, of one step less than it has
 tuples. -/

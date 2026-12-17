@@ -585,7 +585,7 @@ theorem exists_qlfpDef_of_ans [Finite ι] (post : QLFPDef (L.sum (ansLang ι c k
       · cases R with
         | ans i τ => exact propext (((ha (i, τ)).ext y₄) A x)
       · rfl
-      · exact congrFun (congrFun hlfp R.1) fun j => x (Fin.cast R.2 j)
+      · exact congrFun (congrFun hlfp R.val) fun j => x (Fin.cast R.property j)
   refine (@ATerm.eval_ofQTerm _ A (ctxStr e₄ A) _ (post.out.onLHom Λ₄) default).trans ?_
   exact @QTerm.eval_onLHom _ _ Λ₄ A
     (@sumStructure _ _ A _ (post.B.structure (lfpAssign (A := A) post.rules)))

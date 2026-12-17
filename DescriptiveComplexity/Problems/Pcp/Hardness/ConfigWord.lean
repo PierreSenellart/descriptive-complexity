@@ -472,6 +472,7 @@ rule on the current – hence accepting – state. Each move rule carries exactl
 one state letter on its left-hand side, and a configuration word carries
 exactly one, so the rule can only apply at the head. -/
 
+set_option linter.longDeclaration false in
 private theorem step_inversion [Finite A] (hwf : M.WellFormed) {w w₁ : List (TapeLetter A)}
     {c : ConfigU A} (hrep : Represents M w c)
     (hstep : History.Step (MRule M) w w₁) :

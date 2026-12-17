@@ -111,11 +111,11 @@ def binarySubsetSumEncoding : Encoding Language.binWeights SubsetSumInstance whe
     | _, .posn => fun x => (x 0).isRight
     | _, .bit => fun x =>
       match x 0, x 1 with
-      | Sum.inl j, Sum.inr p => (i.1.get j).testBit p.1
+      | Sum.inl j, Sum.inr p => (i.1.get j).testBit p.val
       | _, _ => false
     | _, .tgt => fun x =>
       match x 0 with
-      | Sum.inr p => i.2.testBit p.1
+      | Sum.inr p => i.2.testBit p.val
       | _ => false
     | _, .le => fun x =>
       match x 0, x 1 with

@@ -278,7 +278,7 @@ theorem ATerm.exists_qlfpDef_of_tower {L : Language.{0, 0}}
     (Empty.elim : Empty → Fin 0) (le_max_left _ _) e₀ (StepDef.Ext.refl _)
   generalize hℓ : max t.width t.bound = ℓ at jD hjD
   let sym : (IFPLfp.trBlock e).lang.Relations (0 + ℓ) :=
-    ⟨IFPLfp.rIx e jD.1, (IFPLfp.trArity_rIx e jD.1).trans jD.2⟩
+    ⟨IFPLfp.rIx e jD.val, (IFPLfp.trArity_rIx e jD.val).trans jD.property⟩
   let ν : ((L.sum Language.order).sum (IFPLfp.trBlock e).lang).Formula (Empty ⊕ Fin ℓ) :=
     Relations.formula (Sum.inr sym) fun k => Term.var (Sum.inr (Fin.cast (Nat.zero_add ℓ) k))
   have har : ∀ i, (IFPLfp.trBlock e).arity (IFPLfp.rIx e (x.emb i)) = e₀.B.arity i :=
@@ -324,8 +324,8 @@ theorem ATerm.exists_qlfpDef_of_tower {L : Language.{0, 0}}
     · simp [hs]
     · have hp : (fun k : Fin ℓ => p (Fin.cast (Nat.zero_add ℓ) (Fin.natAdd 0 k))) = p :=
         funext fun k => congrArg p (Fin.ext (Nat.zero_add _))
-      have h2 := congrFun (congrFun (IFPLfp.homAssign_lfpAssign_trRules (d := e) (A := A)) jD.1)
-        fun k => p (Fin.cast (Nat.zero_add ℓ) (Fin.cast jD.2 k))
+      have h2 := congrFun (congrFun (IFPLfp.homAssign_lfpAssign_trRules (d := e) (A := A)) jD.val)
+        fun k => p (Fin.cast (Nat.zero_add ℓ) (Fin.cast jD.property k))
       have h3 := hjD A fun k => p (Fin.cast (Nat.zero_add ℓ) k)
       refine Formula.realize_rel.trans ((iff_of_eq h2).trans (h3.trans (iff_of_eq ?_)))
       simp only [digRel, Digits.guard, atermFam, hp]

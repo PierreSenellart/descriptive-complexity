@@ -63,14 +63,14 @@ variable {A : Type} [Language.markedGraph.Structure A] [LinearOrder A]
 /-- A gadget vertex `⟨t,(a,b)⟩` (raw form). Reconstructing a neighbor from its
 tag and coordinates uses this together with `Subtype.ext`. -/
 private theorem gPt_val {t : HTag} {ht : t ≠ .sel ∧ t ≠ .hub} {a b : A} (h : HEdge a b) :
-    (gPt t ht h).1 = (t, ![a, b]) := rfl
+    (gPt t ht h).val = (t, ![a, b]) := rfl
 
 /-- **Reconstruction**: an interpreted vertex with a gadget tag `t` and
 coordinates `(a, b)` is the gadget vertex `gPt t _ h`. This is the workhorse of
 the neighbor characterizations of step 1 (it sidesteps the subtype/`MapRel`
 definitional mismatch that blocks `simp` on raw destructured vertices). -/
 theorem eq_gPt_of_val {t : HTag} {ht : t ≠ .sel ∧ t ≠ .hub} {a b : A} (h : HEdge a b)
-    {q : hamInterp.MapRel A} (hqt : q.1.1 = t) (h0 : q.1.2 0 = a) (h1 : q.1.2 1 = b) :
+    {q : hamInterp.MapRel A} (hqt : q.val.1 = t) (h0 : q.val.2 0 = a) (h1 : q.val.2 1 = b) :
     q = gPt t ht h := by
   apply Subtype.ext
   rw [gPt_val]
@@ -332,7 +332,7 @@ private theorem dgEdge_symm {x y : hamInterp.MapRel A} (h : DGEdge x y) : DGEdge
 stays independent of `Forward`). -/
 private theorem gPt_ne_tag {i j : HTag} (hij : i ≠ j) {hi hj} {a b a' b' : A}
     (h : HEdge a b) (h' : HEdge a' b') : gPt i hi h ≠ gPt j hj h' :=
-  fun he => hij (by have := congrArg (fun p : hamInterp.MapRel A => p.1.1) he; simpa using this)
+  fun he => hij (by have := congrArg (fun p : hamInterp.MapRel A => p.val.1) he; simpa using this)
 
 /-- A gadget vertex depends on the edge only through its endpoints, not the proof
 (handy to normalize a doubly-symmetrized edge back to the original). -/
@@ -340,7 +340,7 @@ private theorem gPt_edge_irrel {t : HTag} {ht} {a b : A} (h₁ h₂ : HEdge a b)
     gPt t ht h₁ = gPt t ht h₂ := Subtype.ext rfl
 
 /-- A vertex tagged `sel` is a selector `selPt hm` for a marked vertex. -/
-private theorem eq_selPt_of_tag {q : hamInterp.MapRel A} (hqt : q.1.1 = .sel) :
+private theorem eq_selPt_of_tag {q : hamInterp.MapRel A} (hqt : q.val.1 = .sel) :
     ∃ (m : A) (hm : MGMarked m), q = selPt hm := by
   rcases point_cases q with ⟨t, ht, h, hq⟩ | ⟨hm, _, hq⟩ | hhub
   · rw [hq, gPt_tag] at hqt; exact absurd hqt ht.1
@@ -559,9 +559,9 @@ theorem side_straight {N : ℕ} (f : Fin N ≃ hamInterp.MapRel A)
 /-! ### Straightness propagates along the owner's chain -/
 
 /-- Whether a vertex is a selector. -/
-def isSel (q : hamInterp.MapRel A) : Prop := q.1.1 = HTag.sel
+def isSel (q : hamInterp.MapRel A) : Prop := q.val.1 = HTag.sel
 
-instance : DecidablePred (isSel (A := A)) := fun q => inferInstanceAs (Decidable (q.1.1 = _))
+instance : DecidablePred (isSel (A := A)) := fun q => inferInstanceAs (Decidable (q.val.1 = _))
 
 /-- **The entrance slot of a straight-opposite side.** When the `b`-side of the
 edge `{a, b}` is straight, both tour-slots of `⟨g2,(b,a)⟩` are known, so the
@@ -733,19 +733,19 @@ noncomputable def exitPt {a : A} (h : ∃ b, HEdge a b) : hamInterp.MapRel A :=
 /-- Distinct owners give distinct entrances (so `a ↦ entrancePt a` is injective). -/
 private theorem entrancePt_inj {a a' : A} (h : ∃ b, HEdge a b) (h' : ∃ b, HEdge a' b)
     (he : entrancePt h = entrancePt h') : a = a' := by
-  have := congrArg (fun p : hamInterp.MapRel A => p.1.2 0) he
+  have := congrArg (fun p : hamInterp.MapRel A => p.val.2 0) he
   simpa [entrancePt] using this
 
 private theorem exitPt_inj {a a' : A} (h : ∃ b, HEdge a b) (h' : ∃ b, HEdge a' b)
     (he : exitPt h = exitPt h') : a = a' := by
-  have := congrArg (fun p : hamInterp.MapRel A => p.1.2 0) he
+  have := congrArg (fun p : hamInterp.MapRel A => p.val.2 0) he
   simpa [exitPt] using this
 
 /-- Entrance and exit never coincide (different tags), even across owners. -/
 private theorem entrancePt_ne_exitPt {a a' : A} (h : ∃ b, HEdge a b) (h' : ∃ b, HEdge a' b) :
     entrancePt h ≠ exitPt h' := by
-  have : (entrancePt h).1.1 ≠ (exitPt h').1.1 := by simp [entrancePt, exitPt]
-  exact fun he => this (congrArg (fun p : hamInterp.MapRel A => p.1.1) he)
+  have : (entrancePt h).val.1 ≠ (exitPt h').val.1 := by simp [entrancePt, exitPt]
+  exact fun he => this (congrArg (fun p : hamInterp.MapRel A => p.val.1) he)
 
 /-- The selector tour-neighbor of `v` (well-defined when `v` has one): the tour
 successor if that is the selector, else the predecessor. -/
@@ -810,7 +810,7 @@ private theorem isSel_selOf_ptOf {N : ℕ} (f : Fin N ≃ hamInterp.MapRel A)
 /-- The mark carried by `selOf (ptOf …)` of an active vertex is marked. -/
 private theorem marked_of_active {N : ℕ} (f : Fin N ≃ hamInterp.MapRel A)
     [Nonempty (hamInterp.MapRel A)] {a : A} (ha : Active f a) (d : Bool) :
-    MGMarked ((selOf f (ptOf a d)).1.2 0) := by
+    MGMarked ((selOf f (ptOf a d)).val.2 0) := by
   obtain ⟨m, hm, hsel⟩ := eq_selPt_of_tag (isSel_selOf_ptOf f ha d)
   rw [hsel]; simpa using hm
 
@@ -826,16 +826,16 @@ theorem active_ncard_le {N : ℕ} (f : Fin N ≃ hamInterp.MapRel A)
   set activeF : Finset A := Finset.univ.filter (Active f) with hactiveF
   set markedF : Finset A := Finset.univ.filter MGMarked with hmarkedF
   set φ : A × Bool → A × Bool :=
-    fun p => ((selOf f (ptOf p.1 p.2)).1.2 0, bit f (ptOf p.1 p.2)) with hφ
+    fun p => ((selOf f (ptOf p.1 p.2)).val.2 0, bit f (ptOf p.1 p.2)) with hφ
   -- `selOf (ptOf …)` of an active vertex is pinned down by its mark.
   have hsel_eq : ∀ {a a' : A} {d d' : Bool}, Active f a → Active f a' →
-      (selOf f (ptOf a d)).1.2 0 = (selOf f (ptOf a' d')).1.2 0 →
+      (selOf f (ptOf a d)).val.2 0 = (selOf f (ptOf a' d')).val.2 0 →
       selOf f (ptOf a d) = selOf f (ptOf a' d') := by
     intro a a' d d' ha ha' hmm
     obtain ⟨m1, hm1, h1⟩ := eq_selPt_of_tag (isSel_selOf_ptOf f ha d)
     obtain ⟨m2, hm2, h2⟩ := eq_selPt_of_tag (isSel_selOf_ptOf f ha' d')
-    have k1 : (selOf f (ptOf a d)).1.2 0 = m1 := by rw [h1]; exact selPt_fst hm1
-    have k2 : (selOf f (ptOf a' d')).1.2 0 = m2 := by rw [h2]; exact selPt_fst hm2
+    have k1 : (selOf f (ptOf a d)).val.2 0 = m1 := by rw [h1]; exact selPt_fst hm1
+    have k2 : (selOf f (ptOf a' d')).val.2 0 = m2 := by rw [h2]; exact selPt_fst hm2
     have : m1 = m2 := k1.symm.trans (hmm.trans k2)
     rw [h1, h2]; subst this; rfl
   have hmaps : ∀ p ∈ activeF ×ˢ (Finset.univ : Finset Bool),

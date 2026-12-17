@@ -213,9 +213,10 @@ theorem card_haltWalk_satMachine :
   obtain ⟨p₁, hp₁⟩ := exists_maxPos (isLinOrd_tagTupleLe (A := A)) exists_satPosn
   let F : {ν : A → Bool // SatGood ν} →
       {conf : SatV A → Config (SatV A) // (satMachine A).IsHaltWalk conf} := fun ν =>
-    ⟨(exists_haltWalk_of_good ν.1 ν.2).choose, (exists_haltWalk_of_good ν.1 ν.2).choose_spec.1⟩
-  have hF : ∀ ν, ((F ν).1 p₁).tape = doneTape ν.1 := fun ν =>
-    (exists_haltWalk_of_good ν.1 ν.2).choose_spec.2 p₁ hp₁
+    ⟨(exists_haltWalk_of_good ν.val ν.property).choose,
+      (exists_haltWalk_of_good ν.val ν.property).choose_spec.1⟩
+  have hF : ∀ ν, ((F ν).val p₁).tape = doneTape ν.val := fun ν =>
+    (exists_haltWalk_of_good ν.val ν.property).choose_spec.2 p₁ hp₁
   have hbij : Function.Bijective F := by
     constructor
     · intro ν ν' hνν'
@@ -224,7 +225,7 @@ theorem card_haltWalk_satMachine :
     · rintro ⟨conf, hconf⟩
       obtain ⟨ν, hν, htape⟩ := good_of_haltWalk hconf
       refine ⟨⟨ν, hν⟩, Subtype.ext ?_⟩
-      refine haltWalk_ext (F ⟨ν, hν⟩).2 hconf hp₁ ?_
+      refine haltWalk_ext (F ⟨ν, hν⟩).property hconf hp₁ ?_
       rw [hF ⟨ν, hν⟩, htape p₁ hp₁]
   exact (Nat.card_congr (Equiv.ofBijective F hbij)).symm
 

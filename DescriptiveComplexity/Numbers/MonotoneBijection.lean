@@ -45,11 +45,11 @@ def MonoBij [LE A] (K S : A → Prop) (F : A → A → Prop) : Prop :=
 /-- The graph of an order isomorphism between two sets is a monotone
 bijection. -/
 private theorem monoBij_of_orderIso [LE A] {K S : A → Prop} (e : {x // K x} ≃o {y // S y}) :
-    MonoBij K S fun x y => ∃ hx : K x, (e ⟨x, hx⟩).1 = y := by
+    MonoBij K S fun x y => ∃ hx : K x, (e ⟨x, hx⟩).val = y := by
   refine ⟨?_, fun x hx => ⟨_, hx, rfl⟩, fun y hy => ?_, ?_⟩
   · rintro x y ⟨hx, rfl⟩
-    exact ⟨hx, (e ⟨x, hx⟩).2⟩
-  · refine ⟨(e.symm ⟨y, hy⟩).1, (e.symm ⟨y, hy⟩).2, ?_⟩
+    exact ⟨hx, (e ⟨x, hx⟩).property⟩
+  · refine ⟨(e.symm ⟨y, hy⟩).val, (e.symm ⟨y, hy⟩).property, ?_⟩
     rw [Subtype.coe_eta, e.apply_symm_apply]
   · rintro x x' y y' ⟨hx, rfl⟩ ⟨hx', rfl⟩
     exact (e.map_rel_iff (a := ⟨x, hx⟩) (b := ⟨x', hx'⟩)).symm
@@ -70,24 +70,26 @@ theorem MonoBij.injective (h : MonoBij K S F) {x x' y : A} (hx : F x y) (hx' : F
 
 /-- The order isomorphism a monotone bijection is the graph of. -/
 private noncomputable def MonoBij.orderIso (h : MonoBij K S F) : {x // K x} ≃o {y // S y} where
-  toFun x := ⟨(h.2.1 x.1 x.2).choose, (h.1 _ _ (h.2.1 x.1 x.2).choose_spec).2⟩
-  invFun y := ⟨(h.2.2.1 y.1 y.2).choose, (h.1 _ _ (h.2.2.1 y.1 y.2).choose_spec).1⟩
+  toFun x := ⟨(h.2.1 x.val x.property).choose, (h.1 _ _ (h.2.1 x.val x.property).choose_spec).2⟩
+  invFun y :=
+    ⟨(h.2.2.1 y.val y.property).choose, (h.1 _ _ (h.2.2.1 y.val y.property).choose_spec).1⟩
   left_inv x := Subtype.ext
-    (h.injective (h.2.2.1 _ (h.1 _ _ (h.2.1 x.1 x.2).choose_spec).2).choose_spec
-      (h.2.1 x.1 x.2).choose_spec)
+    (h.injective (h.2.2.1 _ (h.1 _ _ (h.2.1 x.val x.property).choose_spec).2).choose_spec
+      (h.2.1 x.val x.property).choose_spec)
   right_inv y := Subtype.ext
-    (h.functional (h.2.1 _ (h.1 _ _ (h.2.2.1 y.1 y.2).choose_spec).1).choose_spec
-      (h.2.2.1 y.1 y.2).choose_spec)
+    (h.functional (h.2.1 _ (h.1 _ _ (h.2.2.1 y.val y.property).choose_spec).1).choose_spec
+      (h.2.2.1 y.val y.property).choose_spec)
   map_rel_iff' {x x'} :=
-    (h.2.2.2 _ _ _ _ (h.2.1 x.1 x.2).choose_spec (h.2.1 x'.1 x'.2).choose_spec).symm
+    (h.2.2.2 _ _ _ _ (h.2.1 x.val x.property).choose_spec
+      (h.2.1 x'.val x'.property).choose_spec).symm
 
 private theorem MonoBij.rel_orderIso (h : MonoBij K S F) (x : {x // K x}) :
-    F x.1 (h.orderIso x).1 :=
-  (h.2.1 x.1 x.2).choose_spec
+    F x.val (h.orderIso x).val :=
+  (h.2.1 x.val x.property).choose_spec
 
 /-- A monotone bijection is the graph of its order isomorphism. -/
 private theorem MonoBij.iff_orderIso (h : MonoBij K S F) (x y : A) :
-    F x y ↔ ∃ hx : K x, (h.orderIso ⟨x, hx⟩).1 = y := by
+    F x y ↔ ∃ hx : K x, (h.orderIso ⟨x, hx⟩).val = y := by
   constructor
   · intro hxy
     exact ⟨(h.1 x y hxy).1, h.functional (h.rel_orderIso ⟨x, (h.1 x y hxy).1⟩) hxy⟩

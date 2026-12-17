@@ -129,7 +129,7 @@ private noncomputable def ordExtendLEquiv :
       | inr s =>
         cases s with
         | le =>
-          exact (X.realize_ordSentence A (x 0).1.1 (x 1).1.1 fun i => (x i).1.2).symm }
+          exact (X.realize_ordSentence A (x 0).val.1 (x 1).val.1 fun i => (x i).val.2).symm }
 
 end ExpExpansion
 

@@ -610,6 +610,7 @@ private theorem wmIncr_lexRel_of_wmLe
     fun w => (ht w).trans (or_congr Iff.rfl
       (and_congr Iff.rfl (not_congr (hLt u w).symm)))⟩
 
+set_option linter.longDeclaration false in
 omit [Finite R] [Finite P] [Finite dt.KIx] in
 include hlin hord in
 /-- **The VAL loop maintains the fold's contributions**: at every round of

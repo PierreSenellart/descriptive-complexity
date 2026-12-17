@@ -66,17 +66,17 @@ node type. -/
 def toFlat : ∀ l : List S, AttachType V (l.map site) → V ⊕ ({s // s ∈ l} × Fin 4)
   | [], a => Sum.inl a
   | s₀ :: l, Sum.inl n =>
-      (toFlat l n).map id (Prod.map (fun s => ⟨s.1, List.mem_cons_of_mem s₀ s.2⟩) id)
+      (toFlat l n).map id (Prod.map (fun s => ⟨s.val, List.mem_cons_of_mem s₀ s.property⟩) id)
   | _ :: _, Sum.inr x => Sum.inr (⟨_, List.mem_cons_self⟩, x)
 
 /-- The flat node type, read on the nested one. -/
 def ofFlat : ∀ l : List S, V ⊕ ({s // s ∈ l} × Fin 4) → AttachType V (l.map site)
   | [], Sum.inl a => a
-  | [], Sum.inr (s, _) => absurd s.2 (List.not_mem_nil)
+  | [], Sum.inr (s, _) => absurd s.property (List.not_mem_nil)
   | _ :: l, Sum.inl a => Sum.inl (ofFlat l (Sum.inl a))
   | s₀ :: l, Sum.inr (s, x) =>
-      if h : s.1 = s₀ then Sum.inr x
-      else Sum.inl (ofFlat l (Sum.inr (⟨s.1, (List.mem_cons.mp s.2).resolve_left h⟩, x)))
+      if h : s.val = s₀ then Sum.inr x
+      else Sum.inl (ofFlat l (Sum.inr (⟨s.val, (List.mem_cons.mp s.property).resolve_left h⟩, x)))
 
 omit [Fintype V] [DecidableEq V] [DecidableEq S] in
 theorem toFlat_base : ∀ (l : List S) (a : V), toFlat site l (base (l.map site) a) = Sum.inl a
@@ -106,7 +106,7 @@ theorem ofFlat_toFlat : ∀ (l : List S), l.Nodup → ∀ n : AttachType V (l.ma
       simp only [Sum.map_inl, id]
       rw [ofFlat, ofFlat_inl, ih]
     · simp only [Sum.map_inr, Prod.map_apply, id]
-      rw [ofFlat, dite_eq_right fun h : s.1 = s₀ => (List.nodup_cons.mp hl).1 (h ▸ s.2)]
+      rw [ofFlat, dite_eq_right fun h : s.val = s₀ => (List.nodup_cons.mp hl).1 (h ▸ s.property)]
       exact congrArg Sum.inl ih
   | _ :: _, _, Sum.inr _ => by
     rw [toFlat, ofFlat, dite_eq_left rfl]
@@ -115,13 +115,13 @@ omit [Fintype V] [DecidableEq V] in
 theorem toFlat_ofFlat : ∀ (l : List S) (n : V ⊕ ({s // s ∈ l} × Fin 4)),
     toFlat site l (ofFlat site l n) = n
   | [], Sum.inl _ => rfl
-  | [], Sum.inr (s, _) => absurd s.2 (List.not_mem_nil)
+  | [], Sum.inr (s, _) => absurd s.property (List.not_mem_nil)
   | _ :: l, Sum.inl a => by
     rw [ofFlat, toFlat, toFlat_ofFlat l]
     rfl
   | s₀ :: l, Sum.inr (s, x) => by
     rw [ofFlat]
-    by_cases h : s.1 = s₀
+    by_cases h : s.val = s₀
     · rw [dite_eq_left h, toFlat]
       exact congrArg Sum.inr (Prod.ext (Subtype.ext h.symm) rfl)
     · rw [dite_eq_right h, toFlat, toFlat_ofFlat l]
@@ -151,14 +151,14 @@ omit [Fintype V] in
 private theorem attachAll_eq_flatAttach (M₀ : V → V → ℤ) :
     ∀ (l : List S), l.Nodup → ∀ n n' : AttachType V (l.map site),
       attachAll M₀ (l.map site) n n' =
-        flatAttach M₀ (fun s : {s // s ∈ l} => site s.1) (toFlat site l n) (toFlat site l n')
+        flatAttach M₀ (fun s : {s // s ∈ l} => site s.val) (toFlat site l n) (toFlat site l n')
   | [], _, _, _ => rfl
   | s₀ :: l, hl, n, n' => by
     have hnd := List.nodup_cons.mp hl
     have ih := attachAll_eq_flatAttach M₀ l hnd.2
     have hinj : Function.Injective fun s : {s // s ∈ l} =>
-        (⟨s.1, List.mem_cons_of_mem s₀ s.2⟩ : {s // s ∈ s₀ :: l}) :=
-      fun s s' h => Subtype.ext (congrArg (fun t : {s // s ∈ s₀ :: l} => t.1) h)
+        (⟨s.val, List.mem_cons_of_mem s₀ s.property⟩ : {s // s ∈ s₀ :: l}) :=
+      fun s s' h => Subtype.ext (congrArg (fun t : {s // s ∈ s₀ :: l} => t.val) h)
     have hA : attachAll M₀ ((s₀ :: l).map site) = attachValiant (attachAll M₀ (l.map site))
         (baseEmb (l.map site) (site s₀).u) (baseEmb (l.map site) (site s₀).u')
         (baseEmb (l.map site) (site s₀).v) (baseEmb (l.map site) (site s₀).v') := rfl
@@ -180,10 +180,11 @@ private theorem attachAll_eq_flatAttach (M₀ : V → V → ℤ) :
           exact Sum.inl_ne_inr hm
         simp only [Sum.map_inr, Prod.map_apply, id, flatAttach, h1, h2, false_and, ↓reduceIte,
           add_zero]
-        rw [ite_eq_right fun h : (⟨s.1, List.mem_cons_of_mem s₀ s.2⟩ : {s // s ∈ s₀ :: l}) =
+        rw [ite_eq_right fun h :
+          (⟨s.val, List.mem_cons_of_mem s₀ s.property⟩ : {s // s ∈ s₀ :: l}) =
           ⟨s₀, List.mem_cons_self⟩ => hnd.1 (by
-            have h' : s.1 = s₀ := congrArg Subtype.val h
-            exact h' ▸ s.2)]
+            have h' : s.val = s₀ := congrArg Subtype.val h
+            exact h' ▸ s.property)]
     · rw [hA, attachValiant, attachXor_inr_inl, toFlat, toFlat]
       generalize hm : toFlat site l n' = m
       rcases m with b | ⟨s, z⟩
@@ -200,16 +201,16 @@ private theorem attachAll_eq_flatAttach (M₀ : V → V → ℤ) :
         simp only [Sum.map_inr, Prod.map_apply, id, flatAttach, h1, h2, and_false, ↓reduceIte,
           add_zero]
         rw [ite_eq_right fun h : (⟨s₀, List.mem_cons_self⟩ : {s // s ∈ s₀ :: l}) =
-          ⟨s.1, List.mem_cons_of_mem s₀ s.2⟩ => hnd.1 (by
-            have h' : s₀ = s.1 := congrArg Subtype.val h
-            exact h' ▸ s.2)]
+          ⟨s.val, List.mem_cons_of_mem s₀ s.property⟩ => hnd.1 (by
+            have h' : s₀ = s.val := congrArg Subtype.val h
+            exact h' ▸ s.property)]
     · rw [hA, attachValiant, attachXor_inr_inr, toFlat, toFlat]
       simp only [flatAttach, ↓reduceIte]
 
 /-- The permanent of the flat attachment along a list is that of the nested
 one. -/
 private theorem bperm_flatAttach_list (M₀ : V → V → ℤ) (l : List S) (hl : l.Nodup) :
-    bperm (flatAttach M₀ fun s : {s // s ∈ l} => site s.1) =
+    bperm (flatAttach M₀ fun s : {s // s ∈ l} => site s.val) =
       bperm (attachAll M₀ (l.map site)) := by
   refine (congrArg bperm (funext fun n => funext fun n' => ?_)).trans
     (bperm_reindex (flatEquiv site l hl) (flatEquiv site l hl) (attachAll M₀ (l.map site)))
@@ -226,7 +227,7 @@ theorem bperm_flatAttach [Fintype S] (M₀ : V → V → ℤ) :
     Equiv.sumCongr (Equiv.refl V) (Equiv.prodCongr
       (Equiv.subtypeUnivEquiv fun s => Finset.mem_toList.mpr (mem_univ s)) (Equiv.refl _))
   refine (congrArg bperm (funext fun n => funext fun n' => ?_)).trans (bperm_reindex e e _)
-  exact (flatAttach_map M₀ site (fun s : {s // s ∈ (univ : Finset S).toList} => site s.1)
+  exact (flatAttach_map M₀ site (fun s : {s // s ∈ (univ : Finset S).toList} => site s.val)
     (fun s => ⟨s, Finset.mem_toList.mpr (mem_univ s)⟩)
     (fun _ _ h => congrArg Subtype.val h) (fun _ => rfl) n n').symm
 

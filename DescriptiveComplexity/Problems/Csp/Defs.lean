@@ -136,7 +136,7 @@ structure PPInterpretation {L L' : Language.{0, 0}} (B : Type) [L.Structure B]
   map_surjective : Function.Surjective map
   /-- Each relation of `B` is the image of the relation its formula defines. -/
   rel_iff : ∀ {n : ℕ} (R : L.Relations n) (x : Fin n → {x : Fin d → B' // dom.Realize x}),
-    (rel R).Realize (fun p => (x p.1).1 p.2) ↔ RelMap R fun j => map (x j)
+    (rel R).Realize (fun p => (x p.1).val p.2) ↔ RelMap R fun j => map (x j)
 
 /-- **pp-definability**: when, up to a bijection `B' ≃ B`, every relation of
 `B` is defined in `B'` by a pp formula, `B'` pp-interprets `B` in dimension
@@ -148,7 +148,7 @@ def PPInterpretation.ofDefinable {L L' : Language.{0, 0}} {B B' : Type} [L.Struc
   d := 1
   dom := PPFormula.top
   rel R := (φ R).relabel fun j => (j, 0)
-  map x := e (x.1 0)
+  map x := e (x.val 0)
   map_surjective b := ⟨⟨fun _ => e.symm b, PPFormula.realize_top _⟩, by simp⟩
   rel_iff R x := by
     rw [PPFormula.realize_relabel]

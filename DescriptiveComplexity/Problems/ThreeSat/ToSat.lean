@@ -79,7 +79,7 @@ noncomputable def wideS : Language.sat.Sentence :=
       (Formula.iInf fun i : Fin 4 =>
         occF (s i) (Sum.inr 0) (Sum.inr i.succ)) ⊓
       Formula.iInf fun p : {p : Fin 4 × Fin 4 // p.1 ≠ p.2 ∧ s p.1 = s p.2} =>
-        ∼(eqF (Sum.inr (p.1.1.succ : Fin 5)) (Sum.inr p.1.2.succ))).iExs (Fin 5)
+        ∼(eqF (Sum.inr (p.val.1.succ : Fin 5)) (Sum.inr p.val.2.succ))).iExs (Fin 5)
 
 section Semantics
 
@@ -140,7 +140,7 @@ theorem realize_wideS {w : Empty → A} : Formula.Realize wideS w ↔ Wide A := 
   · rintro ⟨c, x, s, hocc, hdist⟩
     refine ⟨Fin.cases c x, s, fun i => ?_, fun p => ?_⟩
     · simpa using hocc i
-    · simpa using hdist p.1.1 p.1.2 p.2.1 p.2.2
+    · simpa using hdist p.val.1 p.val.2 p.property.1 p.property.2
 
 /-! ### The same check over the ordered expansion
 
@@ -158,7 +158,7 @@ noncomputable def wideOrdF : SatOcc.satOrd.Formula α :=
   (Formula.iSup fun s : Fin 4 → Bool =>
       (Formula.iInf fun i : Fin 4 => SatOcc.occF (s i) (Sum.inr 0) (Sum.inr i.succ)) ⊓
       Formula.iInf fun p : {p : Fin 4 × Fin 4 // p.1 ≠ p.2 ∧ s p.1 = s p.2} =>
-        ∼(SatOcc.eqF (Sum.inr (p.1.1.succ : Fin 5)) (Sum.inr p.1.2.succ))).iExs (Fin 5)
+        ∼(SatOcc.eqF (Sum.inr (p.val.1.succ : Fin 5)) (Sum.inr p.val.2.succ))).iExs (Fin 5)
 
 @[simp]
 theorem realize_wideOrdF {A : Type} [Language.sat.Structure A] [LinearOrder A]
@@ -172,7 +172,7 @@ theorem realize_wideOrdF {A : Type} [Language.sat.Structure A] [LinearOrder A]
   · rintro ⟨c, x, s, hocc, hdist⟩
     refine ⟨Fin.cases c x, s, fun i => ?_, fun p => ?_⟩
     · simpa using hocc i
-    · simpa using hdist p.1.1 p.1.2 p.2.1 p.2.2
+    · simpa using hdist p.val.1 p.val.2 p.property.1 p.property.2
 
 end Ordered
 

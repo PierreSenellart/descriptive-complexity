@@ -220,7 +220,7 @@ noncomputable def pointLinearOrder : LinearOrder (X.Point A) :=
 @[instance_reducible]
 noncomputable def mapLinearOrder : LinearOrder (X.Map A) :=
   letI := X.pointLinearOrder A
-  LinearOrder.lift' (fun x : X.Map A => x.1) fun _ _ h => Subtype.ext h
+  LinearOrder.lift' (fun x : X.Map A => x.val) fun _ _ h => Subtype.ext h
 
 end ExpExpansion
 

@@ -107,7 +107,7 @@ open Classical in
 /-- **The weight of a coalition.** -/
 theorem vtSum_coal (S : Finset (Itm A)) (b : Prop) (Bs : Finset (Big q)) :
     VTSum (coal S b Bs) =
-      2 * ∑ x ∈ S, BWWeight x.1 + (if b then 1 else 0) + hiW A q * Bs.card := by
+      2 * ∑ x ∈ S, BWWeight x.val + (if b then 1 else 0) + hiW A q * Bs.card := by
   have hs : {v : SPt A q | VTPlayer v ∧ coal S b Bs v} =
       SPt.itm '' (S : Set (Itm A)) ∪ ({v | v = .foc ∧ b} ∪ SPt.big '' (Bs : Set (Big q))) := by
     ext v
@@ -139,8 +139,8 @@ theorem vtSum_coal (S : Finset (Itm A)) (b : Prop) (Bs : Finset (Big q)) :
 /-- Twice a total weight of items is below the value of the high
 positions. -/
 theorem two_mul_sum_lt [Nonempty A] (hlin : IsLinOrd (BWLe (A := A))) (S : Finset (Itm A)) :
-    2 * ∑ x ∈ S, BWWeight x.1 < hiW A q := by
-  have hw : ∀ x : Itm A, BWWeight x.1 + 1 ≤ 2 ^ numPos A := fun x =>
+    2 * ∑ x ∈ S, BWWeight x.val < hiW A q := by
+  have hw : ∀ x : Itm A, BWWeight x.val + 1 ≤ 2 ^ numPos A := fun x =>
     binNum_lt_two_pow hlin _ _ rfl _
   have hS : S.card ≤ Nat.card A := by
     let := Fintype.ofFinite (Itm A)
@@ -148,18 +148,18 @@ theorem two_mul_sum_lt [Nonempty A] (hlin : IsLinOrd (BWLe (A := A))) (S : Finse
       _ = Nat.card (Itm A) := Nat.card_eq_fintype_card.symm
       _ ≤ Nat.card A := Finite.card_subtype_le _
   have hpos : 0 < Nat.card A := Nat.card_pos
-  have h1 : ∑ x ∈ S, BWWeight x.1 + S.card ≤ S.card * 2 ^ numPos A := by
+  have h1 : ∑ x ∈ S, BWWeight x.val + S.card ≤ S.card * 2 ^ numPos A := by
     have := Finset.sum_le_sum fun x (_ : x ∈ S) => hw x
     rwa [Finset.sum_add_distrib, Finset.sum_const, Finset.sum_const, smul_eq_mul, smul_eq_mul,
       mul_one] at this
   have h2 : S.card * 2 ^ numPos A ≤ Nat.card A * 2 ^ numPos A := Nat.mul_le_mul_right _ hS
   have h3 : 0 < 2 ^ numPos A := by positivity
-  have h4 : ∑ x ∈ S, BWWeight x.1 < Nat.card A * 2 ^ numPos A := by
+  have h4 : ∑ x ∈ S, BWWeight x.val < Nat.card A * 2 ^ numPos A := by
     rcases Nat.eq_zero_or_pos S.card with h0 | h0
     · rw [Finset.card_eq_zero.mp h0, Finset.sum_empty]
       exact Nat.mul_pos hpos h3
     · omega
-  calc 2 * ∑ x ∈ S, BWWeight x.1 < 2 * (Nat.card A * 2 ^ numPos A) := by omega
+  calc 2 * ∑ x ∈ S, BWWeight x.val < 2 * (Nat.card A * 2 ^ numPos A) := by omega
     _ = Nat.card A * 2 ^ (numPos A + 1) := by ring
     _ ≤ hiW A q := le_hiW
 
@@ -179,14 +179,14 @@ of total weight the target. -/
 theorem pivotal_iff [Nonempty A] (hlin : IsLinOrd (BWLe (A := A))) (S : Finset (Itm A))
     (Bs : Finset (Big q)) :
     (¬VTWins (coal S False Bs) ∧ VTWins (coal S True Bs)) ↔
-      Bs.card = 1 ∧ ∑ x ∈ S, BWWeight x.1 = BWTarget A := by
+      Bs.card = 1 ∧ ∑ x ∈ S, BWWeight x.val = BWTarget A := by
   classical
   have hS := two_mul_sum_lt (q := q) hlin S
   have ht := two_mul_target_lt (q := q) hlin
-  have e0 : VTSum (coal S False Bs) = 2 * ∑ x ∈ S, BWWeight x.1 + hiW A q * Bs.card := by
+  have e0 : VTSum (coal S False Bs) = 2 * ∑ x ∈ S, BWWeight x.val + hiW A q * Bs.card := by
     rw [vtSum_coal]
     simp
-  have e1 : VTSum (coal S True Bs) = 2 * ∑ x ∈ S, BWWeight x.1 + 1 + hiW A q * Bs.card := by
+  have e1 : VTSum (coal S True Bs) = 2 * ∑ x ∈ S, BWWeight x.val + 1 + hiW A q * Bs.card := by
     rw [vtSum_coal]
     simp
   rw [VTWins, VTWins, quota_eq, e0, e1]
@@ -306,7 +306,7 @@ open Classical in
 theorem count_eq [Nonempty A] [Fintype (Itm A)] (hlin : IsLinOrd (BWLe (A := A))) :
     SharpShapleyShubik (SPt A q) =
       Nat.card (Big q) * ∑ S : Finset (Itm A),
-        if ∑ x ∈ S, BWWeight x.1 = BWTarget A then
+        if ∑ x ∈ S, BWWeight x.val = BWTarget A then
           (S.card + 1).factorial *
             (Nat.card (Itm A) + Nat.card (Big q) - 1 - S.card).factorial
         else 0 := by
@@ -351,7 +351,7 @@ theorem count_eq [Nonempty A] [Fintype (Itm A)] (hlin : IsLinOrd (BWLe (A := A))
   rw [key, Fintype.sum_prod_type, Finset.mul_sum]
   refine Finset.sum_congr rfl fun S _ => ?_
   trans ∑ Bs : Finset (Big q),
-    if Bs.card = 1 ∧ ∑ x ∈ S, BWWeight x.1 = BWTarget A then
+    if Bs.card = 1 ∧ ∑ x ∈ S, BWWeight x.val = BWTarget A then
       (fun k => (S.card + k).factorial * (Nat.card (Pl A q) - 1 - (S.card + k)).factorial)
         Bs.card
     else 0
@@ -360,7 +360,7 @@ theorem count_eq [Nonempty A] [Fintype (Itm A)] (hlin : IsLinOrd (BWLe (A := A))
     refine if_congr ?_ rfl rfl
     rw [show (⟨SPt.foc, trivial⟩ : Pl A q) = fP from rfl, coal_jMap, coal_insert_jMap]
     exact pivotal_iff hlin S Bs
-  · convert sum_card_eq_one (q := q) (∑ x ∈ S, BWWeight x.1 = BWTarget A)
+  · convert sum_card_eq_one (q := q) (∑ x ∈ S, BWWeight x.val = BWTarget A)
       (fun k => (S.card + k).factorial * (Nat.card (Pl A q) - 1 - (S.card + k)).factorial)
       using 1
     rw [← Nat.card_eq_fintype_card, card_pl]

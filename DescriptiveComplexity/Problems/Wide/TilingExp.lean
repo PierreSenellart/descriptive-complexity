@@ -127,8 +127,8 @@ private theorem realize_one (rt : Language.tiling.Relations 1) (φ : WTag → wt
     (x : wtileExp.Map A) :
     letI := wtileStructure A
     (RelMap rt ![x] ↔
-      @Sentence.Realize wtile1 A (AddrExp.addrBlock.structure₁ (L := wtOrd) x.1.2)
-        (φ x.1.1)) :=
+      @Sentence.Realize wtile1 A (AddrExp.addrBlock.structure₁ (L := wtOrd) x.val.2)
+        (φ x.val.1)) :=
   AddrExp.realize_one rt φ h x
 
 /-- Reading a binary symbol of the expanded vocabulary at two points. -/
@@ -138,7 +138,7 @@ private theorem realize_two (rt : Language.tiling.Relations 2) (φ : WTag → WT
     letI := wtileStructure A
     (RelMap rt ![x, y] ↔
       @Sentence.Realize wtile2 A
-        (AddrExp.addrBlock.structure₂ (L := wtOrd) x.1.2 y.1.2) (φ x.1.1 y.1.1)) :=
+        (AddrExp.addrBlock.structure₂ (L := wtOrd) x.val.2 y.val.2) (φ x.val.1 y.val.1)) :=
   AddrExp.realize_two rt φ h x y
 
 end Structure

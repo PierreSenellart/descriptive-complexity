@@ -134,11 +134,11 @@ variable [Finite A]
 
 /-- The predecessor of a gate. -/
 noncomputable def pred (g : Gate A) : A × Bool :=
-  ⟨Classical.choose (exists_succOcc g.2), Classical.choose (Classical.choose_spec
-    (exists_succOcc g.2))⟩
+  ⟨Classical.choose (exists_succOcc g.property), Classical.choose (Classical.choose_spec
+    (exists_succOcc g.property))⟩
 
-theorem pred_spec (g : Gate A) : SuccOcc g.1.1 (pred g).1 (pred g).2 g.1.2.1 g.1.2.2 :=
-  Classical.choose_spec (Classical.choose_spec (exists_succOcc g.2))
+theorem pred_spec (g : Gate A) : SuccOcc g.val.1 (pred g).1 (pred g).2 g.val.2.1 g.val.2.2 :=
+  Classical.choose_spec (Classical.choose_spec (exists_succOcc g.property))
 
 /-- The value of the predecessor's prefix, negated. -/
 noncomputable def negPred (g : Gate A) : Core A :=
@@ -149,7 +149,7 @@ def zV (g : Gate A) : Core A := Sum.inr (Sum.inl (Sum.inr g, true))
 
 /-- The negated literal of a gate. -/
 def negLit (g : Gate A) : Core A :=
-  Sum.inr (Sum.inl (Sum.inl ⟨g.1.2.1, satOccurs_of_occIn g.2.1⟩, !g.1.2.2))
+  Sum.inr (Sum.inl (Sum.inl ⟨g.val.2.1, satOccurs_of_occIn g.property.1⟩, !g.val.2.2))
 
 /-- **The attachment of the triangles of a gate**: `NAE(z, ¬p, ¬ℓ)`,
 `NAE(¬p, z, F)` and `NAE(¬ℓ, z, F)`. -/
@@ -220,11 +220,11 @@ colors and a proper coloring with the palette colored `0`, `1`, `2`. -/
 private noncomputable def normEquiv :
     {χ : V A → Fin 3 // Proper χ} ≃
       Equiv.Perm (Fin 3) × {χ : V A → Fin 3 // Proper χ ∧ Norm χ} where
-  toFun χ := (palPerm χ.1 χ.2, ⟨(palPerm χ.1 χ.2).symm ∘ χ.1,
-    proper_comp χ.2 (palPerm χ.1 χ.2).symm.injective, by
+  toFun χ := (palPerm χ.val χ.property, ⟨(palPerm χ.val χ.property).symm ∘ χ.val,
+    proper_comp χ.property (palPerm χ.val χ.property).symm.injective, by
       refine ⟨?_, ?_, ?_⟩ <;>
         simp only [Function.comp_apply, Equiv.symm_apply_eq] <;> rfl⟩)
-  invFun p := ⟨p.1 ∘ p.2.1, proper_comp p.2.2.1 p.1.injective⟩
+  invFun p := ⟨p.1 ∘ p.2.val, proper_comp p.2.property.1 p.1.injective⟩
   left_inv χ := Subtype.ext (funext fun v => by simp)
   right_inv := by
     rintro ⟨σ, χ, hχ, hn⟩
@@ -273,25 +273,25 @@ coloring of the core and a coloring of each triangle. -/
 private noncomputable def triEquiv :
     {χ : V A → Fin 3 // Proper χ ∧ Norm χ} ≃
       Σ κ : {κ : Core A → Fin 3 // CoreProper κ ∧ NormC κ},
-        ∀ q : Gate A × Fin 3, {t : Fin 3 → Fin 3 // TriOk κ.1 q.1 q.2 t} where
-  toFun χ := ⟨⟨χ.1 ∘ Sum.inl, fun u v h => χ.2.1 (Sum.inl u) (Sum.inl v) h, χ.2.2⟩,
-    fun q => ⟨fun r => χ.1 (Sum.inr (q.1, q.2, r)), by
+        ∀ q : Gate A × Fin 3, {t : Fin 3 → Fin 3 // TriOk κ.val q.1 q.2 t} where
+  toFun χ := ⟨⟨χ.val ∘ Sum.inl, fun u v h => χ.property.1 (Sum.inl u) (Sum.inl v) h, χ.property.2⟩,
+    fun q => ⟨fun r => χ.val (Sum.inr (q.1, q.2, r)), by
       refine ⟨⟨?_, ?_, ?_⟩, ?_, ?_, ?_⟩
-      · exact χ.2.1 (Sum.inr (q.1, q.2, 0)) (Sum.inr (q.1, q.2, 1)) ⟨rfl, rfl, by decide⟩
-      · exact χ.2.1 (Sum.inr (q.1, q.2, 0)) (Sum.inr (q.1, q.2, 2)) ⟨rfl, rfl, by decide⟩
-      · exact χ.2.1 (Sum.inr (q.1, q.2, 1)) (Sum.inr (q.1, q.2, 2)) ⟨rfl, rfl, by decide⟩
-      · exact χ.2.1 (Sum.inr (q.1, q.2, 0)) (Sum.inl _) rfl
-      · exact χ.2.1 (Sum.inr (q.1, q.2, 1)) (Sum.inl _) rfl
-      · exact χ.2.1 (Sum.inr (q.1, q.2, 2)) (Sum.inl _) rfl⟩⟩
-  invFun p := ⟨Sum.elim p.1.1 fun x => (p.2 (x.1, x.2.1)).1 x.2.2, by
-    refine ⟨fun u v h => ?_, p.1.2.2⟩
+      · exact χ.property.1 (Sum.inr (q.1, q.2, 0)) (Sum.inr (q.1, q.2, 1)) ⟨rfl, rfl, by decide⟩
+      · exact χ.property.1 (Sum.inr (q.1, q.2, 0)) (Sum.inr (q.1, q.2, 2)) ⟨rfl, rfl, by decide⟩
+      · exact χ.property.1 (Sum.inr (q.1, q.2, 1)) (Sum.inr (q.1, q.2, 2)) ⟨rfl, rfl, by decide⟩
+      · exact χ.property.1 (Sum.inr (q.1, q.2, 0)) (Sum.inl _) rfl
+      · exact χ.property.1 (Sum.inr (q.1, q.2, 1)) (Sum.inl _) rfl
+      · exact χ.property.1 (Sum.inr (q.1, q.2, 2)) (Sum.inl _) rfl⟩⟩
+  invFun p := ⟨Sum.elim p.1.val fun x => (p.2 (x.1, x.2.1)).val x.2.2, by
+    refine ⟨fun u v h => ?_, p.1.property.2⟩
     rcases u with u | ⟨g, j, r⟩ <;> rcases v with v | ⟨g', j', r'⟩
-    · exact p.1.2.1 u v h
+    · exact p.1.property.1 u v h
     · exact h.elim
     · obtain rfl := h
-      exact (p.2 (g, j)).2.outer_ne r
+      exact (p.2 (g, j)).property.outer_ne r
     · obtain ⟨rfl, rfl, hr⟩ := h
-      exact (p.2 (g, j)).2.ne hr⟩
+      exact (p.2 (g, j)).property.ne hr⟩
   left_inv χ := Subtype.ext (funext fun v => by rcases v with v | ⟨g, j, r⟩ <;> rfl)
   right_inv _ := rfl
 
@@ -313,8 +313,8 @@ def modelOf (κ : Core A → Fin 3) (x : A) : Prop :=
 
 omit [Finite A] in
 theorem modelOf_iff (κ : Core A → Fin 3) (x : Var A) :
-    modelOf κ x.1 ↔ κ (bvV (Sum.inl x, true)) = 0 :=
-  ⟨fun ⟨_, h⟩ => h, fun h => ⟨x.2, h⟩⟩
+    modelOf κ x.val ↔ κ (bvV (Sum.inl x, true)) = 0 :=
+  ⟨fun ⟨_, h⟩ => h, fun h => ⟨x.property, h⟩⟩
 
 omit [Language.sat.Structure A] in
 /-- The order of the occurrences is well founded. -/
@@ -345,7 +345,7 @@ private theorem not_emptyCl (c : {c : A // EmptyCl c}) : False :=
 
 omit [Finite A] in
 theorem lit_iff (x : Var A) (s : Bool) :
-    κ (bvV (Sum.inl x, s)) = 0 ↔ LitTrue (modelOf κ) x.1 s := by
+    κ (bvV (Sum.inl x, s)) = 0 ↔ LitTrue (modelOf κ) x.val s := by
   cases s
   · rw [LitTrue, ite_eq_right Bool.false_ne_true, modelOf_iff κ x]
     exact bv_flip hκ hn (Sum.inl x) true
@@ -355,10 +355,11 @@ theorem lit_iff (x : Var A) (s : Bool) :
 disjunction.** -/
 private theorem gate_value (hall : AllNAE κ) (g : Gate A) :
     κ (zV g) = 0 ↔ κ (bvV (prefixBv (pred_spec g).1)) = 0 ∨
-      κ (bvV (Sum.inl ⟨g.1.2.1, satOccurs_of_occIn g.2.1⟩, g.1.2.2)) = 0 := by
+      κ (bvV (Sum.inl ⟨g.val.2.1, satOccurs_of_occIn g.property.1⟩, g.val.2.2)) = 0 := by
   set z := decide (κ (zV g) = 0) with hz
   set p := decide (κ (bvV (prefixBv (pred_spec g).1)) = 0) with hp
-  set l := decide (κ (bvV (Sum.inl ⟨g.1.2.1, satOccurs_of_occIn g.2.1⟩, g.1.2.2)) = 0) with hl
+  set l := decide
+    (κ (bvV (Sum.inl ⟨g.val.2.1, satOccurs_of_occIn g.property.1⟩, g.val.2.2)) = 0) with hl
   have hzc : κ (zV g) = bc z := fin3_bc _ (bv_ne_two hκ hn _)
   have hpc : κ (negPred g) = bc !p := by
     change κ (bvV ((prefixBv (pred_spec g).1).1, !(prefixBv (pred_spec g).1).2)) = _
@@ -369,7 +370,7 @@ private theorem gate_value (hall : AllNAE κ) (g : Gate A) :
       simp only [decide_eq_true_eq, Bool.not_eq_true', decide_eq_false_iff_not]
       exact bv_flip hκ hn _ _)
   have hlc : κ (negLit g) = bc !l := by
-    change κ (bvV (Sum.inl ⟨g.1.2.1, satOccurs_of_occIn g.2.1⟩, !g.1.2.2)) = _
+    change κ (bvV (Sum.inl ⟨g.val.2.1, satOccurs_of_occIn g.property.1⟩, !g.val.2.2)) = _
     rw [fin3_bc _ (bv_ne_two hκ hn _)]
     congr 1
     rw [hl]
@@ -438,8 +439,8 @@ theorem satModel_modelOf {κ : Core A → Fin 3} (hκ : CoreProper κ) (hn : Nor
 /-- The value of a carrier under an assignment: the variable, or the prefix
 disjunction of the gate. -/
 def baseVal (ν : A → Prop) : Bv A → Prop
-  | Sum.inl x => ν x.1
-  | Sum.inr g => PrefixOr ν g.1.1 g.1.2.1 g.1.2.2
+  | Sum.inl x => ν x.val
+  | Sum.inr g => PrefixOr ν g.val.1 g.val.2.1 g.val.2.2
 
 /-- The value of a Boolean vertex. -/
 def valBv (ν : A → Prop) (w : Bv A × Bool) : Prop :=
@@ -506,10 +507,10 @@ theorem coreProper_colOf : CoreProper (colOf ν) := by
       decide
   · exact h.elim
   · exfalso
-    obtain ⟨x, hx⟩ := hν.1 c.1 c.2.1
+    obtain ⟨x, hx⟩ := hν.1 c.val c.property.1
     rcases hx with ⟨hp, -⟩ | ⟨hn, -⟩
-    · exact c.2.2 x true ⟨c.2.1, hp⟩
-    · exact c.2.2 x false ⟨c.2.1, hn⟩
+    · exact c.property.2 x true ⟨c.property.1, hp⟩
+    · exact c.property.2 x false ⟨c.property.1, hn⟩
   · exact h.elim
   · exact h.elim
 
@@ -522,28 +523,29 @@ theorem allNAE_colOf : AllNAE (colOf ν) := by
   classical
   intro g j
   have hsucc := pred_spec g
-  have hz : colOf ν (zV g) = bc (decide (PrefixOr ν g.1.1 g.1.2.1 g.1.2.2)) := rfl
+  have hz : colOf ν (zV g) = bc (decide (PrefixOr ν g.val.1 g.val.2.1 g.val.2.2)) := rfl
   have hp : colOf ν (negPred g) =
-      bc !(decide (PrefixOr ν g.1.1 (pred g).1 (pred g).2)) := by
+      bc !(decide (PrefixOr ν g.val.1 (pred g).1 (pred g).2)) := by
     change bc (decide (valBv ν ((prefixBv (pred_spec g).1).1, !(prefixBv (pred_spec g).1).2))) = _
     rw [valBv_flip, valBv_prefix ν (pred_spec g).1]
-    by_cases h : PrefixOr ν g.1.1 (pred g).1 (pred g).2 <;> simp [h]
-  have hl : colOf ν (negLit g) = bc !(decide (LitTrue ν g.1.2.1 g.1.2.2)) := by
-    change bc (decide (valBv ν (Sum.inl ⟨g.1.2.1, satOccurs_of_occIn g.2.1⟩, !g.1.2.2))) = _
-    have hv : valBv ν (Sum.inl ⟨g.1.2.1, satOccurs_of_occIn g.2.1⟩, !g.1.2.2) ↔
-        ¬LitTrue ν g.1.2.1 g.1.2.2 := by
+    by_cases h : PrefixOr ν g.val.1 (pred g).1 (pred g).2 <;> simp [h]
+  have hl : colOf ν (negLit g) = bc !(decide (LitTrue ν g.val.2.1 g.val.2.2)) := by
+    change bc (decide
+      (valBv ν (Sum.inl ⟨g.val.2.1, satOccurs_of_occIn g.property.1⟩, !g.val.2.2))) = _
+    have hv : valBv ν (Sum.inl ⟨g.val.2.1, satOccurs_of_occIn g.property.1⟩, !g.val.2.2) ↔
+        ¬LitTrue ν g.val.2.1 g.val.2.2 := by
       rw [valBv_flip]
       exact Iff.rfl
-    by_cases h : LitTrue ν g.1.2.1 g.1.2.2
+    by_cases h : LitTrue ν g.val.2.1 g.val.2.2
     · rw [decide_eq_false fun h' => hv.mp h' h, decide_eq_true h]
       rfl
     · rw [decide_eq_true (hv.mpr h), decide_eq_false h]
       rfl
-  have hgate := (gate_iff (decide (PrefixOr ν g.1.1 g.1.2.1 g.1.2.2))
-    (decide (PrefixOr ν g.1.1 (pred g).1 (pred g).2))
-    (decide (LitTrue ν g.1.2.1 g.1.2.2))).mpr (by
+  have hgate := (gate_iff (decide (PrefixOr ν g.val.1 g.val.2.1 g.val.2.2))
+    (decide (PrefixOr ν g.val.1 (pred g).1 (pred g).2))
+    (decide (LitTrue ν g.val.2.1 g.val.2.2))).mpr (by
       rw [Bool.eq_iff_iff, Bool.or_eq_true, decide_eq_true_iff, decide_eq_true_iff,
-        decide_eq_true_iff, prefixOr_iff g.2.1, prefixOrStrict_succ hsucc])
+        decide_eq_true_iff, prefixOr_iff g.property.1, prefixOrStrict_succ hsucc])
   obtain ⟨h0, h1, h2⟩ := hgate
   fin_cases j
   · change NAE3 (colOf ν (zV g)) (colOf ν (negPred g)) (colOf ν (negLit g))
@@ -562,8 +564,8 @@ end OfModel
 noncomputable def modelEquiv :
     {κ : Core A → Fin 3 // (CoreProper κ ∧ NormC κ) ∧ AllNAE κ} ≃
       {ν : A → Prop // SatModel A ν} where
-  toFun κ := ⟨modelOf κ.1, satModel_modelOf κ.2.1.1 κ.2.1.2 κ.2.2⟩
-  invFun ν := ⟨colOf ν.1, ⟨coreProper_colOf ν.2, normC_colOf⟩, allNAE_colOf⟩
+  toFun κ := ⟨modelOf κ.val, satModel_modelOf κ.property.1.1 κ.property.1.2 κ.property.2⟩
+  invFun ν := ⟨colOf ν.val, ⟨coreProper_colOf ν.property, normC_colOf⟩, allNAE_colOf⟩
   left_inv := by
     classical
     rintro ⟨κ, ⟨hκ, hn⟩, hall⟩
@@ -581,9 +583,9 @@ noncomputable def modelEquiv :
       rcases b with x | g
       · exact (lit_iff hκ hn x s).symm
       · have hpre : κ (bvV (Sum.inr g, true)) = 0 ↔
-            PrefixOr (modelOf κ) g.1.1 g.1.2.1 g.1.2.2 := by
-          have := prefix_value hκ hn hall g.1.1 (g.1.2.1, g.1.2.2) g.2.1
-          rw [prefixBv_of_chained g.2] at this
+            PrefixOr (modelOf κ) g.val.1 g.val.2.1 g.val.2.2 := by
+          have := prefix_value hκ hn hall g.val.1 (g.val.2.1, g.val.2.2) g.property.1
+          rw [prefixBv_of_chained g.property] at this
           exact this
         cases s
         · change ¬PrefixOr _ _ _ _ ↔ _
@@ -625,17 +627,18 @@ theorem card_proper :
     Fintype.card_perm, Fintype.card_fin, Nat.card_congr triEquiv, Nat.card_sigma,
     ← Nat.card_congr modelEquiv]
   have hterm : ∀ κ : {κ : Core A → Fin 3 // CoreProper κ ∧ NormC κ},
-      Nat.card (∀ q : Gate A × Fin 3, {t : Fin 3 → Fin 3 // TriOk κ.1 q.1 q.2 t}) =
-        if AllNAE κ.1 then 8 ^ Nat.card (Gate A) else 0 := by
+      Nat.card (∀ q : Gate A × Fin 3, {t : Fin 3 → Fin 3 // TriOk κ.val q.1 q.2 t}) =
+        if AllNAE κ.val then 8 ^ Nat.card (Gate A) else 0 := by
     intro κ
     rw [Nat.card_pi]
-    have hq : ∀ q : Gate A × Fin 3, Nat.card {t : Fin 3 → Fin 3 // TriOk κ.1 q.1 q.2 t} =
-        if NAE3 (κ.1 (outer q.1 q.2 0)) (κ.1 (outer q.1 q.2 1)) (κ.1 (outer q.1 q.2 2))
+    have hq : ∀ q : Gate A × Fin 3, Nat.card {t : Fin 3 → Fin 3 // TriOk κ.val q.1 q.2 t} =
+        if NAE3 (κ.val (outer q.1 q.2 0)) (κ.val (outer q.1 q.2 1)) (κ.val (outer q.1 q.2 2))
         then 2 else 0 := fun q => by
-      rw [← tri_card _ _ _ (outer_ne_two κ.2.1 κ.2.2 _ _ _)
-        (outer_ne_two κ.2.1 κ.2.2 _ _ _) (outer_ne_two κ.2.1 κ.2.2 _ _ _)]
+      rw [← tri_card _ _ _ (outer_ne_two κ.property.1 κ.property.2 _ _ _)
+        (outer_ne_two κ.property.1 κ.property.2 _ _ _)
+        (outer_ne_two κ.property.1 κ.property.2 _ _ _)]
       exact Nat.card_eq_fintype_card.trans (Fintype.card_congr' rfl)
-    by_cases hall : AllNAE κ.1
+    by_cases hall : AllNAE κ.val
     · rw [ite_eq_left hall,
         Finset.prod_congr rfl fun q _ => (hq q).trans (ite_eq_left (hall q.1 q.2)),
         Finset.prod_const, Finset.card_univ, Fintype.card_prod, Fintype.card_fin,
@@ -643,7 +646,7 @@ theorem card_proper :
       rfl
     · rw [ite_eq_right hall]
       obtain ⟨g, j, h⟩ : ∃ g j,
-          ¬NAE3 (κ.1 (outer g j 0)) (κ.1 (outer g j 1)) (κ.1 (outer g j 2)) := by
+          ¬NAE3 (κ.val (outer g j 0)) (κ.val (outer g j 1)) (κ.val (outer g j 2)) := by
         by_contra h'
         push Not at h'
         exact hall h'
@@ -651,7 +654,8 @@ theorem card_proper :
   rw [Finset.sum_congr rfl fun κ _ => hterm κ, ← Finset.sum_filter, Finset.sum_const,
     smul_eq_mul]
   have hcard : (Finset.univ.filter fun κ : {κ : Core A → Fin 3 // CoreProper κ ∧ NormC κ} =>
-      AllNAE κ.1).card = Nat.card {κ : Core A → Fin 3 // (CoreProper κ ∧ NormC κ) ∧ AllNAE κ} := by
+      AllNAE κ.val).card =
+        Nat.card {κ : Core A → Fin 3 // (CoreProper κ ∧ NormC κ) ∧ AllNAE κ} := by
     rw [← Fintype.card_subtype, ← Nat.card_eq_fintype_card]
     exact Nat.card_congr (Equiv.subtypeSubtypeEquivSubtypeInter _ _)
   rw [hcard, show Nat.factorial 3 = 6 from rfl]

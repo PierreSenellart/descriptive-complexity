@@ -231,14 +231,14 @@ other**, told apart by the selector. -/
 private noncomputable def pairWitnessEquiv :
     Witness (pairBlock B B') (pairKernel B B' φ φ') A ≃ Witness B φ A ⊕ Witness B' φ' A where
   toFun w :=
-    if h : pairSel w.1 then
-      Sum.inl ⟨pairFst w.1, by
-        rcases (realize_pairKernel' w.1).mp w.2 with ⟨-, h1, -⟩ | ⟨h0, -, -⟩
+    if h : pairSel w.val then
+      Sum.inl ⟨pairFst w.val, by
+        rcases (realize_pairKernel' w.val).mp w.property with ⟨-, h1, -⟩ | ⟨h0, -, -⟩
         · exact h1
         · exact absurd h h0⟩
     else
-      Sum.inr ⟨pairSnd w.1, by
-        rcases (realize_pairKernel' w.1).mp w.2 with ⟨h0, -, -⟩ | ⟨-, h1, -⟩
+      Sum.inr ⟨pairSnd w.val, by
+        rcases (realize_pairKernel' w.val).mp w.property with ⟨h0, -, -⟩ | ⟨-, h1, -⟩
         · exact absurd h0 h
         · exact h1⟩
   invFun w :=
@@ -250,13 +250,13 @@ private noncomputable def pairWitnessEquiv :
         (fun _ _ => False : boolBlock.Assignment A)),
         (realize_pairKernel _ _ _).mpr (Or.inr ⟨id, hρ', rfl⟩)⟩
   left_inv w := by
-    have hw := (realize_pairKernel' w.1).mp w.2
-    by_cases h : pairSel w.1
+    have hw := (realize_pairKernel' w.val).mp w.property
+    by_cases h : pairSel w.val
     · simp only [dite_eq_left h]
       refine Subtype.ext ?_
       rcases hw with ⟨-, -, h2⟩ | ⟨h0, -, -⟩
-      · refine Eq.trans ?_ (pairAssign_eq w.1).symm
-        change consAssign (pairFst w.1) (consAssign (SOBlock.emptyAssign B' A)
+      · refine Eq.trans ?_ (pairAssign_eq w.val).symm
+        change consAssign (pairFst w.val) (consAssign (SOBlock.emptyAssign B' A)
           (fun _ _ => True : boolBlock.Assignment A)) = _
         refine congrArg (consAssign _) (congrArg₂ consAssign h2.symm
           (funext fun i => funext fun x => propext ?_))
@@ -266,8 +266,8 @@ private noncomputable def pairWitnessEquiv :
       refine Subtype.ext ?_
       rcases hw with ⟨h0, -, -⟩ | ⟨-, -, h2⟩
       · exact absurd h0 h
-      · refine Eq.trans ?_ (pairAssign_eq w.1).symm
-        change consAssign (SOBlock.emptyAssign B A) (consAssign (pairSnd w.1)
+      · refine Eq.trans ?_ (pairAssign_eq w.val).symm
+        change consAssign (SOBlock.emptyAssign B A) (consAssign (pairSnd w.val)
           (fun _ _ => False : boolBlock.Assignment A)) = _
         refine congrArg₂ consAssign h2.symm (congrArg (consAssign _)
           (funext fun i => funext fun x => propext ?_))
@@ -286,9 +286,9 @@ theorem witnessCount_pairKernel [Finite A] :
   exact Nat.card_congr pairWitnessEquiv
 
 private theorem pairWitnessEquiv_isLeft (w : Witness (pairBlock B B') (pairKernel B B' φ φ') A) :
-    (pairWitnessEquiv w).isLeft = true ↔ pairSel w.1 := by
+    (pairWitnessEquiv w).isLeft = true ↔ pairSel w.val := by
   simp only [pairWitnessEquiv, Equiv.coe_fn_mk]
-  by_cases h : pairSel w.1
+  by_cases h : pairSel w.val
   · rw [dite_eq_left h]
     exact iff_of_true rfl h
   · rw [dite_eq_right h]
@@ -296,7 +296,7 @@ private theorem pairWitnessEquiv_isLeft (w : Witness (pairBlock B B') (pairKerne
 
 /-- The left summands of a sum type. -/
 def subtypeIsLeftEquiv {X Y : Type} : {s : X ⊕ Y // s.isLeft = true} ≃ X where
-  toFun s := s.1.getLeft s.2
+  toFun s := s.val.getLeft s.property
   invFun x := ⟨Sum.inl x, rfl⟩
   left_inv := fun ⟨s, hs⟩ => by
     cases s with
@@ -306,7 +306,7 @@ def subtypeIsLeftEquiv {X Y : Type} : {s : X ⊕ Y // s.isLeft = true} ≃ X whe
 
 /-- The right summands of a sum type. -/
 def subtypeIsRightEquiv {X Y : Type} : {s : X ⊕ Y // s.isLeft = false} ≃ Y where
-  toFun s := s.1.getRight (by simpa using s.2)
+  toFun s := s.val.getRight (by simpa using s.property)
   invFun y := ⟨Sum.inr y, rfl⟩
   left_inv := fun ⟨s, hs⟩ => by
     cases s with
@@ -317,7 +317,7 @@ def subtypeIsRightEquiv {X Y : Type} : {s : X ⊕ Y // s.isLeft = false} ≃ Y w
 /-- **The witnesses of the pair kernel with the selector are the witnesses of
 the first kernel.** -/
 theorem card_pairWitness_sel :
-    Nat.card {w : Witness (pairBlock B B') (pairKernel B B' φ φ') A // pairSel w.1} =
+    Nat.card {w : Witness (pairBlock B B') (pairKernel B B' φ φ') A // pairSel w.val} =
       witnessCount B φ A :=
   Nat.card_congr ((Equiv.subtypeEquiv pairWitnessEquiv fun w =>
     (pairWitnessEquiv_isLeft w).symm).trans subtypeIsLeftEquiv)
@@ -325,7 +325,7 @@ theorem card_pairWitness_sel :
 /-- **The witnesses of the pair kernel without the selector are the witnesses
 of the second kernel.** -/
 theorem card_pairWitness_not_sel :
-    Nat.card {w : Witness (pairBlock B B') (pairKernel B B' φ φ') A // ¬pairSel w.1} =
+    Nat.card {w : Witness (pairBlock B B') (pairKernel B B' φ φ') A // ¬pairSel w.val} =
       witnessCount B' φ' A :=
   Nat.card_congr ((Equiv.subtypeEquiv pairWitnessEquiv fun w => by
     rw [← pairWitnessEquiv_isLeft w, Bool.not_eq_true]).trans subtypeIsRightEquiv)

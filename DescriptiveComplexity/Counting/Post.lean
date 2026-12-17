@@ -88,8 +88,8 @@ private theorem eval_count (A : Type) [L.Structure A] [LinearOrder A] {k : ℕ}
     (φ : (L.sum Language.order).Formula (Fin k)) :
     (count φ).eval A = Nat.card {w : Fin k → A // φ.Realize w} :=
   Nat.card_congr
-    { toFun := fun x => ⟨x.1.2, x.2⟩
-      invFun := fun w => ⟨((), w.1), w.2⟩
+    { toFun := fun x => ⟨x.val.2, x.property⟩
+      invFun := fun w => ⟨((), w.val), w.property⟩
       left_inv := fun _ => rfl
       right_inv := fun _ => rfl }
 
@@ -100,12 +100,13 @@ theorem eval_count_one (A : Type) [L.Structure A] [LinearOrder A]
     (count φ).eval A = Nat.card {a : A // φ.Realize fun _ => a} := by
   rw [eval_count]
   exact Nat.card_congr
-    { toFun := fun w => ⟨w.1 0, by
-        have h : (fun _ => w.1 0) = w.1 := funext fun j => congrArg w.1 (Subsingleton.elim _ _)
+    { toFun := fun w => ⟨w.val 0, by
+        have h : (fun _ => w.val 0) = w.val := funext fun j =>
+          congrArg w.val (Subsingleton.elim _ _)
         rw [h]
-        exact w.2⟩
-      invFun := fun a => ⟨fun _ => a.1, a.2⟩
-      left_inv := fun w => Subtype.ext (funext fun j => congrArg w.1 (Subsingleton.elim _ _))
+        exact w.property⟩
+      invFun := fun a => ⟨fun _ => a.val, a.property⟩
+      left_inv := fun w => Subtype.ext (funext fun j => congrArg w.val (Subsingleton.elim _ _))
       right_inv := fun _ => rfl }
 
 /-- The number of elements of the instance. -/

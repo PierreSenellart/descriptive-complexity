@@ -70,8 +70,8 @@ def blockSym : ∀ (k : ℕ), Fin k → (qbfMergedBlock k).lang.Relations 1
   | 0, i => i.elim0
   | _ + 1, ⟨0, _⟩ => ⟨Sum.inl (), rfl⟩
   | k + 1, ⟨j + 1, hj⟩ =>
-      ⟨Sum.inr (blockSym k ⟨j, Nat.lt_of_succ_lt_succ hj⟩).1,
-        (blockSym k ⟨j, Nat.lt_of_succ_lt_succ hj⟩).2⟩
+      ⟨Sum.inr (blockSym k ⟨j, Nat.lt_of_succ_lt_succ hj⟩).val,
+        (blockSym k ⟨j, Nat.lt_of_succ_lt_succ hj⟩).property⟩
 
 /-- The assignment of the merged block determined by `k` truth assignments. -/
 def repAssign (A : Type) : ∀ (k : ℕ), (Fin k → A → Prop) → (qbfMergedBlock k).Assignment A

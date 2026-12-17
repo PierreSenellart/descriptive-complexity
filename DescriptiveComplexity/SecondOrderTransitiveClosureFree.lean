@@ -297,8 +297,8 @@ def orderElimTwoLHom :
     match r with
     | Sum.inl (Sum.inl (Sum.inl s)) => Sum.inl (Sum.inl s)
     | Sum.inl (Sum.inl (Sum.inr .le)) => ordFstSym L B
-    | Sum.inl (Sum.inr s) => Sum.inl (Sum.inr ⟨Sum.inr s.1, s.2⟩)
-    | Sum.inr s => Sum.inr ⟨Sum.inr s.1, s.2⟩
+    | Sum.inl (Sum.inr s) => Sum.inl (Sum.inr ⟨Sum.inr s.val, s.property⟩)
+    | Sum.inr s => Sum.inr ⟨Sum.inr s.val, s.property⟩
 
 variable {L B} {A : Type}
 

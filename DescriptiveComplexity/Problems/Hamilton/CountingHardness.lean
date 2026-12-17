@@ -283,11 +283,11 @@ private theorem toVtx_inj {t t' : HTag} {x y x' y' : A} (h : Dom t x y) (h' : Do
 
 /-- The vertex of a point of the interpreted universe. -/
 def vtxOf (p : hamInterp.MapRel A) : {v : Vtx A // Valid v} :=
-  ⟨toVtx p.1.1 (p.1.2 0) (p.1.2 1), valid_toVtx (realize_domF.mp p.2)⟩
+  ⟨toVtx p.val.1 (p.val.2 0) (p.val.2 1), valid_toVtx (realize_domF.mp p.property)⟩
 
 theorem vtxOf_injective : Function.Injective (vtxOf (A := A)) := by
   intro p q hpq
-  obtain ⟨ht, h0, h1⟩ := toVtx_inj (realize_domF.mp p.2) (realize_domF.mp q.2)
+  obtain ⟨ht, h0, h1⟩ := toVtx_inj (realize_domF.mp p.property) (realize_domF.mp q.property)
     (congrArg Subtype.val hpq)
   refine Subtype.ext (Prod.ext ht (funext fun j => ?_))
   fin_cases j
@@ -295,10 +295,10 @@ theorem vtxOf_injective : Function.Injective (vtxOf (A := A)) := by
 
 theorem vtxOf_surjective [Finite A] [Nonempty A] : Function.Surjective (vtxOf (A := A)) := by
   have mk : ∀ (t : HTag) (x y : A), Dom t x y →
-      ∃ p : hamInterp.MapRel A, (vtxOf p).1 = toVtx t x y := fun t x y h =>
+      ∃ p : hamInterp.MapRel A, (vtxOf p).val = toVtx t x y := fun t x y h =>
     ⟨⟨(t, ![x, y]), realize_domF.mpr h⟩, rfl⟩
   rintro ⟨v, hv⟩
-  suffices h : ∃ p : hamInterp.MapRel A, (vtxOf p).1 = v by
+  suffices h : ∃ p : hamInterp.MapRel A, (vtxOf p).val = v by
     obtain ⟨p, hp⟩ := h
     exact ⟨p, Subtype.ext hp⟩
   cases v with
@@ -320,12 +320,12 @@ noncomputable def vtxEquiv (A : Type) [Language.sat.Structure A] [LinearOrder A]
   Equiv.ofBijective vtxOf ⟨vtxOf_injective, vtxOf_surjective⟩
 
 /-- **The interpreted arcs are the arcs of the row graph.** -/
-theorem dgArc_iff (p q : hamInterp.MapRel A) : DGArc p q ↔ Arc (vtxOf p).1 (vtxOf q).1 := by
-  have h := realize_stepF (A := A) (t₁ := p.1.1) (t₂ := q.1.1)
-    (v := fun pr : Fin 2 × Fin 2 => (![p, q] pr.1).1.2 pr.2)
+theorem dgArc_iff (p q : hamInterp.MapRel A) : DGArc p q ↔ Arc (vtxOf p).val (vtxOf q).val := by
+  have h := realize_stepF (A := A) (t₁ := p.val.1) (t₂ := q.val.1)
+    (v := fun pr : Fin 2 × Fin 2 => (![p, q] pr.1).val.2 pr.2)
   change RelMap dgArc ![p, q] ↔ _
   rw [RelFOInterpretation.relMap_mapRel]
-  exact h.trans ⟨fun hs => ⟨(vtxOf p).2, (vtxOf q).2, hs⟩, fun ha => ha.2.2⟩
+  exact h.trans ⟨fun hs => ⟨(vtxOf p).property, (vtxOf q).property, hs⟩, fun ha => ha.2.2⟩
 
 variable (A) [Finite A] [Nonempty A]
 
@@ -335,7 +335,7 @@ theorem sharpDirHamCircuit_mapRel :
   have := hamInterp.mapRel_finite A
   have hW : Finite {v : Vtx A // Valid v} := Finite.of_equiv _ (vtxEquiv A)
   rw [sharpDirHamCircuit_apply, sharpOneInSat_apply]
-  refine (Nat.card_congr (circuitEquiv (vtxEquiv A) (RB := fun u v => Arc u.1 v.1)
+  refine (Nat.card_congr (circuitEquiv (vtxEquiv A) (RB := fun u v => Arc u.val v.val)
     fun p q => dgArc_iff p q)).trans ?_
   refine (Nat.card_congr (Equiv.subtypeEquivRight fun _ => and_iff_right hW)).trans ?_
   exact (Nat.card_congr (modelEquiv A)).symm

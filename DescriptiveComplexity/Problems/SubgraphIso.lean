@@ -278,11 +278,11 @@ its image under the guessed injection into the clique, anything else to
 itself – a value no condition of the problem mentions. -/
 private noncomputable def cliqueVertex {S : A → Prop}
     (e : {x : A // MGMarked x} ↪ {x : A // S x}) (v : A) : A :=
-  if h : MGMarked v then (e ⟨v, h⟩).1 else v
+  if h : MGMarked v then (e ⟨v, h⟩).val else v
 
 private theorem cliqueVertex_marked {S : A → Prop}
     (e : {x : A // MGMarked x} ↪ {x : A // S x}) {v : A} (h : MGMarked v) :
-    cliqueVertex e v = (e ⟨v, h⟩).1 := by
+    cliqueVertex e v = (e ⟨v, h⟩).val := by
   classical
   rw [cliqueVertex, dite_eq_left h]
 
@@ -310,20 +310,20 @@ theorem hasLargeClique_iff_subgraphIso_map (A : Type) [Language.markedGraph.Stru
       have hu : MGMarked u := (clPat_patV u).mp hp
       have hv : MGMarked v := (clPat_patV v).mp hq
       obtain ⟨hne, -, -⟩ := (clPat_patE u v).mp hpe
-      have hne' : (e ⟨u, hu⟩).1 ≠ (e ⟨v, hv⟩).1 := fun h =>
+      have hne' : (e ⟨u, hu⟩).val ≠ (e ⟨v, hv⟩).val := fun h =>
         hne (congrArg Subtype.val (e.injective (Subtype.ext h)))
       change TGHostE (hostPt (cliqueVertex e u)) (hostPt (cliqueVertex e v))
       rw [cliqueVertex_marked e hu, cliqueVertex_marked e hv]
-      exact (clPat_hostE _ _).mpr ⟨hne', hS _ _ (e ⟨u, hu⟩).2 (e ⟨v, hv⟩).2 hne'⟩
+      exact (clPat_hostE _ _).mpr ⟨hne', hS _ _ (e ⟨u, hu⟩).property (e ⟨v, hv⟩).property hne'⟩
   · rintro ⟨hfin, f, hmaps, hinj, hedge⟩
     have hA : Finite A := Finite.of_injective _ (hostPt_injective (A := A))
     have := hA
-    have hval : ∀ m : {x : A // MGMarked x}, ∃ w : A, f (patPt m.1) = hostPt w := fun m =>
-      hostV_eq_hostPt (hmaps _ ((clPat_patV m.1).mpr m.2))
+    have hval : ∀ m : {x : A // MGMarked x}, ∃ w : A, f (patPt m.val) = hostPt w := fun m =>
+      hostV_eq_hostPt (hmaps _ ((clPat_patV m.val).mpr m.property))
     choose g hg using hval
     refine ⟨hA, (cliqueOn_iff_embedding _ _).mpr
       ⟨fun w => ∃ v, MGMarked v ∧ f (patPt v) = hostPt w, ?_,
-        ⟨⟨fun m => ⟨g m, m.1, m.2, hg m⟩, fun m m' hmm' => ?_⟩⟩⟩⟩
+        ⟨⟨fun m => ⟨g m, m.val, m.property, hg m⟩, fun m m' hmm' => ?_⟩⟩⟩⟩
     · rintro x y ⟨u, hu, hfu⟩ ⟨v, hv, hfv⟩ hxy
       have hpat : TGPatE (patPt u) (patPt v) :=
         (clPat_patE u v).mpr ⟨fun h => hxy (hostPt_injective (by rw [← hfu, ← hfv, h])), hu, hv⟩
@@ -331,9 +331,9 @@ theorem hasLargeClique_iff_subgraphIso_map (A : Type) [Language.markedGraph.Stru
       rw [hfu, hfv] at hE
       exact ((clPat_hostE x y).mp hE).2
     · have hgg : g m = g m' := congrArg Subtype.val hmm'
-      have hfm : f (patPt m.1) = f (patPt m'.1) := by rw [hg m, hg m', hgg]
+      have hfm : f (patPt m.val) = f (patPt m'.val) := by rw [hg m, hg m', hgg]
       exact Subtype.ext (patPt_injective
-        (hinj _ _ ((clPat_patV m.1).mpr m.2) ((clPat_patV m'.1).mpr m'.2) hfm))
+        (hinj _ _ ((clPat_patV m.val).mpr m.property) ((clPat_patV m'.val).mpr m'.property) hfm))
 
 end Correctness
 
@@ -423,8 +423,8 @@ theorem subgraphIso_sigmaSODefinable : SigmaSODefinable 1 SubgraphIso := by
   · rintro ⟨ρ, hρ⟩
     obtain ⟨htot, hinj, hedge⟩ := (realize_subgraphKernel ρ).mp hρ
     classical
-    have hch : ∀ x : {x : A // TGPatV x}, ∃ y : A, ρ .map ![x.1, y] ∧ TGHostV y :=
-      fun x => htot x.1 x.2
+    have hch : ∀ x : {x : A // TGPatV x}, ∃ y : A, ρ .map ![x.val, y] ∧ TGHostV y :=
+      fun x => htot x.val x.property
     choose g hg1 hg2 using hch
     refine ⟨‹Finite A›, fun x => if h : TGPatV x then g ⟨x, h⟩ else x, fun x hx => ?_,
       fun x y hx hy hxy => ?_, fun x y hx hy hxy => ?_⟩

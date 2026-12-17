@@ -75,8 +75,8 @@ of `v` is below the arcs leaving `v`, and a lower point of the column of `v` is 
 entering `v`. -/
 def coverBase {A Λr Λc : Type} (R : A → A → Prop) :
     Arc R ⊕ (A × Λr) ⊕ (A × Λc) → Arc R ⊕ (A × Λr) ⊕ (A × Λc) → Prop
-  | .inr (.inl (v, _)), .inl e => v = e.1.1
-  | .inr (.inr (v, _)), .inl e => v = e.1.2
+  | .inr (.inl (v, _)), .inl e => v = e.val.1
+  | .inr (.inr (v, _)), .inl e => v = e.val.2
   | _, _ => False
 
 /-- The **cover relation** of `R`: its arcs as tops, and for every point `v` a block of lower
@@ -245,13 +245,13 @@ section Arcs
 variable {A : Type} {R : A → A → Prop}
 
 /-- The source of an arc. -/
-private def src (e : Arc R) : A := e.1.1
+private def src (e : Arc R) : A := e.val.1
 
 /-- The target of an arc. -/
-private def tgt (e : Arc R) : A := e.1.2
+private def tgt (e : Arc R) : A := e.val.2
 
 /-- The arcs of a relation contained in `R`. -/
-private def arcSet (F : A → A → Prop) : Set (Arc R) := {e | F e.1.1 e.1.2}
+private def arcSet (F : A → A → Prop) : Set (Arc R) := {e | F e.val.1 e.val.2}
 
 /-- The order `μ` **starts with** `F` when the arcs of `F` come before the other arcs. -/
 private def StartsWith (F : A → A → Prop) (μ : Arc R → Arc R → Prop) : Prop :=
@@ -260,18 +260,18 @@ private def StartsWith (F : A → A → Prop) (μ : Arc R → Arc R → Prop) : 
 private theorem src_injOn {F : A → A → Prop} (hF : IsCycleCover R F) :
     Set.InjOn src (arcSet (R := R) F) := by
   intro e he e' he' h
-  have he'' : F e.1.1 e'.1.2 := by
-    rw [show e.1.1 = e'.1.1 from h]
+  have he'' : F e.val.1 e'.val.2 := by
+    rw [show e.val.1 = e'.val.1 from h]
     exact he'
-  exact Subtype.ext (Prod.ext h ((hF.1 e.1.1).unique he he''))
+  exact Subtype.ext (Prod.ext h ((hF.1 e.val.1).unique he he''))
 
 private theorem tgt_injOn {F : A → A → Prop} (hF : IsCycleCover R F) :
     Set.InjOn tgt (arcSet (R := R) F) := by
   intro e he e' he' h
-  have he'' : F e'.1.1 e.1.2 := by
-    rw [show e.1.2 = e'.1.2 from h]
+  have he'' : F e'.val.1 e.val.2 := by
+    rw [show e.val.2 = e'.val.2 from h]
     exact he'
-  exact Subtype.ext (Prod.ext ((hF.2.1 e.1.2).unique he he'') h)
+  exact Subtype.ext (Prod.ext ((hF.2.1 e.val.2).unique he he'') h)
 
 private theorem src_image_arcSet {F : A → A → Prop} (hF : IsCycleCover R F) :
     src '' arcSet (R := R) F = Set.univ := by
@@ -312,16 +312,16 @@ private theorem cover_unique [Finite A] {F F' : A → A → Prop} {μ : Arc R �
 cycle cover. -/
 private theorem card_startsWith [Finite A] (R : A → A → Prop) :
     Nat.card {μ : {μ : Arc R → Arc R → Prop // IsLinExt (fun _ _ => False) μ} //
-        ∃ F, IsCycleCover R F ∧ StartsWith F μ.1} =
+        ∃ F, IsCycleCover R F ∧ StartsWith F μ.val} =
       (Nat.card A).factorial * (Nat.card (Arc R) - Nat.card A).factorial *
         Nat.card {F : A → A → Prop // IsCycleCover R F} := by
   let _ := Fintype.ofFinite {F : A → A → Prop // IsCycleCover R F}
   have hbij : Function.Bijective
       fun x : (F : {F : A → A → Prop // IsCycleCover R F}) ×
-          {μ : Arc R → Arc R → Prop // StartsWith F.1 μ} =>
-        (⟨⟨x.2.1, x.2.2.mono fun _ _ h => h.elim⟩, x.1.1, x.1.2, x.2.2⟩ :
+          {μ : Arc R → Arc R → Prop // StartsWith F.val μ} =>
+        (⟨⟨x.2.val, x.2.property.mono fun _ _ h => h.elim⟩, x.1.val, x.1.property, x.2.property⟩ :
           {μ : {μ : Arc R → Arc R → Prop // IsLinExt (fun _ _ => False) μ} //
-            ∃ F, IsCycleCover R F ∧ StartsWith F μ.1}) := by
+            ∃ F, IsCycleCover R F ∧ StartsWith F μ.val}) := by
     constructor
     · rintro ⟨⟨F, hF⟩, ⟨μ, h⟩⟩ ⟨⟨F', hF'⟩, ⟨μ', h'⟩⟩ heq
       have hμ : μ = μ' := Subtype.ext_iff.mp (Subtype.ext_iff.mp heq)
@@ -332,11 +332,11 @@ private theorem card_startsWith [Finite A] (R : A → A → Prop) :
     · rintro ⟨⟨μ, hμ⟩, F, hF, h⟩
       exact ⟨⟨⟨F, hF⟩, ⟨μ, h⟩⟩, rfl⟩
   have hc : ∀ F : {F : A → A → Prop // IsCycleCover R F},
-      Nat.card {μ : Arc R → Arc R → Prop // StartsWith F.1 μ} =
+      Nat.card {μ : Arc R → Arc R → Prop // StartsWith F.val μ} =
         (Nat.card A).factorial * (Nat.card (Arc R) - Nat.card A).factorial := by
     intro F
-    have := leCount_initial (arcSet (R := R) F.1)
-    rw [Set.ncard_compl, ncard_arcSet F.2] at this
+    have := leCount_initial (arcSet (R := R) F.val)
+    rw [Set.ncard_compl, ncard_arcSet F.property] at this
     exact this
   rw [← Nat.card_congr (Equiv.ofBijective _ hbij), Nat.card_sigma,
     Finset.sum_congr rfl fun F _ => hc F, Finset.sum_const, Finset.card_univ,
@@ -495,7 +495,7 @@ private theorem leCount_coverClosure_modEq [Finite A] [Finite Λr] [Finite Λc]
   have hnm : n ≤ m := by
     rw [hn, hm]
     exact Nat.card_le_card_of_injective (fun v => (⟨(v, (hout v).choose), (hout v).choose_spec⟩ :
-      Arc R)) fun v v' h => congrArg (fun e : Arc R => e.1.1) h
+      Arc R)) fun v v' h => congrArg (fun e : Arc R => e.val.1) h
   have hcard : Nat.card (Arc R ⊕ (A × Λr) ⊕ (A × Λc)) = m + (n * r + n * s) := by
     rw [Nat.card_sum, Nat.card_sum, Nat.card_prod, Nat.card_prod, hn, hr', hs', hm]
   have hpos : ∀ e, topPos (coverClosure (Λr := Λr) (Λc := Λc) R μ) IsCoverTop (.inl e) =
@@ -571,24 +571,24 @@ private theorem leCount_coverClosure_modEq [Finite A] [Finite Λr] [Finite Λc]
         (hall j hj0 hjn).imp fun e he => ⟨he.1, he.2.1⟩
       obtain ⟨ht₁, ht₂⟩ := rank_image hμ tgt fun j hj0 hjn =>
         (hall j hj0 hjn).imp fun e he => ⟨he.1, he.2.2⟩
-      refine hnv ⟨fun x y => ∃ e : Arc R, rank μ e ≤ Nat.card A ∧ e.1 = (x, y), ⟨?_, ?_, ?_⟩,
+      refine hnv ⟨fun x y => ∃ e : Arc R, rank μ e ≤ Nat.card A ∧ e.val = (x, y), ⟨?_, ?_, ?_⟩,
         hμ.1, hμ.2.1, hμ.2.2.1, ?_⟩
       · intro x
         obtain ⟨e, he, hx⟩ := hs₂ x
-        refine ⟨e.1.2, ⟨e, he, Prod.ext hx rfl⟩, ?_⟩
+        refine ⟨e.val.2, ⟨e, he, Prod.ext hx rfl⟩, ?_⟩
         rintro y ⟨e', he', hxy⟩
         have : e' = e := hs₁ e' e he' he ((congrArg Prod.fst hxy).trans hx.symm)
         rw [← this]
         exact (congrArg Prod.snd hxy).symm
       · intro y
         obtain ⟨e, he, hy⟩ := ht₂ y
-        refine ⟨e.1.1, ⟨e, he, Prod.ext rfl hy⟩, ?_⟩
+        refine ⟨e.val.1, ⟨e, he, Prod.ext rfl hy⟩, ?_⟩
         rintro x ⟨e', he', hxy⟩
         have : e' = e := ht₁ e' e he' he ((congrArg Prod.snd hxy).trans hy.symm)
         rw [← this]
         exact (congrArg Prod.fst hxy).symm
       · rintro x y ⟨e, -, he⟩
-        have := e.2
+        have := e.property
         rw [he] at this
         exact this
       · rintro e e' ⟨⟨e₀, he₀, heq⟩, hne⟩
@@ -628,10 +628,10 @@ theorem leCount_coverRel_modEq {A Λr Λc : Type} [Finite A] [Finite Λr] [Finit
   · have h₁ : Nat.card {F : A → A → Prop // IsCycleCover R F} = 0 := by
       have : IsEmpty {F : A → A → Prop // IsCycleCover R F} := ⟨fun F => by
         rcases hdef with ⟨v, hv⟩ | ⟨w, hw⟩
-        · obtain ⟨y, hy, -⟩ := F.2.1 v
-          exact hv y (F.2.2.2 v y hy)
-        · obtain ⟨x, hx, -⟩ := F.2.2.1 w
-          exact hw x (F.2.2.2 x w hx)⟩
+        · obtain ⟨y, hy, -⟩ := F.property.1 v
+          exact hv y (F.property.2.2 v y hy)
+        · obtain ⟨x, hx, -⟩ := F.property.2.1 w
+          exact hw x (F.property.2.2 x w hx)⟩
       exact Nat.card_of_isEmpty
     have hA : Nonempty A := by
       rcases hdef with ⟨v, -⟩ | ⟨w, -⟩
@@ -642,7 +642,7 @@ theorem leCount_coverRel_modEq {A Λr Λc : Type} [Finite A] [Finite Λr] [Finit
     obtain ⟨l⟩ := hne
     have h₂ : leCount (coverRel (Λr := Λr) (Λc := Λc) R) = 0 := by
       have : IsEmpty {F // IsLinExt (coverRel (Λr := Λr) (Λc := Λc) R) F} :=
-        ⟨fun F => F.2.1 (.inr (.inl (v, l))) (F.2.2.2.2 _ _ (Or.inl hdef))⟩
+        ⟨fun F => F.property.1 (.inr (.inl (v, l))) (F.property.2.2.2 _ _ (Or.inl hdef))⟩
       exact Nat.card_of_isEmpty
     rw [h₁, h₂, mul_zero, mul_zero]
   have hΛ' : Nat.card Λr + Nat.card Λc + 1 = p := by
@@ -657,18 +657,18 @@ theorem leCount_coverRel_modEq {A Λr Λc : Type} [Finite A] [Finite Λr] [Finit
   classical
   have hterm : ∀ μ : {μ : Arc R → Arc R → Prop // IsLinExt (fun _ _ => False) μ},
       leCount (fun a b => coverBase (Λr := Λr) (Λc := Λc) R a b ∨
-          Sum.LiftRel μ.1 (fun _ _ => False) a b) ≡
-        (if ∃ F, IsCycleCover R F ∧ StartsWith F μ.1 then (p - 1) ^ Nat.card A else 0)
+          Sum.LiftRel μ.val (fun _ _ => False) a b) ≡
+        (if ∃ F, IsCycleCover R F ∧ StartsWith F μ.val then (p - 1) ^ Nat.card A else 0)
           [MOD p] := by
     intro μ
     have hcl : leCount (fun a b => coverBase (Λr := Λr) (Λc := Λc) R a b ∨
-          Sum.LiftRel μ.1 (fun _ _ => False) a b) =
-        leCount (coverClosure (Λr := Λr) (Λc := Λc) R μ.1) := by
+          Sum.LiftRel μ.val (fun _ _ => False) a b) =
+        leCount (coverClosure (Λr := Λr) (Λc := Λc) R μ.val) := by
       refine leCount_eq_of_transGen ?_ ?_
       · rintro (e | ⟨v, l⟩ | ⟨v, l⟩) (e' | ⟨v', l'⟩ | ⟨v', l'⟩) (h | h) <;>
           first
           | exact h.elim
-          | exact ⟨_, self_mem_dn μ.1 _, h.symm⟩
+          | exact ⟨_, self_mem_dn μ.val _, h.symm⟩
           | (cases h with | inl h => exact h)
           | (cases h with | inr h => exact h.elim)
           | nomatch h
@@ -693,14 +693,15 @@ theorem leCount_coverRel_modEq {A Λr Λc : Type} [Finite A] [Finite Λr] [Finit
         · exact h.elim
         · exact h.elim
     rw [hcl]
-    obtain ⟨h₁, h₂⟩ := leCount_coverClosure_modEq (Λr := Λr) (Λc := Λc) hdef hp hΛ' hr hp' μ.2
+    obtain ⟨h₁, h₂⟩ :=
+      leCount_coverClosure_modEq (Λr := Λr) (Λc := Λc) hdef hp hΛ' hr hp' μ.property
     split_ifs with h
     · exact h₁ h
     · exact h₂ h
   refine (Nat.ModEq.sum fun μ _ => hterm μ).trans ?_
   have hcard : (Finset.univ.filter
       fun μ : {μ : Arc R → Arc R → Prop // IsLinExt (fun _ _ => False) μ} =>
-        ∃ F, IsCycleCover R F ∧ StartsWith F μ.1).card =
+        ∃ F, IsCycleCover R F ∧ StartsWith F μ.val).card =
       (Nat.card A).factorial * (Nat.card (Arc R) - Nat.card A).factorial *
         Nat.card {F : A → A → Prop // IsCycleCover R F} := by
     rw [← Fintype.card_subtype, ← Nat.card_eq_fintype_card]

@@ -100,48 +100,49 @@ theorem card_indepSet_pend_digit [Finite V] [Nonempty V] (Adj : V → V → Prop
   let := Fintype.ofFinite (V → Prop)
   have hn : 0 < Nat.card V := Nat.card_pos
   have hcount : Nat.card {T : V ⊕ V × V → Prop // IndepSet (pendAdj Adj) T} =
-      ∑ s : {S : V → Prop // IndepSet Adj S}, (2 ^ Nat.card V) ^ Nat.card {v // ¬s.1 v} := by
+      ∑ s : {S : V → Prop // IndepSet Adj S}, (2 ^ Nat.card V) ^ Nat.card {v // ¬s.val v} := by
     have e1 : {T : V ⊕ V × V → Prop // IndepSet (pendAdj Adj) T} ≃
         {q : (V → Prop) × (V × V → Prop) // IndepSet Adj q.1 ∧ ∀ p, q.2 p → ¬q.1 p.1} :=
       Equiv.subtypeEquiv (Equiv.sumArrowEquivProdArrow V (V × V) Prop)
         fun T => indepSet_pend_iff Adj T
     have e2 : {q : (V → Prop) × (V × V → Prop) // IndepSet Adj q.1 ∧ ∀ p, q.2 p → ¬q.1 p.1} ≃
-        Σ s : {S : V → Prop // IndepSet Adj S}, {F : V × V → Prop // ∀ p, F p → ¬s.1 p.1} :=
-      { toFun := fun q => ⟨⟨q.1.1, q.2.1⟩, ⟨q.1.2, q.2.2⟩⟩
-        invFun := fun x => ⟨(x.1.1, x.2.1), x.1.2, x.2.2⟩
+        Σ s : {S : V → Prop // IndepSet Adj S}, {F : V × V → Prop // ∀ p, F p → ¬s.val p.1} :=
+      { toFun := fun q => ⟨⟨q.val.1, q.property.1⟩, ⟨q.val.2, q.property.2⟩⟩
+        invFun := fun x => ⟨(x.1.val, x.2.val), x.1.property, x.2.property⟩
         left_inv := fun _ => rfl
         right_inv := fun _ => rfl }
     rw [Nat.card_congr (e1.trans e2), Nat.card_sigma]
     refine Finset.sum_congr rfl fun s _ => ?_
-    have e3 : {p : V × V // ¬s.1 p.1} ≃ V × {v // ¬s.1 v} :=
-      { toFun := fun p => (p.1.2, ⟨p.1.1, p.2⟩)
-        invFun := fun x => ⟨(x.2.1, x.1), x.2.2⟩
+    have e3 : {p : V × V // ¬s.val p.1} ≃ V × {v // ¬s.val v} :=
+      { toFun := fun p => (p.val.2, ⟨p.val.1, p.property⟩)
+        invFun := fun x => ⟨(x.2.val, x.1), x.2.property⟩
         left_inv := fun _ => rfl
         right_inv := fun _ => rfl }
-    rw [card_subsets_eq_two_pow fun p : V × V => ¬s.1 p.1, Nat.card_congr e3, Nat.card_prod,
+    rw [card_subsets_eq_two_pow fun p : V × V => ¬s.val p.1, Nat.card_congr e3, Nat.card_prod,
       pow_mul]
   have hbound : ∀ q, (Finset.univ.filter fun s : {S : V → Prop // IndepSet Adj S} =>
-      Nat.card {v // ¬s.1 v} = q).card < 2 ^ Nat.card V := by
+      Nat.card {v // ¬s.val v} = q).card < 2 ^ Nat.card V := by
     intro q
     have hpow : Fintype.card (V → Prop) = 2 ^ Nat.card V := by
       rw [← Nat.card_eq_fintype_card, Nat.card_fun, Nat.card_eq_fintype_card,
         Fintype.card_prop]
     rw [← Fintype.card_subtype, ← hpow]
     refine Fintype.card_lt_of_injective_of_notMem
-      (fun x : {s : {S : V → Prop // IndepSet Adj S} // Nat.card {v // ¬s.1 v} = q} => x.1.1)
+      (fun x : {s : {S : V → Prop // IndepSet Adj S} // Nat.card {v // ¬s.val v} = q} => x.val.val)
       (fun x y h => Subtype.ext (Subtype.ext h))
       (b := if q = Nat.card V then fun _ => True else fun _ => False) ?_
     rintro ⟨x, hx⟩
-    have hx2 := x.2
-    have hx' : x.1.1 = if q = Nat.card V then fun _ => True else fun _ => False := hx
+    have hx2 := x.property
+    have hx' : x.val.val = if q = Nat.card V then fun _ => True else fun _ => False := hx
     by_cases hq : q = Nat.card V
     · simp only [hq, ↓reduceIte] at hx'
-      have h0 : Nat.card {v // ¬x.1.1 v} = 0 := by
-        have : IsEmpty {v // ¬x.1.1 v} := ⟨fun v => v.2 ((congrFun hx' v.1).mpr trivial)⟩
+      have h0 : Nat.card {v // ¬x.val.val v} = 0 := by
+        have : IsEmpty {v // ¬x.val.val v} :=
+          ⟨fun v => v.property ((congrFun hx' v.val).mpr trivial)⟩
         exact Nat.card_of_isEmpty
       omega
     · simp only [hq, ↓reduceIte] at hx'
-      have h1 : Nat.card {v // ¬x.1.1 v} = Nat.card V :=
+      have h1 : Nat.card {v // ¬x.val.val v} = Nat.card V :=
         Nat.card_congr (Equiv.subtypeUnivEquiv fun v h => (congrFun hx' v).mp h)
       omega
   have hiff : ∀ S : V → Prop, Nat.card {v // ¬S v} = Nat.card {v // ¬Kp v} ↔
@@ -155,8 +156,8 @@ theorem card_indepSet_pend_digit [Finite V] [Nonempty V] (Adj : V → V → Prop
   rw [hcount, pow_mul, sum_pow_div_mod _ (Nat.pow_pos (by norm_num)) hbound,
     ← Fintype.card_subtype, ← Nat.card_eq_fintype_card]
   exact Nat.card_congr
-    { toFun := fun x => ⟨x.1.1, x.1.2, (hiff x.1.1).mp x.2⟩
-      invFun := fun S => ⟨⟨S.1, S.2.1⟩, (hiff S.1).mpr S.2.2⟩
+    { toFun := fun x => ⟨x.val.val, x.val.property, (hiff x.val.val).mp x.property⟩
+      invFun := fun S => ⟨⟨S.val, S.property.1⟩, (hiff S.val).mpr S.property.2⟩
       left_inv := fun _ => rfl
       right_inv := fun _ => rfl }
 

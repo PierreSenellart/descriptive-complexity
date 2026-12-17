@@ -100,10 +100,10 @@ theorem maxCut_sigmaSODefinable : SigmaSODefinable 1 MaxCut := by
       | .side => fun w : Fin 1 → A => S (w 0)
       | .inj => fun w : Fin 4 → A =>
           ∃ h : MAGMarked (w 0) (w 1),
-            (e ⟨(w 0, w 1), h⟩ : {p : A × A // CutRel MAGAdj S p.1 p.2}).1 = (w 2, w 3), ?_⟩
+            (e ⟨(w 0, w 1), h⟩ : {p : A × A // CutRel MAGAdj S p.1 p.2}).val = (w 2, w 3), ?_⟩
     refine (realize_maxCutKernel _).mpr ⟨fun a b hab =>
-      ⟨(e ⟨(a, b), hab⟩).1.1, (e ⟨(a, b), hab⟩).1.2, ⟨hab, rfl⟩, (e ⟨(a, b), hab⟩).2.1,
-        (e ⟨(a, b), hab⟩).2.2.1, (e ⟨(a, b), hab⟩).2.2.2⟩, ?_⟩
+      ⟨(e ⟨(a, b), hab⟩).val.1, (e ⟨(a, b), hab⟩).val.2, ⟨hab, rfl⟩, (e ⟨(a, b), hab⟩).property.1,
+        (e ⟨(a, b), hab⟩).property.2.1, (e ⟨(a, b), hab⟩).property.2.2⟩, ?_⟩
     rintro a b a' b' c d ⟨h, hcd⟩ ⟨h', hcd'⟩
     have heq := e.injective (Subtype.ext (hcd.trans hcd'.symm) :
       (e ⟨(a, b), h⟩ : {p : A × A // CutRel MAGAdj S p.1 p.2}) = e ⟨(a', b'), h'⟩)
@@ -112,7 +112,7 @@ theorem maxCut_sigmaSODefinable : SigmaSODefinable 1 MaxCut := by
   · rintro ⟨ρ, hρ⟩
     obtain ⟨htot, hinj⟩ := (realize_maxCutKernel ρ).mp hρ
     have hch : ∀ p : {p : A × A // MAGMarked p.1 p.2},
-        ∃ q : A × A, ρ .inj ![p.1.1, p.1.2, q.1, q.2] ∧
+        ∃ q : A × A, ρ .inj ![p.val.1, p.val.2, q.1, q.2] ∧
           CutRel MAGAdj (fun a => ρ .side ![a]) q.1 q.2 := by
       rintro ⟨⟨a, b⟩, hab⟩
       obtain ⟨c, d, h₁, h₂, h₃, h₄⟩ := htot a b hab
@@ -121,7 +121,7 @@ theorem maxCut_sigmaSODefinable : SigmaSODefinable 1 MaxCut := by
     refine ⟨‹Finite A›, (maxCutOn_iff_certificate _ _).mpr
       ⟨fun a => ρ .side ![a], ⟨⟨fun p => ⟨f p, hf2 p⟩, fun p p' hpp' => ?_⟩⟩⟩⟩
     have hval : f p = f p' := congrArg Subtype.val hpp'
-    obtain ⟨h₁, h₂⟩ := hinj p.1.1 p.1.2 p'.1.1 p'.1.2 (f p).1 (f p).2 (hf1 p)
+    obtain ⟨h₁, h₂⟩ := hinj p.val.1 p.val.2 p'.val.1 p'.val.2 (f p).1 (f p).2 (hf1 p)
       (by rw [hval]; exact hf1 p')
     exact Subtype.ext (Prod.ext h₁ h₂)
 

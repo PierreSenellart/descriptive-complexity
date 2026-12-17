@@ -19,7 +19,7 @@ package "descriptive-complexity" where
     ⟨`weak.linter.privateModule, false⟩,
   ]
 
-require "leanprover-community" / "mathlib" @ git "v4.36.0"
+require "leanprover-community" / "mathlib" @ git "v4.37.0"
 
 @[default_target]
 lean_lib «DescriptiveComplexity» where

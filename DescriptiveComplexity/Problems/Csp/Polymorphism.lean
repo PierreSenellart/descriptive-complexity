@@ -84,7 +84,7 @@ variable {L : Language.{0, 0}} {B : Type} [L.Structure B] [Finite B] {α : Type}
 abbrev Row := {t : α → B // R t}
 
 /-- The column of a coordinate. -/
-def col (j : α) : Row R → B := fun t => t.1 j
+def col (j : α) : Row R → B := fun t => t.val j
 
 /-- The variables of the indicator instance that are not columns, quantified. -/
 abbrev Ex := {v : Row R → B // v ∉ Set.range (col R)}
@@ -123,7 +123,7 @@ theorem mem_atoms [Finite (Σ n, L.Relations n)] {n : ℕ} (S : L.Relations n)
 /-- The value of a variable of the indicator instance at the projection on a
 tuple `t`. -/
 theorem elim_var_proj (t : Row R) (v : Row R → B) :
-    Sum.elim t.1 (fun z => ((Finite.equivFin (Ex R)).symm z).1 t) (var R v) = v t := by
+    Sum.elim t.val (fun z => ((Finite.equivFin (Ex R)).symm z).val t) (var R v) = v t := by
   classical
   by_cases h : v ∈ Set.range (col R)
   · simp only [var, h, ↓reduceDIte, Sum.elim_inl]
@@ -148,13 +148,13 @@ theorem exists_ppFormula_of_preserves {L : Language.{0, 0}} [Finite (Σ n, L.Rel
   · let f : (Row R → B) → B := fun v => Sum.elim x w (var R v)
     have hf : IsPolymorphism (L := L) B f := fun _ S rows hrows =>
       hw S _ ((mem_atoms R S _).mpr ⟨fun j t => rows t j, hrows, rfl⟩)
-    have := hpol f hf (fun t => t.1) fun t => t.2
+    have := hpol f hf (fun t => t.val) fun t => t.property
     convert this using 1
     funext j
     change x j = Sum.elim x w (var R (col R j))
     rw [var_col R hinj]
     rfl
-  · refine ⟨fun z => ((Finite.equivFin (Ex R)).symm z).1 ⟨x, hx⟩, fun S args hargs => ?_⟩
+  · refine ⟨fun z => ((Finite.equivFin (Ex R)).symm z).val ⟨x, hx⟩, fun S args hargs => ?_⟩
     obtain ⟨a, ha, rfl⟩ := (mem_atoms R S args).mp hargs
     convert ha ⟨x, hx⟩ using 1
     funext j

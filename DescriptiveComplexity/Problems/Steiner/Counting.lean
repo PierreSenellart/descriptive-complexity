@@ -226,21 +226,21 @@ def steinerOfSizeEquiv (u : B ≃ A) {AdjB : B → B → Prop} {TermB KB : B →
     (hK : ∀ b, KB b ↔ KA (u b)) :
     {S : B → Prop // Finite B ∧ SteinerOfSizeOn AdjB TermB KB S} ≃
       {S : A → Prop // Finite A ∧ SteinerOfSizeOn AdjA TermA KA S} where
-  toFun S := ⟨fun a => S.1 (u.symm a), u.finite_iff.mp S.2.1,
-    fun x hx => S.2.2.1 _ ((hterm _).mpr (by simpa using hx)),
-    ConnectedOn.of_equiv u hadj (fun b => by simp) S.2.2.2.1,
-    (ncard_setOf_equiv (KB := fun b => S.1 b ∧ ¬TermB b)
-      (KA := fun a => S.1 (u.symm a) ∧ ¬TermA a) u (fun b => by
+  toFun S := ⟨fun a => S.val (u.symm a), u.finite_iff.mp S.property.1,
+    fun x hx => S.property.2.1 _ ((hterm _).mpr (by simpa using hx)),
+    ConnectedOn.of_equiv u hadj (fun b => by simp) S.property.2.2.1,
+    (ncard_setOf_equiv (KB := fun b => S.val b ∧ ¬TermB b)
+      (KA := fun a => S.val (u.symm a) ∧ ¬TermA a) u (fun b => by
         rw [hterm b]
-        simp)).symm.trans (S.2.2.2.2.trans (ncard_setOf_equiv u hK))⟩
-  invFun T := ⟨fun b => T.1 (u b), u.finite_iff.mpr T.2.1,
-    fun x hx => T.2.2.1 _ ((hterm x).mp hx),
+        simp)).symm.trans (S.property.2.2.2.trans (ncard_setOf_equiv u hK))⟩
+  invFun T := ⟨fun b => T.val (u b), u.finite_iff.mpr T.property.1,
+    fun x hx => T.property.2.1 _ ((hterm x).mp hx),
     ConnectedOn.of_equiv u.symm (fun a a' => by
       rw [hadj]
-      simp) (fun a => by simp) T.2.2.2.1,
-    ((ncard_setOf_equiv (KB := fun b => T.1 (u b) ∧ ¬TermB b)
-      (KA := fun a => T.1 a ∧ ¬TermA a) u (fun b => by rw [hterm b])).trans
-      T.2.2.2.2).trans (ncard_setOf_equiv u hK).symm⟩
+      simp) (fun a => by simp) T.property.2.2.1,
+    ((ncard_setOf_equiv (KB := fun b => T.val (u b) ∧ ¬TermB b)
+      (KA := fun a => T.val a ∧ ¬TermA a) u (fun b => by rw [hterm b])).trans
+      T.property.2.2.2).trans (ncard_setOf_equiv u hK).symm⟩
   left_inv S := Subtype.ext (funext fun b => by simp)
   right_inv T := Subtype.ext (funext fun a => by simp)
 
@@ -277,7 +277,7 @@ Registered in the Lax archive as
 theorem sharpSteinerTree_support_iff (A : Type) [Language.steinerGraph.Structure A]
     [Finite A] : SharpSteinerTree.support A ↔ ∃ S : A → Prop, SteinerOfSize A S := by
   rw [CountingProblem.support_iff, sharpSteinerTree_apply, Nat.card_pos_iff]
-  exact ⟨fun ⟨⟨S⟩, _⟩ => ⟨S.1, S.2⟩, fun ⟨S, hS⟩ => ⟨⟨⟨S, hS⟩⟩, inferInstance⟩⟩
+  exact ⟨fun ⟨⟨S⟩, _⟩ => ⟨S.val, S.property⟩, fun ⟨S, hS⟩ => ⟨⟨⟨S, hS⟩⟩, inferInstance⟩⟩
 
 /-- The support of #Steiner Tree implies Steiner Tree.
 Registered in the Lax archive as
@@ -409,17 +409,17 @@ private noncomputable def steinerEquiv :
           (@sumStructure _ _ A _ (steinerCountBlock.structure ρ)) steinerCountKernel) ∧
         {a | ρ .non fun _ => a}.ncard = {a : A | RelMap stMarked ![a]}.ncard} ≃
       {S : A → Prop // SteinerOfSize A S} where
-  toFun ρ := ⟨fun a => ρ.1 .sel fun _ => a, ‹Finite A›,
-    ((realize_steinerCountKernel ρ.1).mp ρ.2.1).1,
+  toFun ρ := ⟨fun a => ρ.val .sel fun _ => a, ‹Finite A›,
+    ((realize_steinerCountKernel ρ.val).mp ρ.property.1).1,
     (clockOf_top_iff_connectedOn _ _).mp fun x t ht hx => by
-      have h := (realize_steinerCountKernel ρ.1).mp ρ.2.1
+      have h := (realize_steinerCountKernel ρ.val).mp ρ.property.1
       have heq := h.2.2.1.eq_clockOf
       exact (iff_of_eq (congrFun (congrFun heq x) t)).mp (h.2.2.2 x t ht hx),
     (congrArg Set.ncard (Set.ext fun x =>
-      (((realize_steinerCountKernel ρ.1).mp ρ.2.1).2.1 x).symm)).trans ρ.2.2⟩
-  invFun S := ⟨steinerCertOf S.1,
-    (realize_steinerCountKernel _).mpr ⟨S.2.2.1, fun _ => Iff.rfl, isReachClock_clockOf _ _,
-      (clockOf_top_iff_connectedOn _ _).mpr S.2.2.2.1⟩, S.2.2.2.2⟩
+      (((realize_steinerCountKernel ρ.val).mp ρ.property.1).2.1 x).symm)).trans ρ.property.2⟩
+  invFun S := ⟨steinerCertOf S.val,
+    (realize_steinerCountKernel _).mpr ⟨S.property.2.1, fun _ => Iff.rfl, isReachClock_clockOf _ _,
+      (clockOf_top_iff_connectedOn _ _).mpr S.property.2.2.1⟩, S.property.2.2.2⟩
   left_inv := by
     rintro ⟨ρ, hρ, hcard⟩
     have h := (realize_steinerCountKernel ρ).mp hρ

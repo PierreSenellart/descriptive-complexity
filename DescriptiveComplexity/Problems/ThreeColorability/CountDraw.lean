@@ -102,9 +102,9 @@ private def vOf : (t : CTag) → (c x : A) → CDom t c x → V A
 private def vTag : V A → CTag
   | Sum.inl (Sum.inl p) => .pal p
   | Sum.inl (Sum.inr (Sum.inl (Sum.inl _, s))) => .lit s
-  | Sum.inl (Sum.inr (Sum.inl (Sum.inr g, b))) => .gate g.1.2.2 b
+  | Sum.inl (Sum.inr (Sum.inl (Sum.inr g, b))) => .gate g.val.2.2 b
   | Sum.inl (Sum.inr (Sum.inr _)) => .spoil
-  | Sum.inr (g, j, r) => .tri g.1.2.2 j r
+  | Sum.inr (g, j, r) => .tri g.val.2.2 j r
 
 private theorem vTag_vOf (t : CTag) (c x : A) (h : CDom t c x) : vTag (vOf t c x h) = t := by
   cases t <;> rfl
@@ -120,18 +120,18 @@ theorem least_le (a : A) : least ≤ a := Finset.min'_le _ _ (Finset.mem_univ a)
 /-- The pair a vertex is drawn as. -/
 private noncomputable def vPair : V A → A × A
   | Sum.inl (Sum.inl _) => (least, least)
-  | Sum.inl (Sum.inr (Sum.inl (Sum.inl x, _))) => (x.1, x.1)
-  | Sum.inl (Sum.inr (Sum.inl (Sum.inr g, _))) => (g.1.1, g.1.2.1)
-  | Sum.inl (Sum.inr (Sum.inr c)) => (c.1, c.1)
-  | Sum.inr (g, _, _) => (g.1.1, g.1.2.1)
+  | Sum.inl (Sum.inr (Sum.inl (Sum.inl x, _))) => (x.val, x.val)
+  | Sum.inl (Sum.inr (Sum.inl (Sum.inr g, _))) => (g.val.1, g.val.2.1)
+  | Sum.inl (Sum.inr (Sum.inr c)) => (c.val, c.val)
+  | Sum.inr (g, _, _) => (g.val.1, g.val.2.1)
 
 private theorem cDom_vTag (n : V A) : CDom (vTag n) (vPair n).1 (vPair n).2 := by
   rcases n with (p | (⟨x | g, s⟩ | c)) | ⟨g, j, r⟩
   · exact ⟨least_le, rfl⟩
-  · exact ⟨rfl, x.2⟩
-  · exact g.2
-  · exact ⟨rfl, c.2⟩
-  · exact g.2
+  · exact ⟨rfl, x.property⟩
+  · exact g.property
+  · exact ⟨rfl, c.property⟩
+  · exact g.property
 
 private theorem vOf_vTag (n : V A) : vOf (vTag n) (vPair n).1 (vPair n).2 (cDom_vTag n) = n := by
   rcases n with (p | (⟨x | g, s⟩ | c)) | ⟨g, j, r⟩ <;> rfl
@@ -243,10 +243,10 @@ variable [Finite A]
 predecessor is the first occurrence. -/
 private theorem negPred_eq_lit (g : Gate A) {y : A} (hy : SatOccurs A y) (u : Bool) :
     negPred g = bvV (Sum.inl ⟨y, hy⟩, u) ↔
-      SuccOcc g.1.1 y (!u) g.1.2.1 g.1.2.2 ∧ MinOcc g.1.1 y (!u) := by
+      SuccOcc g.val.1 y (!u) g.val.2.1 g.val.2.2 ∧ MinOcc g.val.1 y (!u) := by
   have hs := pred_spec g
   unfold negPred
-  by_cases hm : MinOcc g.1.1 (pred g).1 (pred g).2
+  by_cases hm : MinOcc g.val.1 (pred g).1 (pred g).2
   · rw [prefixBv_of_min hs.1 hm]
     simp only [bvV, Sum.inr.injEq, Sum.inl.injEq, Prod.mk.injEq, Subtype.mk.injEq]
     constructor
@@ -267,10 +267,10 @@ private theorem negPred_eq_lit (g : Gate A) {y : A} (hy : SatOccurs A y) (u : Bo
 exactly when the predecessor is that gate's occurrence. -/
 private theorem negPred_eq_gate (g : Gate A) {c y : A} {t : Bool} (h : Chained c y t) (b : Bool) :
     negPred g = bvV (Sum.inr ⟨(c, y, t), h⟩, b) ↔
-      b = false ∧ c = g.1.1 ∧ SuccOcc g.1.1 y t g.1.2.1 g.1.2.2 := by
+      b = false ∧ c = g.val.1 ∧ SuccOcc g.val.1 y t g.val.2.1 g.val.2.2 := by
   have hs := pred_spec g
   unfold negPred
-  by_cases hm : MinOcc g.1.1 (pred g).1 (pred g).2
+  by_cases hm : MinOcc g.val.1 (pred g).1 (pred g).2
   · rw [prefixBv_of_min hs.1 hm]
     simp only [bvV, Sum.inr.injEq, Sum.inl.injEq, Prod.mk.injEq, reduceCtorEq, false_and,
       false_iff, not_and]
@@ -477,7 +477,7 @@ variable {A : Type} [Language.sat.Structure A] [LinearOrder A] [Fintype A] [None
 /-- **The universe of the drawing is the set of vertices of the gadget
 graph.** -/
 private noncomputable def drawEquiv : drawInterp.MapRel A ≃ V A where
-  toFun p := vOf p.1.1 (p.1.2 0) (p.1.2 1) ((realize_domF _ _).mp p.2)
+  toFun p := vOf p.val.1 (p.val.2 0) (p.val.2 1) ((realize_domF _ _).mp p.property)
   invFun n := ⟨(vTag n, ![(vPair n).1, (vPair n).2]), (realize_domF _ _).mpr (cDom_vTag n)⟩
   left_inv := by
     rintro ⟨⟨t, w⟩, hw⟩
@@ -497,12 +497,12 @@ private theorem adj_drawEquiv_symm (u w : V A) :
   change (dirF (vTag u) (vTag w) ⊔ (dirF (vTag w) (vTag u)).relabel swapPt).Realize _ ↔ _
   rw [Formula.realize_sup, Formula.realize_relabel]
   have e1 : (dirF (vTag u) (vTag w)).Realize
-        (fun p => (![drawEquiv.symm u, drawEquiv.symm w] p.1).1.2 p.2) ↔
+        (fun p => (![drawEquiv.symm u, drawEquiv.symm w] p.1).val.2 p.2) ↔
       E (vOf (vTag u) (vPair u).1 (vPair u).2 (cDom_vTag u))
         (vOf (vTag w) (vPair w).1 (vPair w).2 (cDom_vTag w)) :=
     realize_dirF (vTag u) (vTag w) (cDom_vTag u) (cDom_vTag w)
   have e2 : (dirF (vTag w) (vTag u)).Realize
-        ((fun p => (![drawEquiv.symm u, drawEquiv.symm w] p.1).1.2 p.2) ∘ swapPt) ↔
+        ((fun p => (![drawEquiv.symm u, drawEquiv.symm w] p.1).val.2 p.2) ∘ swapPt) ↔
       E (vOf (vTag w) (vPair w).1 (vPair w).2 (cDom_vTag w))
         (vOf (vTag u) (vPair u).1 (vPair u).2 (cDom_vTag u)) :=
     realize_dirF (vTag w) (vTag u) (cDom_vTag w) (cDom_vTag u)
@@ -517,15 +517,15 @@ theorem sharpThreeCol_draw [Finite A] :
   have := Fintype.ofFinite A
   rw [sharpThreeCol_apply]
   refine Nat.card_congr
-    { toFun := fun χ => ⟨χ.1 ∘ drawEquiv.symm, fun u w huw =>
-        χ.2 _ _ ((adj_drawEquiv_symm u w).mpr (Or.inl huw))⟩
-      invFun := fun χ => ⟨χ.1 ∘ drawEquiv, fun x y hxy => by
+    { toFun := fun χ => ⟨χ.val ∘ drawEquiv.symm, fun u w huw =>
+        χ.property _ _ ((adj_drawEquiv_symm u w).mpr (Or.inl huw))⟩
+      invFun := fun χ => ⟨χ.val ∘ drawEquiv, fun x y hxy => by
         have hxy' : RelMap adj ![drawEquiv.symm (drawEquiv x), drawEquiv.symm (drawEquiv y)] := by
           rw [Equiv.symm_apply_apply, Equiv.symm_apply_apply]
           exact hxy
         rcases (adj_drawEquiv_symm _ _).mp hxy' with h | h
-        · exact χ.2 _ _ h
-        · exact fun he => χ.2 _ _ h he.symm⟩
+        · exact χ.property _ _ h
+        · exact fun he => χ.property _ _ h he.symm⟩
       left_inv := fun χ => Subtype.ext (funext fun x => by simp)
       right_inv := fun χ => Subtype.ext (funext fun u => by simp) }
 
@@ -542,17 +542,18 @@ noncomputable def gateCount : PolyTerm Language.sat :=
 def gateSignEquiv (A : Type) [Language.sat.Structure A] [LinearOrder A] (s : Bool) :
     {w : Fin 2 → A // (chainedF s (0 : Fin 2) 1).Realize w} ≃
       {o : A × A // Chained o.1 o.2 s} where
-  toFun w := ⟨(w.1 0, w.1 1), realize_chainedF.mp w.2⟩
-  invFun o := ⟨![o.1.1, o.1.2], realize_chainedF.mpr o.2⟩
+  toFun w := ⟨(w.val 0, w.val 1), realize_chainedF.mp w.property⟩
+  invFun o := ⟨![o.val.1, o.val.2], realize_chainedF.mpr o.property⟩
   left_inv w := Subtype.ext (funext fun i => by fin_cases i <;> rfl)
   right_inv _ := rfl
 
 /-- The gates, by sign. -/
 def gateEquiv (A : Type) [Language.sat.Structure A] [LinearOrder A] :
     {o : A × A // Chained o.1 o.2 false} ⊕ {o : A × A // Chained o.1 o.2 true} ≃ Gate A where
-  toFun := Sum.elim (fun o => ⟨(o.1.1, o.1.2, false), o.2⟩) fun o => ⟨(o.1.1, o.1.2, true), o.2⟩
-  invFun g := if h : g.1.2.2 = true then Sum.inr ⟨(g.1.1, g.1.2.1), h ▸ g.2⟩
-    else Sum.inl ⟨(g.1.1, g.1.2.1), (Bool.of_not_eq_true h) ▸ g.2⟩
+  toFun := Sum.elim (fun o => ⟨(o.val.1, o.val.2, false), o.property⟩) fun o =>
+    ⟨(o.val.1, o.val.2, true), o.property⟩
+  invFun g := if h : g.val.2.2 = true then Sum.inr ⟨(g.val.1, g.val.2.1), h ▸ g.property⟩
+    else Sum.inl ⟨(g.val.1, g.val.2.1), (Bool.of_not_eq_true h) ▸ g.property⟩
   left_inv := by
     rintro (o | o) <;> rfl
   right_inv := by

@@ -159,7 +159,8 @@ noncomputable def kerSubst : FormulaSubst ((newLang X.E).sum C.lang) (invLang X 
         match o with
         | .old => isPointF (pullPointSyms X (usedBlock C)) 0
     | Sum.inr c =>
-        Relations.formula (Sum.inr ⟨certIx X C c.1, c.2⟩ : (invLang X C).Relations _) Term.var
+        Relations.formula
+          (Sum.inr ⟨certIx X C c.val, c.property⟩ : (invLang X C).Relations _) Term.var
 
 /-- The universe the source kernel is read in: the points, and the invented
 values that are not names. -/
@@ -367,13 +368,13 @@ theorem Split.rep : PointRep (restrict ρ ι₁) (pullName (restrict ρ ι₁) h
 
 include hs in
 omit [L.IsRelational] in
-theorem Split.mean (p : X.Map A) : pullMeans ρ (emb₂ ρ ι₁ ι₂ hs.bij (Sum.inl p)) = p.1.2 :=
+theorem Split.mean (p : X.Map A) : pullMeans ρ (emb₂ ρ ι₁ ι₂ hs.bij (Sum.inl p)) = p.val.2 :=
   (pullMeans_emb₁ ρ ι₁ _).trans (hs.rep.mean p)
 
 include hs in
 omit [L.IsRelational] in
 theorem Split.tag (p : X.Map A) (t : X.Tag) :
-    pullTags ρ (emb₂ ρ ι₁ ι₂ hs.bij (Sum.inl p)) t ↔ t = p.1.1 :=
+    pullTags ρ (emb₂ ρ ι₁ ι₂ hs.bij (Sum.inl p)) t ↔ t = p.val.1 :=
   hs.rep.tag p t
 
 include hs in
@@ -471,10 +472,10 @@ theorem Split.realize_kerDom (x : A ⊕ Fin M) :
   · rintro ⟨q, rfl⟩
     cases q with
     | inl p =>
-      refine Or.inl ⟨p.1.1, (hs.tag p _).mpr rfl, fun t' ht' => (hs.tag p t').mp ht', ?_⟩
-      have hm : pullMeans ρ (![emb₂ ρ ι₁ ι₂ hs.bij (Sum.inl p)] 0) = p.1.2 := hs.mean p
+      refine Or.inl ⟨p.val.1, (hs.tag p _).mpr rfl, fun t' ht' => (hs.tag p t').mp ht', ?_⟩
+      have hm : pullMeans ρ (![emb₂ ρ ι₁ ι₂ hs.bij (Sum.inl p)] 0) = p.val.2 := hs.mean p
       rw [hm]
-      exact p.2
+      exact p.property
     | inr j => exact Or.inr ⟨not_isOld_inr _, (hs.range₂ _).mpr ⟨j, rfl⟩⟩
 
 include hs in
@@ -501,7 +502,7 @@ private theorem Split.kerSubst_rel {n : ℕ} (r : ((newLang X.E).sum C.lang).Rel
               (X.B.replicateAssign fun j =>
                 pullMeans ρ (emb₂ ρ ι₁ ι₂ hs.bij (Sum.inl (y j))))) (X.relSentence s τ) ↔
             @Sentence.Realize _ A ((X.B.replicate n).structure₁ (L := L.sum Language.order)
-              (X.B.replicateAssign fun j => (y j).1.2)) (X.relSentence s τ)) := fun y τ =>
+              (X.B.replicateAssign fun j => (y j).val.2)) (X.relSentence s τ)) := fun y τ =>
         iff_of_eq (congrArg (fun σ => @Sentence.Realize _ A
           ((X.B.replicate n).structure₁ (L := L.sum Language.order) σ) (X.relSentence s τ))
           (congrArg X.B.replicateAssign (funext fun j => hs.mean (y j))))
@@ -517,12 +518,12 @@ private theorem Split.kerSubst_rel {n : ℕ} (r : ((newLang X.E).sum C.lang).Rel
         choose y hy using hpt
         refine ⟨y, hy, ?_⟩
         obtain rfl : ts = fun i => Sum.inl (y i) := funext hy
-        have hτ' : τ = fun j => (y j).1.1 := funext fun j => (hs.tag (y j) (τ j)).mp (hτ j)
+        have hτ' : τ = fun j => (y j).val.1 := funext fun j => (hs.tag (y j) (τ j)).mp (hτ j)
         subst hτ'
         exact (hstr y _).mp hφ
       · rintro ⟨y, hy, h⟩
         obtain rfl : ts = fun i => Sum.inl (y i) := funext hy
-        exact ⟨fun j => (y j).1.1, fun j => (hs.tag (y j) _).mpr rfl, (hstr y _).mpr h⟩
+        exact ⟨fun j => (y j).val.1, fun j => (hs.tag (y j) _).mpr rfl, (hstr y _).mpr h⟩
     | inr o =>
       cases o with
       | old =>
@@ -531,10 +532,10 @@ private theorem Split.kerSubst_rel {n : ℕ} (r : ((newLang X.E).sum C.lang).Rel
         change _ ↔ IsOld (ts 0)
         cases hq : ts 0 with
         | inl p =>
-          refine iff_of_true ⟨p.1.1, (hs.tag p _).mpr rfl, fun t' ht' => (hs.tag p t').mp ht', ?_⟩
+          refine iff_of_true ⟨p.val.1, (hs.tag p _).mpr rfl, fun t' ht' => (hs.tag p t').mp ht', ?_⟩
             trivial
           rw [hs.mean p]
-          exact p.2
+          exact p.property
         | inr j =>
           refine iff_of_false ?_ (not_isOld_inr j)
           rintro ⟨t, ht, -⟩
@@ -594,16 +595,16 @@ theorem invSentence_back (φ : ((newLang X.E).sum C.lang).Sentence)
   have hshaped := (realize_meanShapedS ρ).mp hsh
   obtain ⟨m₁, ⟨e₁⟩⟩ := Finite.exists_equiv_fin {k : Fin M // IsName ρ (Sum.inr k)}
   obtain ⟨m', ⟨e₂⟩⟩ := Finite.exists_equiv_fin {k : Fin M // ¬IsName ρ (Sum.inr k)}
-  let ι₁ : Fin m₁ → Fin M := fun k => (e₁.symm k).1
-  let ι₂ : Fin m' → Fin M := fun k => (e₂.symm k).1
+  let ι₁ : Fin m₁ → Fin M := fun k => (e₁.symm k).val
+  let ι₂ : Fin m' → Fin M := fun k => (e₂.symm k).val
   have hinj₁ : Function.Injective ι₁ := fun a b h => e₁.symm.injective (Subtype.ext h)
   have hinj₂ : Function.Injective ι₂ := fun a b h => e₂.symm.injective (Subtype.ext h)
   have hr₁ : ∀ k : Fin M, IsName ρ (Sum.inr k) ↔ ∃ k₁, ι₁ k₁ = k := fun k =>
     ⟨fun h => ⟨e₁ ⟨k, h⟩, congrArg Subtype.val (e₁.symm_apply_apply ⟨k, h⟩)⟩,
-      fun ⟨k₁, hk⟩ => hk ▸ (e₁.symm k₁).2⟩
+      fun ⟨k₁, hk⟩ => hk ▸ (e₁.symm k₁).property⟩
   have hr₂ : ∀ k : Fin M, ¬IsName ρ (Sum.inr k) ↔ ∃ j, ι₂ j = k := fun k =>
     ⟨fun h => ⟨e₂ ⟨k, h⟩, congrArg Subtype.val (e₂.symm_apply_apply ⟨k, h⟩)⟩,
-      fun ⟨k₁, hk⟩ => hk ▸ (e₂.symm k₁).2⟩
+      fun ⟨k₁, hk⟩ => hk ▸ (e₂.symm k₁).property⟩
   have hbij := bijective_meanAtB_of_guard (L := L) (pullMeanPart (restrict ρ ι₁))
     ((realize_meanGuardRelS ρ ι₁ hinj₁ hr₁).mp hmg)
   have hs : Split ρ ι₁ ι₂ :=

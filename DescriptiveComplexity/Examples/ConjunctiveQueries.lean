@@ -931,7 +931,7 @@ private theorem realize_cqKernel (ρ : cqHomBlock.Assignment A) :
   have hsub : ∀ w : Fin 2 → A,
       RelMap (L := cqSOLang) (M := A) cqHomSym w ↔ ρ .hom ![w 0, w 1] := by
     intro w
-    change ρ cqHomRel.1 _ ↔ _
+    change ρ cqHomRel.val _ ↔ _
     refine iff_of_eq (congrArg _ (funext fun j => ?_))
     fin_cases j <;> rfl
   rw [cqKernel]

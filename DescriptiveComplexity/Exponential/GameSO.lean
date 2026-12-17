@@ -117,9 +117,9 @@ def preOneLHom :
   onRelation {_} r :=
     match r with
     | Sum.inl (Sum.inl (Sum.inl s)) => Sum.inl (Sum.inl s)
-    | Sum.inl (Sum.inl (Sum.inr s)) => Sum.inr ⟨Sum.inr (Sum.inl s.1), s.2⟩
+    | Sum.inl (Sum.inl (Sum.inr s)) => Sum.inr ⟨Sum.inr (Sum.inl s.val), s.property⟩
     | Sum.inl (Sum.inr s) => Sum.inl (Sum.inr s)
-    | Sum.inr s => Sum.inr ⟨Sum.inr (Sum.inr s.1), s.2⟩
+    | Sum.inr s => Sum.inr ⟨Sum.inr (Sum.inr s.val), s.property⟩
 
 /-- The inner game's one-copy vocabulary, read in the **second** copy of a
 prefixed state – what the move into the playing phase needs, the inner game's
@@ -136,9 +136,9 @@ def preSndLHom :
   onRelation {_} r :=
     match r with
     | Sum.inl (Sum.inl (Sum.inl s)) => Sum.inl (Sum.inl (Sum.inl s))
-    | Sum.inl (Sum.inl (Sum.inr s)) => Sum.inr ⟨Sum.inr (Sum.inl s.1), s.2⟩
+    | Sum.inl (Sum.inl (Sum.inr s)) => Sum.inr ⟨Sum.inr (Sum.inl s.val), s.property⟩
     | Sum.inl (Sum.inr s) => Sum.inl (Sum.inl (Sum.inr s))
-    | Sum.inr s => Sum.inr ⟨Sum.inr (Sum.inr s.1), s.2⟩
+    | Sum.inr s => Sum.inr ⟨Sum.inr (Sum.inr s.val), s.property⟩
 
 /-- The inner game's two-copy vocabulary, read in a prefixed move: the
 quantified block is read in the first copy, which every move freezes. -/
@@ -155,10 +155,11 @@ def preTwoLHom :
   onRelation {_} r :=
     match r with
     | Sum.inl (Sum.inl (Sum.inl (Sum.inl s))) => Sum.inl (Sum.inl (Sum.inl s))
-    | Sum.inl (Sum.inl (Sum.inl (Sum.inr s))) => Sum.inl (Sum.inr ⟨Sum.inr (Sum.inl s.1), s.2⟩)
+    | Sum.inl (Sum.inl (Sum.inl (Sum.inr s))) =>
+      Sum.inl (Sum.inr ⟨Sum.inr (Sum.inl s.val), s.property⟩)
     | Sum.inl (Sum.inl (Sum.inr s)) => Sum.inl (Sum.inl (Sum.inr s))
-    | Sum.inl (Sum.inr s) => Sum.inl (Sum.inr ⟨Sum.inr (Sum.inr s.1), s.2⟩)
-    | Sum.inr s => Sum.inr ⟨Sum.inr (Sum.inr s.1), s.2⟩
+    | Sum.inl (Sum.inr s) => Sum.inl (Sum.inr ⟨Sum.inr (Sum.inr s.val), s.property⟩)
+    | Sum.inr s => Sum.inr ⟨Sum.inr (Sum.inr s.val), s.property⟩
 
 variable {L B M} [instL : L.Structure A] [LinearOrder A]
 

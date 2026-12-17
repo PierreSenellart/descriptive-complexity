@@ -320,7 +320,7 @@ section Codes
 /-- The fold specification: `2·acc + b`, of the vector `[b, acc, n]`. -/
 def foldSpec : List.Vector ℕ 3 →. ℕ := fun v => Part.some (2 * v.get 1 + v.get 0)
 
-variable (cF : Code) (hF : ∀ v : List.Vector ℕ 3, cF.eval v.1 = pure <$> foldSpec v)
+variable (cF : Code) (hF : ∀ v : List.Vector ℕ 3, cF.eval v.val = pure <$> foldSpec v)
 
 /-- The fold code: replace the pushed bit and the accumulator by their fold,
 keep the rest of the value. -/
@@ -439,7 +439,7 @@ open Nat.Partrec' in
 halting on the folded number and the size decides the problem. -/
 private theorem exists_chain_codes [L.IsRelational] (P : DecisionProblem L)
     (h : REPred (P.toPred V)) :
-    ∃ cF cP : Code, (∀ v : List.Vector ℕ 3, cF.eval v.1 = pure <$> foldSpec v) ∧
+    ∃ cF cP : Code, (∀ v : List.Vector ℕ 3, cF.eval v.val = pure <$> foldSpec v) ∧
       ∀ N n : ℕ, ((cP.eval [N, n]).Dom ↔ P.toPred V (structOfBits V (n - 1) N)) := by
   obtain ⟨cF, hcF⟩ := Code.exists_code (n := 3) (f := foldSpec) (by
     rw [part_iff]
@@ -462,7 +462,7 @@ private theorem exists_chain_codes [L.IsRelational] (P : DecisionProblem L)
   obtain ⟨cP, hcP⟩ := Code.exists_code hpart'
   refine ⟨cF, cP, hcF, fun N n => ?_⟩
   have h2 := hcP ⟨[N, n], rfl⟩
-  change ((cP.eval (⟨[N, n], rfl⟩ : List.Vector ℕ 2).1).Dom ↔ _)
+  change ((cP.eval (⟨[N, n], rfl⟩ : List.Vector ℕ 2).val).Dom ↔ _)
   rw [h2]
   simp only [Part.map, Part.assert]
   exact ⟨fun hh => hh.1, fun hp => ⟨hp, trivial⟩⟩
@@ -471,7 +471,7 @@ private theorem exists_chain_codes [L.IsRelational] (P : DecisionProblem L)
 reversed flattened table, the machine's abstract evaluation terminates
 exactly when the decoded instance is a yes-instance. -/
 theorem inputChain_dom_iff [L.IsRelational] (P : DecisionProblem L) {cF cP : Code}
-    (hF : ∀ v : List.Vector ℕ 3, cF.eval v.1 = pure <$> foldSpec v)
+    (hF : ∀ v : List.Vector ℕ 3, cF.eval v.val = pure <$> foldSpec v)
     (hP : ∀ N n : ℕ, ((cP.eval [N, n]).Dom ↔ P.toPred V (structOfBits V (n - 1) N)))
     (bits : List Bool) (n : ℕ) :
     ((inputChain cF cP bits.reverse).toCont.eval [0, n]).Dom ↔

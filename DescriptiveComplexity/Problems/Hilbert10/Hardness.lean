@@ -60,8 +60,8 @@ variable {α : Type}
 /-- A node that cannot draw a code, as a formula. -/
 noncomputable def badNodeF (x : α) : Language.code.Formula α :=
   fo%[x] (⋀ t : CodeTag, ¬ (codeMarkSym t)(x)) ∨
-    (⋁ t : {t : CodeTag // Needs1 t}, (codeMarkSym t.1)(x) ∧ ¬ ∃ a, cArg1(x, a)) ∨
-    (⋁ t : {t : CodeTag // Needs2 t}, (codeMarkSym t.1)(x) ∧ ¬ ∃ b, cArg2(x, b))
+    (⋁ t : {t : CodeTag // Needs1 t}, (codeMarkSym t.val)(x) ∧ ¬ ∃ a, cArg1(x, a)) ∨
+    (⋁ t : {t : CodeTag // Needs2 t}, (codeMarkSym t.val)(x) ∧ ¬ ∃ b, cArg2(x, b))
 
 /-- The guard of a kind of system, as a formula. -/
 noncomputable def guardF : HGadget → α → Language.code.Formula α
@@ -91,12 +91,12 @@ theorem realize_badNodeF (x : α) (v : α → A) : (badNodeF x).Realize v ↔ Ba
   refine or_congr Iff.rfl (or_congr ?_ ?_)
   · constructor
     · rintro ⟨t, ht, hna⟩
-      exact ⟨t.1, t.2, ht, fun ⟨a, ha⟩ => hna ⟨fun _ => a, ha⟩⟩
+      exact ⟨t.val, t.property, ht, fun ⟨a, ha⟩ => hna ⟨fun _ => a, ha⟩⟩
     · rintro ⟨t, hn, ht, hna⟩
       exact ⟨⟨t, hn⟩, ht, fun ⟨a, ha⟩ => hna ⟨a 0, ha⟩⟩
   · constructor
     · rintro ⟨t, ht, hnb⟩
-      exact ⟨t.1, t.2, ht, fun ⟨b, hb⟩ => hnb ⟨fun _ => b, hb⟩⟩
+      exact ⟨t.val, t.property, ht, fun ⟨b, hb⟩ => hnb ⟨fun _ => b, hb⟩⟩
     · rintro ⟨t, hn, ht, hnb⟩
       exact ⟨⟨t, hn⟩, ht, fun ⟨b, hb⟩ => hnb ⟨b 0, hb⟩⟩
 

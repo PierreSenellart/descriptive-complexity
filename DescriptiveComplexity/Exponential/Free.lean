@@ -122,7 +122,7 @@ variable {X}
 /-- Two points of the expanded universe are equal as soon as their tags and
 their assignments are. -/
 private theorem map_ext {A : Type} [L.Structure A] {x y : X.Map A}
-    (h₁ : x.1.1 = y.1.1) (h₂ : x.1.2 = y.1.2) : x = y :=
+    (h₁ : x.val.1 = y.val.1) (h₂ : x.val.2 = y.val.2) : x = y :=
   Subtype.ext (Prod.ext_iff.mpr ⟨h₁, h₂⟩)
 
 variable (X)
@@ -133,16 +133,16 @@ instance mapStructure (A : Type) [L.Structure A] : X.E.Structure (X.Map A) where
   RelMap {n} r xs :=
     @Sentence.Realize _ A
       ((X.B.replicate n).structure₁ (L := L)
-        (X.B.replicateAssign fun i => (xs i).1.2))
-      (X.relSentence r fun i => (xs i).1.1)
+        (X.B.replicateAssign fun i => (xs i).val.2))
+      (X.relSentence r fun i => (xs i).val.1)
 
 theorem relMap_map {A : Type} [L.Structure A] {n : ℕ} (r : X.E.Relations n)
     (xs : Fin n → X.Map A) :
     RelMap r xs ↔
       @Sentence.Realize _ A
         ((X.B.replicate n).structure₁ (L := L)
-          (X.B.replicateAssign fun i => (xs i).1.2))
-        (X.relSentence r fun i => (xs i).1.1) :=
+          (X.B.replicateAssign fun i => (xs i).val.2))
+        (X.relSentence r fun i => (xs i).val.1) :=
   Iff.rfl
 
 instance mapFinite (A : Type) [L.Structure A] [Finite A] : Finite (X.Map A) :=
@@ -252,7 +252,7 @@ def orderElimRepLHom :
     match r with
     | Sum.inl (Sum.inl s) => Sum.inl s
     | Sum.inl (Sum.inr .le) => Sum.inr ⟨(k, Sum.inl ()), rfl⟩
-    | Sum.inr s => Sum.inr ⟨(s.1.1, Sum.inr s.1.2), s.2⟩
+    | Sum.inr s => Sum.inr ⟨(s.val.1, Sum.inr s.val.2), s.property⟩
 
 variable {L B k} {A : Type}
 
@@ -534,14 +534,14 @@ variable {X} {A : Type} [L.Structure A]
 /-- **The order a point carries**: the value of the guessed order variable in
 its assignment. -/
 def pointOrd (p : X.orderFree.Map A) : (Fin 2 → A) → Prop :=
-  p.1.2 (Sum.inl ())
+  p.val.2 (Sum.inl ())
 
 /-- **The `same` symbol compares the guessed orders.** -/
 private theorem relMap_sameSym (xs : Fin 2 → X.orderFree.Map A) :
     (@RelMap X.orderFree.E (X.orderFree.Map A) (X.orderFree.mapStructure A) 2 X.sameSym xs ↔
       ∀ w : Fin 2 → A, pointOrd (xs 0) w ↔ pointOrd (xs 1) w) := by
   have hrel := ExpExpansionFree.relMap_map (X := X.orderFree) (A := A) X.sameSym xs
-  have h := realize_allSameOrdS (L := L) (B := X.B) (n := 1) fun i => (xs i).1.2
+  have h := realize_allSameOrdS (L := L) (B := X.B) (n := 1) fun i => (xs i).val.2
   refine Iff.trans (Iff.trans hrel h) ?_
   exact ⟨fun hh w => hh 1 w, fun hh j w => by fin_cases j <;> [exact Iff.rfl; exact hh w]⟩
 
@@ -552,10 +552,10 @@ private theorem pointOrd_linear (p : X.orderFree.Map A) :
       ((∀ a b c : A, pointOrd p ![a, b] → pointOrd p ![b, c] → pointOrd p ![a, c]) ∧
         ((∀ a b : A, pointOrd p ![a, b] → pointOrd p ![b, a] → a = b) ∧
           ∀ a b : A, pointOrd p ![a, b] ∨ pointOrd p ![b, a])) := by
-  let := @SOBlock.structure₁ L X.B.withOrder A ‹_› p.1.2
-  have hdom : @Sentence.Realize _ A (@SOBlock.structure₁ L X.B.withOrder A ‹_› p.1.2)
-      (linearGuard L X.B ⊓ (orderElimLHom L X.B).onSentence (X.dom p.1.1)) := p.2
-  refine (realize_linearGuard L X.B ‹L.Structure A› p.1.2).mp ?_
+  let := @SOBlock.structure₁ L X.B.withOrder A ‹_› p.val.2
+  have hdom : @Sentence.Realize _ A (@SOBlock.structure₁ L X.B.withOrder A ‹_› p.val.2)
+      (linearGuard L X.B ⊓ (orderElimLHom L X.B).onSentence (X.dom p.val.1)) := p.property
+  refine (realize_linearGuard L X.B ‹L.Structure A› p.val.2).mp ?_
   exact (Formula.realize_inf.mp hdom).1
 
 /-- The linear order a point carries. -/
@@ -582,33 +582,33 @@ def loRel : (Fin 2 → A) → Prop := fun w => w 0 ≤ w 1
 /-- The guessed order of a placed point is the ambient one. -/
 theorem domHolds_copyIn (x : X.Map A) :
     ExpExpansionFree.DomHolds (X := X.orderFree)
-      (x.1.1, X.B.joinOrder (loRel (A := A)) x.1.2) := by
-  let := @SOBlock.structure₁ L X.B.withOrder A ‹_› (X.B.joinOrder (loRel (A := A)) x.1.2)
+      (x.val.1, X.B.joinOrder (loRel (A := A)) x.val.2) := by
+  let := @SOBlock.structure₁ L X.B.withOrder A ‹_› (X.B.joinOrder (loRel (A := A)) x.val.2)
   change @Sentence.Realize _ A
-    (@SOBlock.structure₁ L X.B.withOrder A ‹_› (X.B.joinOrder (loRel (A := A)) x.1.2))
-    (linearGuard L X.B ⊓ (orderElimLHom L X.B).onSentence (X.dom x.1.1))
+    (@SOBlock.structure₁ L X.B.withOrder A ‹_› (X.B.joinOrder (loRel (A := A)) x.val.2))
+    (linearGuard L X.B ⊓ (orderElimLHom L X.B).onSentence (X.dom x.val.1))
   refine Formula.realize_inf.mpr ⟨?_, ?_⟩
   · exact (realize_linearGuard L X.B ‹L.Structure A›
-      (X.B.joinOrder (loRel (A := A)) x.1.2)).mpr
+      (X.B.joinOrder (loRel (A := A)) x.val.2)).mpr
       ⟨fun a => le_rfl, fun a b c => le_trans, fun a b => le_antisymm,
         fun a b => le_total a b⟩
   · exact (realize_orderElim_one (L := L) (B := X.B)
-      (X.B.joinOrder (loRel (A := A)) x.1.2) (fun _ => Iff.rfl) (X.dom x.1.1)).mpr x.2
+      (X.B.joinOrder (loRel (A := A)) x.val.2) (fun _ => Iff.rfl) (X.dom x.val.1)).mpr x.property
 
 /-- **A point of the expansion, placed in the copy of the ambient order.** -/
 def copyIn (x : X.Map A) : X.orderFree.Map A :=
-  ⟨(x.1.1, X.B.joinOrder loRel x.1.2), domHolds_copyIn x⟩
+  ⟨(x.val.1, X.B.joinOrder loRel x.val.2), domHolds_copyIn x⟩
 
 @[simp]
-theorem copyIn_tag (x : X.Map A) : (copyIn x).1.1 = x.1.1 := rfl
+theorem copyIn_tag (x : X.Map A) : (copyIn x).val.1 = x.val.1 := rfl
 
 @[simp]
-theorem copyIn_rest (x : X.Map A) : X.B.restPart (copyIn x).1.2 = x.1.2 := rfl
+theorem copyIn_rest (x : X.Map A) : X.B.restPart (copyIn x).val.2 = x.val.2 := rfl
 
 private theorem copyIn_injective : Function.Injective (copyIn (X := X) (A := A)) := by
   intro x y h
-  refine ExpExpansion.map_ext (congrArg (fun p => p.1.1) h) ?_
-  exact congrArg (fun p => X.B.restPart p.1.2) h
+  refine ExpExpansion.map_ext (congrArg (fun p => p.val.1) h) ?_
+  exact congrArg (fun p => X.B.restPart p.val.2) h
 
 /-- The guessed order of a placed point is the ambient one. -/
 private theorem pointOrd_copyIn (x : X.Map A) (w : Fin 2 → A) :
@@ -623,19 +623,19 @@ private theorem relMap_copyIn {m : ℕ} (r : X.E.Relations (m + 1)) (xs : Fin (m
         (X.origSym r) (fun i => copyIn (xs i)) ↔
       @RelMap X.E (X.Map A) (X.mapStructure A) (m + 1) r xs) := by
   let := @SOBlock.structure₁ L (X.B.withOrder.replicate (m + 1)) A ‹_›
-    (X.B.withOrder.replicateAssign fun i => (copyIn (xs i)).1.2)
+    (X.B.withOrder.replicateAssign fun i => (copyIn (xs i)).val.2)
   change (@Sentence.Realize _ A
     (@SOBlock.structure₁ L (X.B.withOrder.replicate (m + 1)) A ‹_›
-      (X.B.withOrder.replicateAssign fun i => (copyIn (xs i)).1.2))
+      (X.B.withOrder.replicateAssign fun i => (copyIn (xs i)).val.2))
     (allSameOrdS L X.B m ⊓
       (orderElimRepLHom L X.B (0 : Fin (m + 1))).onSentence
-        (X.relSentence r fun i => (xs i).1.1))) ↔ _
+        (X.relSentence r fun i => (xs i).val.1))) ↔ _
   refine Iff.trans Formula.realize_inf ?_
   refine Iff.trans (and_iff_right ?_) ?_
   · exact (realize_allSameOrdS (L := L) (B := X.B) _).mpr fun _ _ => Iff.rfl
   · exact realize_orderElimRep (L := L) (B := X.B) (k := (0 : Fin (m + 1))) ‹L.Structure A›
-      ‹LinearOrder A› (fun i => (copyIn (xs i)).1.2) (fun _ => Iff.rfl)
-      (X.relSentence r fun i => (xs i).1.1)
+      ‹LinearOrder A› (fun i => (copyIn (xs i)).val.2) (fun _ => Iff.rfl)
+      (X.relSentence r fun i => (xs i).val.1)
 
 /-- **The unary shift carries the nullary symbols inside a copy**: it holds of
 a placed point exactly when the nullary symbol held. -/
@@ -645,17 +645,17 @@ private theorem relMap_nullCopyIn (s : X.E.Relations 0) (xs : Fin 1 → X.Map A)
         (X.nullSym s) (fun i => copyIn (xs i)) ↔
       @RelMap X.E (X.Map A) (X.mapStructure A) 0 s ys) := by
   let := sumOrderStructure L A
-  have htag : (fun i : Fin 0 => (ys i).1.1) = fun i => i.elim0 := funext fun i => i.elim0
+  have htag : (fun i : Fin 0 => (ys i).val.1) = fun i => i.elim0 := funext fun i => i.elim0
   have h1 := realize_orderElimRep (L := L) (B := X.B) (k := (0 : Fin 1)) ‹L.Structure A›
-    ‹LinearOrder A› (fun i => (copyIn (xs i)).1.2) (fun _ => Iff.rfl)
+    ‹LinearOrder A› (fun i => (copyIn (xs i)).val.2) (fun _ => Iff.rfl)
     ((rep0LHom (L.sum Language.order) X.B).onSentence (X.relSentence s fun i => i.elim0))
   have h2 := realize_rep0LHom (L₀ := L.sum Language.order) (B := X.B)
-    (X.B.replicateAssign fun j => X.B.restPart ((copyIn (xs j)).1.2))
-    (X.B.replicateAssign fun i => (ys i).1.2) (X.relSentence s fun i => i.elim0)
+    (X.B.replicateAssign fun j => X.B.restPart ((copyIn (xs j)).val.2))
+    (X.B.replicateAssign fun i => (ys i).val.2) (X.relSentence s fun i => i.elim0)
   have h3 : (@RelMap X.E (X.Map A) (X.mapStructure A) 0 s ys) ↔
       @Sentence.Realize _ A
         ((X.B.replicate 0).structure₁ (L := L.sum Language.order)
-          (X.B.replicateAssign fun i => (ys i).1.2))
+          (X.B.replicateAssign fun i => (ys i).val.2))
         (X.relSentence s fun i => i.elim0) := by
     rw [← htag]
     exact X.relMap_map s ys
@@ -682,18 +682,18 @@ private theorem joinOrder_restPart {ρ : X.B.withOrder.Assignment A}
 carries. -/
 private theorem domHolds_of_pointOrd {p : X.orderFree.Map A}
     (hord : ∀ w : Fin 2 → A, pointOrd p w ↔ loRel w) :
-    DomHolds (X := X) (p.1.1, X.B.restPart p.1.2) := by
-  let := @SOBlock.structure₁ L X.B.withOrder A ‹L.Structure A› p.1.2
+    DomHolds (X := X) (p.val.1, X.B.restPart p.val.2) := by
+  let := @SOBlock.structure₁ L X.B.withOrder A ‹L.Structure A› p.val.2
   have hdom : @Sentence.Realize _ A
-      (@SOBlock.structure₁ L X.B.withOrder A ‹L.Structure A› p.1.2)
-      (linearGuard L X.B ⊓ (orderElimLHom L X.B).onSentence (X.dom p.1.1)) := p.2
-  exact (realize_orderElim_one (L := L) (B := X.B) p.1.2 hord (X.dom p.1.1)).mp
+      (@SOBlock.structure₁ L X.B.withOrder A ‹L.Structure A› p.val.2)
+      (linearGuard L X.B ⊓ (orderElimLHom L X.B).onSentence (X.dom p.val.1)) := p.property
+  exact (realize_orderElim_one (L := L) (B := X.B) p.val.2 hord (X.dom p.val.1)).mp
     (Formula.realize_inf.mp hdom).2
 
 /-- **A point carrying the ambient order is a placed point.** -/
 theorem exists_copyIn {p : X.orderFree.Map A}
     (hord : ∀ w : Fin 2 → A, pointOrd p w ↔ loRel w) : ∃ x : X.Map A, copyIn x = p := by
-  refine ⟨⟨(p.1.1, X.B.restPart p.1.2), domHolds_of_pointOrd hord⟩, ?_⟩
+  refine ⟨⟨(p.val.1, X.B.restPart p.val.2), domHolds_of_pointOrd hord⟩, ?_⟩
   refine ExpExpansionFree.map_ext rfl ?_
   exact joinOrder_restPart hord
 

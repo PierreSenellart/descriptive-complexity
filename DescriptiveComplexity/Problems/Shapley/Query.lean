@@ -90,7 +90,7 @@ def spPosn : SPt A p → Prop
 position; the focus has the lowest bit; a heavy player has every high
 bit. -/
 def spBit : SPt A p → SPt A p → Prop
-  | .itm x, .pos y => BWBit x.1 y.1
+  | .itm x, .pos y => BWBit x.val y.val
   | .foc, .lo => True
   | .big _, .hi _ => True
   | _, _ => False
@@ -98,7 +98,7 @@ def spBit : SPt A p → SPt A p → Prop
 /-- The quota: the lowest bit, the bits of the target, and every high bit. -/
 def spQuota : SPt A p → Prop
   | .lo => True
-  | .pos y => BWTgt y.1
+  | .pos y => BWTgt y.val
   | .hi _ => True
   | _ => False
 
@@ -109,10 +109,10 @@ def spFocus : SPt A p → Prop
 
 /-- The order: by kind, then by the order of the instance. -/
 def spLe : SPt A p → SPt A p → Prop
-  | .pos y, .pos y' => BWLe y.1 y'.1
+  | .pos y, .pos y' => BWLe y.val y'.val
   | .hi y, .hi y' => BWLe y y'
-  | .itm x, .itm x' => BWLe x.1 x'.1
-  | .big z, .big z' => BWLe z.1 z'.1
+  | .itm x, .itm x' => BWLe x.val x'.val
+  | .big z, .big z' => BWLe z.val z'.val
   | u, v => u.rk ≤ v.rk
 
 variable (A p) in
@@ -324,11 +324,11 @@ variable {A : Type} [Language.binWeights.Structure A] [LinearOrder A] (p : Fin 1
 /-- The point of the query a semantic point stands for. -/
 noncomputable def ofSPt : SPt A (p 0) → (letI := paramStructure p; query.MapRel A)
   | .lo => ⟨(.lo, fun _ => minElt A), (realize_domF p .lo _).mpr minElt_le⟩
-  | .pos y => ⟨(.pos, fun _ => y.1), (realize_domF p .pos _).mpr y.2⟩
+  | .pos y => ⟨(.pos, fun _ => y.val), (realize_domF p .pos _).mpr y.property⟩
   | .hi y => ⟨(.hi, fun _ => y), (realize_domF p .hi _).mpr trivial⟩
-  | .itm x => ⟨(.itm, fun _ => x.1), (realize_domF p .itm _).mpr x.2⟩
+  | .itm x => ⟨(.itm, fun _ => x.val), (realize_domF p .itm _).mpr x.property⟩
   | .foc => ⟨(.foc, fun _ => minElt A), (realize_domF p .foc _).mpr minElt_le⟩
-  | .big z => ⟨(.big, fun _ => z.1), (realize_domF p .big _).mpr z.2⟩
+  | .big z => ⟨(.big, fun _ => z.val), (realize_domF p .big _).mpr z.property⟩
 
 /-- The semantic point a point of the query stands for. -/
 noncomputable def toSPt : (letI := paramStructure p; query.MapRel A) → SPt A (p 0)
@@ -357,7 +357,7 @@ noncomputable def queryEquiv : (letI := paramStructure p; query.MapRel A) ≃ SP
 
 /-- The point of the query and its tag and coordinate. -/
 theorem queryEquiv_symm_val (u : SPt A (p 0)) :
-    ((queryEquiv p).symm u).1 = ((ofSPt p u).1) := rfl
+    ((queryEquiv p).symm u).val = ((ofSPt p u).val) := rfl
 
 section Rel
 

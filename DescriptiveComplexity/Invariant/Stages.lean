@@ -101,7 +101,7 @@ theorem equivK_structure₁_eq [Finite A] {B : SOBlock} {ρ : B.Assignment A}
     intro l R hR g
     cases R with
     | inl r => exact hvw.initial.2 r hR g
-    | inr r => exact hρ r.1 (fun p => g (Fin.cast r.2 p)) hvw
+    | inr r => exact hρ r.val (fun p => g (Fin.cast r.property p)) hvw
 
 /-! ### The variable budget and the symbols of an induction -/
 

@@ -109,11 +109,11 @@ noncomputable def SharpClique : CountingProblem Language.markedGraph where
   Count := fun A inst => Nat.card {S : A → Prop // @CliqueOfSize A inst S}
   iso_invariant := fun {A B} _ _ e => by
     refine Nat.card_congr
-      { toFun := fun S => ⟨fun b => S.1 (e.toEquiv.symm b), S.2.map e⟩
-        invFun := fun T => ⟨fun a => T.1 (e.toEquiv a), ?_⟩
+      { toFun := fun S => ⟨fun b => S.val (e.toEquiv.symm b), S.property.map e⟩
+        invFun := fun T => ⟨fun a => T.val (e.toEquiv a), ?_⟩
         left_inv := fun S => Subtype.ext (funext fun a => by simp)
         right_inv := fun T => Subtype.ext (funext fun b => by simp) }
-    have h := T.2.map e.symm
+    have h := T.property.map e.symm
     exact h
 
 private theorem sharpClique_apply (A : Type) [Language.markedGraph.Structure A] :

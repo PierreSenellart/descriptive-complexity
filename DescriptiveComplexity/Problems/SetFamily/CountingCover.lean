@@ -75,19 +75,19 @@ def coverFamOfSizeEquiv (u : B ≃ A) {EB FB KB : B → Prop} {MB : B → B → 
     (hK : ∀ b, KB b ↔ KA (u b)) :
     {G : B → Prop // Finite B ∧ CoverFamOfSizeOn EB FB MB KB G} ≃
       {G : A → Prop // Finite A ∧ CoverFamOfSizeOn EA FA MA KA G} where
-  toFun G := ⟨fun a => G.1 (u.symm a), u.finite_iff.mp G.2.1, fun s hs => by
-      have h := (hF (u.symm s)).mp (G.2.2.1 _ hs)
+  toFun G := ⟨fun a => G.val (u.symm a), u.finite_iff.mp G.property.1, fun s hs => by
+      have h := (hF (u.symm s)).mp (G.property.2.1 _ hs)
       simpa using h, fun x hx => by
-      obtain ⟨s, hs, hm⟩ := G.2.2.2.1 (u.symm x) ((hE _).mpr (by simpa using hx))
+      obtain ⟨s, hs, hm⟩ := G.property.2.2.1 (u.symm x) ((hE _).mpr (by simpa using hx))
       have h := (hM _ _).mp hm
       exact ⟨u s, by simpa using hs, by simpa using h⟩,
-    (ncard_setOf_symm u G.1).symm.trans (G.2.2.2.2.trans (ncard_setOf_equiv u hK))⟩
-  invFun T := ⟨fun b => T.1 (u b), u.finite_iff.mpr T.2.1,
-    fun s hs => (hF s).mpr (T.2.2.1 _ hs), fun x hx => by
-      obtain ⟨s, hs, hm⟩ := T.2.2.2.1 (u x) ((hE x).mp hx)
+    (ncard_setOf_symm u G.val).symm.trans (G.property.2.2.2.trans (ncard_setOf_equiv u hK))⟩
+  invFun T := ⟨fun b => T.val (u b), u.finite_iff.mpr T.property.1,
+    fun s hs => (hF s).mpr (T.property.2.1 _ hs), fun x hx => by
+      obtain ⟨s, hs, hm⟩ := T.property.2.2.1 (u x) ((hE x).mp hx)
       exact ⟨u.symm s, by simpa using hs, (hM _ _).mpr (by simpa using hm)⟩,
-    ((ncard_setOf_equiv u (KB := fun b => T.1 (u b)) (KA := T.1) fun _ => Iff.rfl).trans
-      T.2.2.2.2).trans (ncard_setOf_equiv u hK).symm⟩
+    ((ncard_setOf_equiv u (KB := fun b => T.val (u b)) (KA := T.val) fun _ => Iff.rfl).trans
+      T.property.2.2.2).trans (ncard_setOf_equiv u hK).symm⟩
   left_inv G := Subtype.ext (funext fun b => by simp)
   right_inv T := Subtype.ext (funext fun a => by simp)
 
@@ -149,7 +149,7 @@ Registered in the Lax archive as
 theorem sharpSetCover_support_iff [Finite A] :
     SharpSetCover.support A ↔ ∃ G : A → Prop, SetCoverOfSize A G := by
   rw [CountingProblem.support_iff, sharpSetCover_apply, Nat.card_pos_iff]
-  exact ⟨fun ⟨⟨G⟩, _⟩ => ⟨G.1, G.2⟩, fun ⟨G, hG⟩ => ⟨⟨⟨G, hG⟩⟩, inferInstance⟩⟩
+  exact ⟨fun ⟨⟨G⟩, _⟩ => ⟨G.val, G.property⟩, fun ⟨G, hG⟩ => ⟨⟨⟨G, hG⟩⟩, inferInstance⟩⟩
 
 /-- The support of #Hitting Set: some hitting set has exactly the threshold
 size.
@@ -158,7 +158,7 @@ Registered in the Lax archive as
 theorem sharpHittingSet_support_iff [Finite A] :
     SharpHittingSet.support A ↔ ∃ H : A → Prop, HittingSetOfSize A H := by
   rw [CountingProblem.support_iff, sharpHittingSet_apply, Nat.card_pos_iff]
-  exact ⟨fun ⟨⟨H⟩, _⟩ => ⟨H.1, H.2⟩, fun ⟨H, hH⟩ => ⟨⟨⟨H, hH⟩⟩, inferInstance⟩⟩
+  exact ⟨fun ⟨⟨H⟩, _⟩ => ⟨H.val, H.property⟩, fun ⟨H, hH⟩ => ⟨⟨⟨H, hH⟩⟩, inferInstance⟩⟩
 
 /-- The support of #Set Cover implies Set Cover; the converse fails when the
 threshold exceeds the size of the family.
@@ -325,8 +325,8 @@ def coverEquiv :
     {C : A → Prop // CoverOfSize A C} ≃
       {G : edgeIncidenceInterp.Map A → Prop //
         SetCoverOfSize (edgeIncidenceInterp.Map A) G} where
-  toFun C := ⟨vertexFamily C.1, setCoverOfSize_vertexFamily C.2⟩
-  invFun G := ⟨fun v => G.1 (diagPt v), coverOfSize_of_setCover G.2⟩
+  toFun C := ⟨vertexFamily C.val, setCoverOfSize_vertexFamily C.property⟩
+  invFun G := ⟨fun v => G.val (diagPt v), coverOfSize_of_setCover G.property⟩
   left_inv C := Subtype.ext (funext fun v => propext
     ⟨fun ⟨_, hv', heq⟩ => diagPt_injective heq ▸ hv', fun hv => ⟨v, hv, rfl⟩⟩)
   right_inv G := Subtype.ext (funext fun p => propext
@@ -334,7 +334,7 @@ def coverEquiv :
       rintro ⟨v, hv, rfl⟩
       exact hv,
     fun hp => by
-      obtain ⟨v, rfl⟩ := setCover_diag G.2 p hp
+      obtain ⟨v, rfl⟩ := setCover_diag G.property p hp
       exact ⟨v, hp, rfl⟩⟩)
 
 end Hardness

@@ -42,20 +42,20 @@ variable {α : Type} [DecidableEq α] {p : α → Prop} [DecidablePred p]
 subtype. -/
 private def subtypeSubtypeEquiv (s : Finset α) (hs : ∀ a ∈ s, p a) :
     {x : {a // p a} // x ∈ s.subtype p} ≃ s where
-  toFun x := ⟨x.1.1, mem_subtype.mp x.2⟩
-  invFun a := ⟨⟨a.1, hs a a.2⟩, mem_subtype.mpr a.2⟩
+  toFun x := ⟨x.val.val, mem_subtype.mp x.property⟩
+  invFun a := ⟨⟨a.val, hs a a.property⟩, mem_subtype.mpr a.property⟩
   left_inv _ := rfl
   right_inv _ := rfl
 
 /-- A set of elements of the subtype, as a set of elements. -/
 private def subtypeMapEquiv (S : Finset {a // p a}) :
     S ≃ (S.map (Function.Embedding.subtype p) : Finset α) where
-  toFun y := ⟨y.1.1, mem_map_of_mem _ y.2⟩
-  invFun b := ⟨⟨b.1, Finset.property_of_mem_map_subtype S b.2⟩, by
-    have hb := b.2
+  toFun y := ⟨y.val.val, mem_map_of_mem _ y.property⟩
+  invFun b := ⟨⟨b.val, Finset.property_of_mem_map_subtype S b.property⟩, by
+    have hb := b.property
     rw [mem_map] at hb
     obtain ⟨y, hy, h⟩ := hb
-    rw [show (⟨b.1, Finset.property_of_mem_map_subtype S b.2⟩ : {a // p a}) = y from
+    rw [show (⟨b.val, Finset.property_of_mem_map_subtype S b.property⟩ : {a // p a}) = y from
       Subtype.ext h.symm]
     exact hy⟩
   left_inv _ := rfl
@@ -64,16 +64,17 @@ private def subtypeMapEquiv (S : Finset {a // p a}) :
 /-- The complement, in the subtype, of a set of elements. -/
 private def subtypeNotEquiv (s : Finset α) :
     {x : {a // p a} // x ∉ s.subtype p} ≃ {a // p a ∧ a ∉ s} where
-  toFun x := ⟨x.1.1, x.1.2, fun h => x.2 (mem_subtype.mpr h)⟩
-  invFun a := ⟨⟨a.1, a.2.1⟩, fun h => a.2.2 ((Finset.mem_subtype (a := ⟨a.1, a.2.1⟩)).mp h)⟩
+  toFun x := ⟨x.val.val, x.val.property, fun h => x.property (mem_subtype.mpr h)⟩
+  invFun a := ⟨⟨a.val, a.property.1⟩, fun h =>
+    a.property.2 ((Finset.mem_subtype (a := ⟨a.val, a.property.1⟩)).mp h)⟩
   left_inv _ := rfl
   right_inv _ := rfl
 
 /-- The complement, in the subtype, of a set of elements of the subtype. -/
 private def subtypeNotMapEquiv (S : Finset {a // p a}) :
     {y : {b // p b} // y ∉ S} ≃ {b // p b ∧ b ∉ S.map (Function.Embedding.subtype p)} where
-  toFun y := ⟨y.1.1, y.1.2, fun h => y.2 ((Finset.mem_map' _).mp h)⟩
-  invFun b := ⟨⟨b.1, b.2.1⟩, fun h => b.2.2 ((Finset.mem_map' _).mpr h)⟩
+  toFun y := ⟨y.val.val, y.val.property, fun h => y.property ((Finset.mem_map' _).mp h)⟩
+  invFun b := ⟨⟨b.val, b.property.1⟩, fun h => b.property.2 ((Finset.mem_map' _).mpr h)⟩
   left_inv _ := rfl
   right_inv _ := rfl
 
@@ -113,7 +114,7 @@ theorem pdel_laplace_of_support (M : α → β → R) (A : Finset α) (B : Finse
     pdel M A B = ∑ S ∈ T.powersetCard I.card,
       bperm (fun (x : I) (y : S) => M x y) * pdel M (A ∪ I) (B ∪ S) := by
   rw [pdel, bperm_laplace_of_support _ (I.subtype (· ∉ A)) (T.subtype (· ∉ B))
-    fun a ha b hb => hT a (mem_subtype.mp ha) b b.2 fun h => hb (mem_subtype.mpr h)]
+    fun a ha b hb => hT a (mem_subtype.mp ha) b b.property fun h => hb (mem_subtype.mpr h)]
   have hcard : (I.subtype (· ∉ A)).card = I.card := by
     rw [Finset.card_subtype, Finset.filter_true_of_mem hIA]
   have hTmap : T = (T.subtype (· ∉ B)).map (Function.Embedding.subtype _) := by
@@ -142,9 +143,9 @@ omit [Fintype α] [Fintype β] in
 private theorem bperm_singleton (M : α → β → R) (a : α) (b : β) :
     bperm (fun (x : ({a} : Finset α)) (y : ({b} : Finset β)) => M x y) = M a b := by
   have : Unique {x // x ∈ ({a} : Finset α)} :=
-    ⟨⟨⟨a, mem_singleton_self a⟩⟩, fun x => Subtype.ext (mem_singleton.mp x.2)⟩
+    ⟨⟨⟨a, mem_singleton_self a⟩⟩, fun x => Subtype.ext (mem_singleton.mp x.property)⟩
   have : Unique {y // y ∈ ({b} : Finset β)} :=
-    ⟨⟨⟨b, mem_singleton_self b⟩⟩, fun y => Subtype.ext (mem_singleton.mp y.2)⟩
+    ⟨⟨⟨b, mem_singleton_self b⟩⟩, fun y => Subtype.ext (mem_singleton.mp y.property)⟩
   rw [bperm_of_unique]
   exact congrArg₂ M (mem_singleton.mp (Subtype.mem _)) (mem_singleton.mp (Subtype.mem _))
 

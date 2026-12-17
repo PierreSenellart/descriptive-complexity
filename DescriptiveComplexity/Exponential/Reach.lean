@@ -94,7 +94,7 @@ private theorem domHolds_toExp (p : spec.toExp.Point A) : ExpExpansion.DomHolds 
 
 /-- **The points of the expansion are the states of the walk.** -/
 private def toExpEquiv : spec.toExp.Map A ≃ spec.State A where
-  toFun x := x.1.2
+  toFun x := x.val.2
   invFun ρ := ⟨((), ρ), spec.domHolds_toExp A ((), ρ)⟩
   left_inv _ := ExpExpansion.map_ext rfl rfl
   right_inv _ := rfl
@@ -106,29 +106,29 @@ variable {A}
 /-- **The edge symbol is the transition sentence.** -/
 private theorem sgEdge_toExp (x y : spec.toExp.Map A) :
     letI := spec.toExpStructure A
-    SGEdge x y ↔ spec.Step x.1.2 y.1.2 :=
+    SGEdge x y ↔ spec.Step x.val.2 y.val.2 :=
   SOBlock.realize_twoLHom (L := L.sum Language.order) spec.B
-    (fun i => ((![x, y] : Fin 2 → spec.toExp.Map A) i).1.2) spec.step
+    (fun i => ((![x, y] : Fin 2 → spec.toExp.Map A) i).val.2) spec.step
 
 /-- **The marked sources are the starting states.** -/
 private theorem sgSource_toExp (x : spec.toExp.Map A) :
     letI := spec.toExpStructure A
-    SGSource x ↔ spec.IsSrc x.1.2 :=
+    SGSource x ↔ spec.IsSrc x.val.2 :=
   SOBlock.realize_oneLHom (L := L.sum Language.order) spec.B
-    (fun i => ((![x] : Fin 1 → spec.toExp.Map A) i).1.2) spec.src
+    (fun i => ((![x] : Fin 1 → spec.toExp.Map A) i).val.2) spec.src
 
 /-- **The marked targets are the accepting states.** -/
 private theorem sgTarget_toExp (x : spec.toExp.Map A) :
     letI := spec.toExpStructure A
-    SGTarget x ↔ spec.IsTgt x.1.2 :=
+    SGTarget x ↔ spec.IsTgt x.val.2 :=
   SOBlock.realize_oneLHom (L := L.sum Language.order) spec.B
-    (fun i => ((![x] : Fin 1 → spec.toExp.Map A) i).1.2) spec.tgt
+    (fun i => ((![x] : Fin 1 → spec.toExp.Map A) i).val.2) spec.tgt
 
 /-! ### Acceptance is reachability -/
 
 private theorem reach_of_reflTransGen :
     letI := spec.toExpStructure A
-    ∀ {s t : spec.toExp.Map A}, Relation.ReflTransGen SGEdge s t → spec.Reach s.1.2 t.1.2 := by
+    ∀ {s t : spec.toExp.Map A}, Relation.ReflTransGen SGEdge s t → spec.Reach s.val.2 t.val.2 := by
   let := spec.toExpStructure A
   intro s t h
   induction h with
@@ -154,7 +154,7 @@ theorem reachable_toExp_iff :
   let := spec.toExpStructure A
   constructor
   · rintro ⟨s, t, hs, ht, hpath⟩
-    exact ⟨s.1.2, t.1.2, (spec.sgSource_toExp s).mp hs, (spec.sgTarget_toExp t).mp ht,
+    exact ⟨s.val.2, t.val.2, (spec.sgSource_toExp s).mp hs, (spec.sgTarget_toExp t).mp ht,
       spec.reach_of_reflTransGen hpath⟩
   · rintro ⟨ρ, σ, hρ, hσ, hreach⟩
     exact ⟨(spec.toExpEquiv A).symm ρ, (spec.toExpEquiv A).symm σ,

@@ -143,7 +143,7 @@ noncomputable def movesLessF {γ : Type} [DecidableEq γ] (f g : Fin k → γ) :
     (L.sum (ordBlock k).lang).Formula γ :=
   Formula.iSup fun j : Fin k =>
     (Formula.iInf fun j' : {j' : Fin k // j' < j} =>
-      movesEqF L k j'.1 f g) ⊓ setLessF L k j f g
+      movesEqF L k j'.val f g) ⊓ setLessF L k j f g
 
 end Builders
 
@@ -269,7 +269,7 @@ private theorem realize_movesLessF {γ : Type} [DecidableEq γ] (f g : Fin k →
     rwa [realize_movesEqF] at this
   · intro h j'
     rw [realize_movesEqF]
-    exact h j'.1 j'.2
+    exact h j'.val j'.property
 
 end RealizeBuilders
 
@@ -283,7 +283,7 @@ variable (L k) (S : Set (Σ n, L.Relations n))
 one per relation of the family at each selection of coordinates. -/
 @[reducible]
 def BitIdx : Type :=
-  (Fin k × Fin k) ⊕ (Σ R : S, Fin R.1.1 → Fin k)
+  (Fin k × Fin k) ⊕ (Σ R : S, Fin R.val.1 → Fin k)
 
 open Classical in
 /-- The atomic bit vector of a `k`-tuple. -/
@@ -291,7 +291,7 @@ noncomputable def atomBits {A : Type} [L.Structure A] (w : Fin k → A) :
     BitIdx L k S → Bool := fun b =>
   match b with
   | .inl (i, j) => decide (w i = w j)
-  | .inr ⟨R, gsel⟩ => decide (RelMap R.1.2 fun p => w (gsel p))
+  | .inr ⟨R, gsel⟩ => decide (RelMap R.val.2 fun p => w (gsel p))
 
 /-- The atomic coloring: the bit vector, compared lexicographically. -/
 noncomputable def atomColor {A : Type} [L.Structure A] (w : Fin k → A) :
@@ -338,7 +338,7 @@ theorem colorAgree_atomColor {A : Type} [L.Structure A] :
   · intro h b
     rcases b with ⟨i, j⟩ | ⟨R, gsel⟩
     · simpa [atomBits] using h.1 i j
-    · simpa [atomBits] using h.2 R.1.2 R.2 gsel
+    · simpa [atomBits] using h.2 R.val.2 R.property gsel
 
 end Bits
 
@@ -354,7 +354,7 @@ noncomputable def atomBitF {γ : Type} (b : BitIdx L k S) (f : Fin k → γ) :
   match b with
   | .inl (i, j) => Term.equal (Term.var (f i)) (Term.var (f j))
   | .inr ⟨R, gsel⟩ =>
-      Relations.formula (ordBaseSym L k R.1.2) fun p => Term.var (f (gsel p))
+      Relations.formula (ordBaseSym L k R.val.2) fun p => Term.var (f (gsel p))
 
 /-- Bit agreement at two selections of variables. -/
 noncomputable def atomBitEqF {γ : Type} (b : BitIdx L k S) (f g : Fin k → γ) :
@@ -369,7 +369,7 @@ noncomputable def atomLessF (hS : S.Finite) {γ : Type} (f g : Fin k → γ) :
   letI := bitIdxLinearOrder L k S hS
   Formula.iSup fun b : BitIdx L k S =>
     (Formula.iInf fun b' : {b' : BitIdx L k S // b' < b} =>
-      atomBitEqF L k S b'.1 f g) ⊓
+      atomBitEqF L k S b'.val f g) ⊓
       (∼(atomBitF L k S b f) ⊓ atomBitF L k S b g)
 
 /-- Bit-vector equality. -/
@@ -398,7 +398,7 @@ private theorem realize_atomBitF {γ : Type} (b : BitIdx L k S) (f : Fin k → �
       intro l Rr sel
       rw [Formula.realize_rel]
       exact Iff.rfl
-    exact h R.1.1 R.1.2 gsel
+    exact h R.val.1 R.val.2 gsel
 
 private theorem realize_atomBitEqF {γ : Type} (b : BitIdx L k S) (f g : Fin k → γ)
     (w : γ → A) :
@@ -437,7 +437,7 @@ private theorem realize_atomLessF (hS : S.Finite) {γ : Type} (f g : Fin k → �
     have hlt' := Bool.lt_iff.mp hlt
     refine ⟨fun b' => ?_, fun hx => ?_, hlt'.2⟩
     · rw [realize_atomBitEqF]
-      exact hpre b'.1 b'.2
+      exact hpre b'.val b'.property
     · have hfalse : atomBits L k S (fun i => w (f i)) b = false := hlt'.1
       rw [hfalse] at hx
       exact Bool.false_ne_true hx

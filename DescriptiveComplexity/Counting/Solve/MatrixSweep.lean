@@ -67,7 +67,7 @@ variable {K : Language.{0, 0}} {s ℓ : ℕ}
 /-- A relation variable of an induction, read at its limit. -/
 def relAt (e : StepDef (K.sum Language.order)) {r : ℕ} (j : e.B.lang.Relations r) (A : Type)
     [K.Structure A] [LinearOrder A] (x : Fin r → A) : Prop :=
-  e.inflLimit A j.1 fun k => x (Fin.cast j.2 k)
+  e.inflLimit A j.val fun k => x (Fin.cast j.property k)
 
 theorem SwEnv.defines_relAt {e : StepDef (K.sum Language.order)} {B : SOBlock} {α : Type}
     {r : ℕ} (j : e.B.lang.Relations r) (xs : Fin r → α) :

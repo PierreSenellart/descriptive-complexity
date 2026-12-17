@@ -108,20 +108,20 @@ theorem dominatingSet_sigmaSODefinable : SigmaSODefinable 1 DominatingSet := by
     refine ⟨fun i => match i with
       | .set => fun w : Fin 1 → A => D (w 0)
       | .inj => fun w : Fin 2 → A =>
-          ∃ h : D (w 0), (e ⟨w 0, h⟩ : {v // MGMarked v}).1 = w 1, ?_⟩
+          ∃ h : D (w 0), (e ⟨w 0, h⟩ : {v // MGMarked v}).val = w 1, ?_⟩
     refine (realize_dominatingKernel _).mpr ⟨hdom,
-      fun x hx => ⟨(e ⟨x, hx⟩).1, ⟨hx, rfl⟩, (e ⟨x, hx⟩).2⟩, ?_⟩
+      fun x hx => ⟨(e ⟨x, hx⟩).val, ⟨hx, rfl⟩, (e ⟨x, hx⟩).property⟩, ?_⟩
     rintro x x' y ⟨h, hy⟩ ⟨h', hy'⟩
     exact congrArg Subtype.val (e.injective (Subtype.ext (hy.trans hy'.symm)))
   · rintro ⟨ρ, hρ⟩
     obtain ⟨hdom, htot, hinj⟩ := (realize_dominatingKernel ρ).mp hρ
     have hch : ∀ x : {x : A // ρ .set ![x]},
-        ∃ y : A, ρ .inj ![x.1, y] ∧ MGMarked y := fun x => htot x.1 x.2
+        ∃ y : A, ρ .inj ![x.val, y] ∧ MGMarked y := fun x => htot x.val x.property
     choose f hf1 hf2 using hch
     refine ⟨‹Finite A›, (dominatesOn_iff_embedding _ _).mpr
       ⟨fun v => ρ .set ![v], hdom, ⟨⟨fun x => ⟨f x, hf2 x⟩, fun x x' hxx' => ?_⟩⟩⟩⟩
     have hval : f x = f x' := congrArg Subtype.val hxx'
-    refine Subtype.ext (hinj x.1 x'.1 (f x) (hf1 x) ?_)
+    refine Subtype.ext (hinj x.val x'.val (f x) (hf1 x) ?_)
     rw [hval]
     exact hf1 x'
 

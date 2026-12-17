@@ -302,13 +302,13 @@ private theorem tagsAre_ixExpTagFam (hzo : zero ≠ one)
         encMap dt.ly zero one (pts ℓ))
     (f₀ : dt.CtlIx → A) :
     (dt.expArgs zero one vi ts e av hk hn hrd).TagsAre
-      (fun ℓ => (pts ℓ).1.1)
+      (fun ℓ => (pts ℓ).val.1)
       (dt.ixExpTagFam F hhas one vi ts e av st hk hn hrd vAdr f₀
         (Fin.last (k * Fintype.card dt.X.Tag))) := by
   intro ℓ t
   rw [ctlBit_ixExpTagFam_last hzo f₀ ℓ t]
   have hcell : dt.ixExpTagSet vi ts st (dt.tagIxOf ℓ t)
-      (dt.ixExpTagCell F hhas one vi ts (dt.tagIxOf ℓ t)) ↔ (pts ℓ).1.1 = t := by
+      (dt.ixExpTagCell F hhas one vi ts (dt.tagIxOf ℓ t)) ↔ (pts ℓ).val.1 = t := by
     rw [ixExpTagSet, dt.wIx_tagIxOf]
     rw [← ixAddr_elt hinj (dt.lvSet st vi (ts ℓ))
       (dt.ixExpTagCell F hhas one vi ts (dt.tagIxOf ℓ t))]
@@ -417,7 +417,7 @@ private theorem ixExpESet_ixExpECell_iff (hzo : zero ≠ one)
     dt.ixExpESet vi ts e st τ r
         (dt.ixExpECell F hhas one vi ts e τ (hn τ) a r) ↔
       BlkAtom.holds (L := L) (B := dt.X.B.replicate k)
-        (dt.X.B.replicateAssign fun ℓ => (pts ℓ).1.2)
+        (dt.X.B.replicateAssign fun ℓ => (pts ℓ).val.2)
         (fun j => f (dt.lvE (Fin.castLE (hn τ) j)))
         (.blkA (relLeafData e τ r).1 (relLeafData e τ r).2) := by
   have hpay : dt.expPay (zero := zero) (e := e) (τ := τ) (r := r)
@@ -504,25 +504,25 @@ theorem ixExp_reachesIn (w : ℕ)
       2 * (wideRank (F.cell (dt.ixExpTagCell F hhasP PR.one vi ts i)) -
         wideRank v) + 2 ≤ w)
     (hcostE : ∀ (a : Lex (Fin dt.eDim → A))
-        (r : Fin (dt.relNr e (fun ℓ => (pts ℓ).1.1))),
+        (r : Fin (dt.relNr e (fun ℓ => (pts ℓ).val.1))),
       2 * (wideRank (F.cell (dt.ixExpECell F hhasP PR.one vi ts e
-        (fun ℓ => (pts ℓ).1.1) (hn (fun ℓ => (pts ℓ).1.1)) a r)) - wideRank v) + 2 ≤ w) :
+        (fun ℓ => (pts ℓ).val.1) (hn (fun ℓ => (pts ℓ).val.1)) a r)) - wideRank v) + 2 ≤ w) :
     (wideData (Univ A R P dt.KIx dt.dd)).ReachesIn
       ((w + 2) * (k * Fintype.card dt.X.Tag) + 2 +
-        ((2 + (w + 2) * dt.relNr e (fun ℓ => (pts ℓ).1.1)) *
+        ((2 + (w + 2) * dt.relNr e (fun ℓ => (pts ℓ).val.1)) *
           (Nat.card (Lex (Fin dt.eDim → A)) + 1) + 1))
       ⟨Sum.inr (PR.stElt (tagFirstRd emb) f₀), Sum.inl v,
         wideTape (PR.trackTapeAt F.cell t₀ (dt.ixBack F.toLayout PR.zero PR.one dt.dd0Le st) m₀)
           (PR.syElt PR.blank)⟩
       ⟨Sum.inr (PR.stElt exitPh
           ((dt.expArgs PR.zero PR.one vi ts e av hk hn hrd).exitSt
-            (fun ℓ => (pts ℓ).1.1)
-            (dt.ixExpFam F hhasP PR.one vi ts e av st (fun ℓ => (pts ℓ).1.1)
+            (fun ℓ => (pts ℓ).val.1)
+            (dt.ixExpFam F hhasP PR.one vi ts e av st (fun ℓ => (pts ℓ).val.1)
               hk hn hrd v
               (dt.ixExpTagFam F hhasP PR.one vi ts e av st hk hn hrd v f₀
                 (Fin.last (k * Fintype.card dt.X.Tag)))
               (toLex topTup)
-              (Fin.last (dt.relNr e (fun ℓ => (pts ℓ).1.1))))
+              (Fin.last (dt.relNr e (fun ℓ => (pts ℓ).val.1))))
             (dt.ixBack F.toLayout PR.zero PR.one dt.dd0Le st v))), Sum.inl v',
         wideTape (PR.trackTapeAt F.cell t₀ (dt.ixBack F.toLayout PR.zero PR.one dt.dd0Le st) m₀)
           (PR.syElt PR.blank)⟩ := by
@@ -540,20 +540,20 @@ theorem ixExp_reachesIn (w : ℕ)
     hm₀ hwkt₀ hrgt₀
     (xT := dt.ixExpTagCell F hhasP PR.one vi ts) (f₀ := f₀)
     ?_ ?_
-    (τ := fun ℓ => (pts ℓ).1.1)
+    (τ := fun ℓ => (pts ℓ).val.1)
     (tagsAre_ixExpTagFam hzo hlin hinj helt pts hENC f₀)
-    (mE := dt.ixExpESet vi ts e st (fun ℓ => (pts ℓ).1.1))
+    (mE := dt.ixExpESet vi ts e st (fun ℓ => (pts ℓ).val.1))
     (fun j r => dt.back_lvTrack F PR.zero PR.one st vi
-      (ts (relLeafData e (fun ℓ => (pts ℓ).1.1) j).1.1) r)
+      (ts (relLeafData e (fun ℓ => (pts ℓ).val.1) j).1.1) r)
     (fun j => dt.wk_ne_lvTrack vi
-      (ts (relLeafData e (fun ℓ => (pts ℓ).1.1) j).1.1))
+      (ts (relLeafData e (fun ℓ => (pts ℓ).val.1) j).1.1))
     (fun j => dt.reg_ne_lvTrack vi
-      (ts (relLeafData e (fun ℓ => (pts ℓ).1.1) j).1.1))
+      (ts (relLeafData e (fun ℓ => (pts ℓ).val.1) j).1.1))
     (a₀ := toLex botTup) (aT := toLex topTup)
     (fun a => tup_isBot_iff.mpr (fun p b => botTup_le p b) a)
     (fun a => tup_isTop_iff.mpr (fun p b => le_topTup p b) a)
-    (xE := dt.ixExpECell F hhasP PR.one vi ts e (fun ℓ => (pts ℓ).1.1)
-      (hn (fun ℓ => (pts ℓ).1.1)))
+    (xE := dt.ixExpECell F hhasP PR.one vi ts e (fun ℓ => (pts ℓ).val.1)
+      (hn (fun ℓ => (pts ℓ).val.1)))
     ?_ ?_ ?_ ?_ w hcostT hcostE
   · -- the witness guards hold at their cells
     intro i
@@ -582,78 +582,78 @@ theorem ixExp_reachesIn (w : ℕ)
     intro a j
     rw [passTracks_of_back
       (t := (dt.expArgs PR.zero PR.one vi ts e av hk hn hrd).rdTrackE
-        (fun ℓ => (pts ℓ).1.1) j)
+        (fun ℓ => (pts ℓ).val.1) j)
       (rest := dt.ixBack F.toLayout PR.zero PR.one dt.dd0Le st)
-      (m := dt.ixExpESet vi ts e st (fun ℓ => (pts ℓ).1.1) j)
+      (m := dt.ixExpESet vi ts e st (fun ℓ => (pts ℓ).val.1) j)
       F.toIxFile (fun r => dt.back_lvTrack F PR.zero PR.one st vi
-        (ts (relLeafData e (fun ℓ => (pts ℓ).1.1) j).1.1) r) _]
+        (ts (relLeafData e (fun ℓ => (pts ℓ).val.1) j).1.1) r) _]
     exact ixExpMatch_ixExpFam hzo hix hsepP _ a j.castSucc j
   · -- the leaf guards identify their cells
     intro a j r hM
     rw [passTracks_of_back
       (t := (dt.expArgs PR.zero PR.one vi ts e av hk hn hrd).rdTrackE
-        (fun ℓ => (pts ℓ).1.1) j)
+        (fun ℓ => (pts ℓ).val.1) j)
       (rest := dt.ixBack F.toLayout PR.zero PR.one dt.dd0Le st)
-      (m := dt.ixExpESet vi ts e st (fun ℓ => (pts ℓ).1.1) j)
+      (m := dt.ixExpESet vi ts e st (fun ℓ => (pts ℓ).val.1) j)
       F.toIxFile (fun r' => dt.back_lvTrack F PR.zero PR.one st vi
-        (ts (relLeafData e (fun ℓ => (pts ℓ).1.1) j).1.1) r') _] at hM
+        (ts (relLeafData e (fun ℓ => (pts ℓ).val.1) j).1.1) r') _] at hM
     exact ixExpMatch_ixExpFam_uniq hzo hix hsepP _ a j.castSucc j hM
   · -- exhausted at the top
     change dt.IsMaxLvE _
     change IsMaxTup (dt.readLvE _)
     rw [show dt.readLvE (elemFam
         ((dt.expArgs PR.zero PR.one vi ts e av hk hn hrd).setFlagE
-          (fun ℓ => (pts ℓ).1.1))
+          (fun ℓ => (pts ℓ).val.1))
         ((dt.expArgs PR.zero PR.one vi ts e av hk hn hrd).initEl
-          (fun ℓ => (pts ℓ).1.1))
+          (fun ℓ => (pts ℓ).val.1))
         ((dt.expArgs PR.zero PR.one vi ts e av hk hn hrd).advEl
-          (fun ℓ => (pts ℓ).1.1))
+          (fun ℓ => (pts ℓ).val.1))
         (dt.ixBack F.toLayout PR.zero PR.one dt.dd0Le st) v
-        (dt.ixExpESet vi ts e st (fun ℓ => (pts ℓ).1.1))
-        (dt.ixExpECell F hhasP PR.one vi ts e (fun ℓ => (pts ℓ).1.1)
-          (hn (fun ℓ => (pts ℓ).1.1)))
+        (dt.ixExpESet vi ts e st (fun ℓ => (pts ℓ).val.1))
+        (dt.ixExpECell F hhasP PR.one vi ts e (fun ℓ => (pts ℓ).val.1)
+          (hn (fun ℓ => (pts ℓ).val.1)))
         (tagFam (dt.expArgs PR.zero PR.one vi ts e av hk hn hrd).setTagFlag
           (dt.ixBack F.toLayout PR.zero PR.one dt.dd0Le st) v (dt.ixExpTagSet vi ts st)
           (dt.ixExpTagCell F hhasP PR.one vi ts) f₀
           (Fin.last (k * Fintype.card dt.X.Tag)))
         (toLex topTup)
-        (Fin.last (dt.relNr e (fun ℓ => (pts ℓ).1.1)))) =
+        (Fin.last (dt.relNr e (fun ℓ => (pts ℓ).val.1)))) =
       ofLex (toLex topTup) from readLvE_ixExpFam _ _ _]
     exact isMaxTup_topTup
   · -- not exhausted below the top
     intro a ha hc
     have hc2 : IsMaxTup (dt.readLvE (elemFam
         ((dt.expArgs PR.zero PR.one vi ts e av hk hn hrd).setFlagE
-          (fun ℓ => (pts ℓ).1.1))
+          (fun ℓ => (pts ℓ).val.1))
         ((dt.expArgs PR.zero PR.one vi ts e av hk hn hrd).initEl
-          (fun ℓ => (pts ℓ).1.1))
+          (fun ℓ => (pts ℓ).val.1))
         ((dt.expArgs PR.zero PR.one vi ts e av hk hn hrd).advEl
-          (fun ℓ => (pts ℓ).1.1))
+          (fun ℓ => (pts ℓ).val.1))
         (dt.ixBack F.toLayout PR.zero PR.one dt.dd0Le st) v
-        (dt.ixExpESet vi ts e st (fun ℓ => (pts ℓ).1.1))
-        (dt.ixExpECell F hhasP PR.one vi ts e (fun ℓ => (pts ℓ).1.1)
-          (hn (fun ℓ => (pts ℓ).1.1)))
+        (dt.ixExpESet vi ts e st (fun ℓ => (pts ℓ).val.1))
+        (dt.ixExpECell F hhasP PR.one vi ts e (fun ℓ => (pts ℓ).val.1)
+          (hn (fun ℓ => (pts ℓ).val.1)))
         (tagFam (dt.expArgs PR.zero PR.one vi ts e av hk hn hrd).setTagFlag
           (dt.ixBack F.toLayout PR.zero PR.one dt.dd0Le st) v (dt.ixExpTagSet vi ts st)
           (dt.ixExpTagCell F hhasP PR.one vi ts) f₀
           (Fin.last (k * Fintype.card dt.X.Tag)))
-        a (Fin.last (dt.relNr e (fun ℓ => (pts ℓ).1.1))))) := hc
+        a (Fin.last (dt.relNr e (fun ℓ => (pts ℓ).val.1))))) := hc
     rw [show dt.readLvE (elemFam
         ((dt.expArgs PR.zero PR.one vi ts e av hk hn hrd).setFlagE
-          (fun ℓ => (pts ℓ).1.1))
+          (fun ℓ => (pts ℓ).val.1))
         ((dt.expArgs PR.zero PR.one vi ts e av hk hn hrd).initEl
-          (fun ℓ => (pts ℓ).1.1))
+          (fun ℓ => (pts ℓ).val.1))
         ((dt.expArgs PR.zero PR.one vi ts e av hk hn hrd).advEl
-          (fun ℓ => (pts ℓ).1.1))
+          (fun ℓ => (pts ℓ).val.1))
         (dt.ixBack F.toLayout PR.zero PR.one dt.dd0Le st) v
-        (dt.ixExpESet vi ts e st (fun ℓ => (pts ℓ).1.1))
-        (dt.ixExpECell F hhasP PR.one vi ts e (fun ℓ => (pts ℓ).1.1)
-          (hn (fun ℓ => (pts ℓ).1.1)))
+        (dt.ixExpESet vi ts e st (fun ℓ => (pts ℓ).val.1))
+        (dt.ixExpECell F hhasP PR.one vi ts e (fun ℓ => (pts ℓ).val.1)
+          (hn (fun ℓ => (pts ℓ).val.1)))
         (tagFam (dt.expArgs PR.zero PR.one vi ts e av hk hn hrd).setTagFlag
           (dt.ixBack F.toLayout PR.zero PR.one dt.dd0Le st) v (dt.ixExpTagSet vi ts st)
           (dt.ixExpTagCell F hhasP PR.one vi ts) f₀
           (Fin.last (k * Fintype.card dt.X.Tag)))
-        a (Fin.last (dt.relNr e (fun ℓ => (pts ℓ).1.1)))) =
+        a (Fin.last (dt.relNr e (fun ℓ => (pts ℓ).val.1)))) =
       ofLex a from readLvE_ixExpFam _ _ _] at hc2
     exact absurd (tup_isTop_iff.mpr hc2 (toLex topTup)) (not_le_of_gt ha)
 
@@ -682,7 +682,7 @@ matrix at the points' assignments, its levels read off the first `n`
 coordinates of the wide tuple. -/
 private noncomputable def ixExpLeafP (pts : Fin k → dt.X.Map A)
     (v : Fin dt.eDim → A) : Prop :=
-  dt.expLeaf e τ (fun ℓ => (pts ℓ).1.2) fun j => v (Fin.castLE hnτ j)
+  dt.expLeaf e τ (fun ℓ => (pts ℓ).val.2) fun j => v (Fin.castLE hnτ j)
 
 omit [Fintype dt.SlotIx] [Finite R] [Finite P] in
 /-- **The leaf-read flags read back**: at a round's end, the flag of the
@@ -729,7 +729,7 @@ private theorem expLeafVal_ixExpFam (hzo : zero ≠ one)
           (Fin.last (dt.relNr e τ))) ↔
       dt.ixExpLeafP e τ (hn τ) pts (ofLex a) := by
   have hval := dt.expLeafVal_iff (one := one) e τ (hn τ) (hrd τ)
-    (fun ℓ => (pts ℓ).1.2)
+    (fun ℓ => (pts ℓ).val.2)
     (dt.ixExpFam F hhas one vi ts e av st τ hk hn hrd vAdr f₀ a
       (Fin.last (dt.relNr e τ)))
     (fun r => (ctlBit_rdf_ixExpFam (dt := dt) (F := F) (hhas := hhas) (one := one)
@@ -973,16 +973,16 @@ private theorem ctlBit_avC_ixExp_relMap (hzo : zero ≠ one)
     (f₀ : dt.CtlIx → A) :
     dt.ctlBit one
         ((dt.expArgs zero one vi ts e av hk hn hrd).exitSt
-          (fun ℓ => (pts ℓ).1.1)
-          (dt.ixExpFam F hhas one vi ts e av st (fun ℓ => (pts ℓ).1.1) hk hn hrd
+          (fun ℓ => (pts ℓ).val.1)
+          (dt.ixExpFam F hhas one vi ts e av st (fun ℓ => (pts ℓ).val.1) hk hn hrd
             vAdr f₀ (toLex topTup)
-            (Fin.last (dt.relNr e (fun ℓ => (pts ℓ).1.1))))
+            (Fin.last (dt.relNr e (fun ℓ => (pts ℓ).val.1))))
           (dt.ixBack F.toLayout zero one dt.dd0Le st vAdr))
         (dt.avC av) ↔
       RelMap (M := dt.X.Map A) e pts := by
   refine (ctlBit_avC_ixExp_exit (dt := dt) (F := F) (hhas := hhas) (one := one)
     (vi := vi) (ts := ts) (e := e) (av := av) (st := st)
-    (τ := fun ℓ => (pts ℓ).1.1) (hk := hk) (hn := hn) (hrd := hrd) (vAdr := vAdr)
+    (τ := fun ℓ => (pts ℓ).val.1) (hk := hk) (hn := hn) (hrd := hrd) (vAdr := vAdr)
     (hinj := hinj) (helt := helt) (hzo := hzo) (hlin := hlin) (pts := pts)
     (hENC := hENC) (f₀ := f₀)).trans ?_
   refine (foldFrom_top (j₀ := 0)
@@ -990,7 +990,7 @@ private theorem ctlBit_avC_ixExp_relMap (hzo : zero ≠ one)
       fun x y hxy hyx => le_antisymm hxy hyx, fun x y => le_total x y⟩
     (fun i _ a => le_topTup i a) (Nat.le_refl 0)).trans ?_
   exact (dt.relMap_iff_altQuantFrom_expLeaf_pad e pts
-    (hn (fun ℓ => (pts ℓ).1.1)) topTup).symm
+    (hn (fun ℓ => (pts ℓ).val.1)) topTup).symm
 
 end ExpVerdict
 

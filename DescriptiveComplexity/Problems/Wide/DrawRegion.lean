@@ -52,7 +52,7 @@ omit [LinearOrder A] [LinearOrder R] [LinearOrder P] [LinearOrder K] [Finite A]
 private theorem card_argTag :
     Nat.card {τ : Tag R P K // ∃ i : K, τ = Tag.arg i} = Nat.card K :=
   Nat.card_congr
-    { toFun := fun τ => τ.2.choose
+    { toFun := fun τ => τ.property.choose
       invFun := fun i => ⟨Tag.arg i, i, rfl⟩
       left_inv := by
         rintro ⟨τ, hτ⟩

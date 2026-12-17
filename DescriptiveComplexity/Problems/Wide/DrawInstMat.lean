@@ -277,13 +277,13 @@ private theorem exp_hStage (f : dt.CtlIx → A) :
           (dt.back RF.cell PR.zero PR.one dt.dd0Le st) st.val) (PR.syElt PR.blank)⟩
       ⟨Sum.inr (PR.stElt exitPh
           ((dt.expArgs PR.zero PR.one vi ts e av hk hn hrd).exitSt
-            (fun ℓ => (pts ℓ).1.1)
-            (dt.expFam RF PR.zero PR.one vi ts e av st (fun ℓ => (pts ℓ).1.1)
+            (fun ℓ => (pts ℓ).val.1)
+            (dt.expFam RF PR.zero PR.one vi ts e av st (fun ℓ => (pts ℓ).val.1)
               hk hn hrd v
               (dt.expTagFam RF PR.zero PR.one vi ts e av st hk hn hrd v f
                 (Fin.last (k * Fintype.card dt.X.Tag)))
               (toLex topTup)
-              (Fin.last (dt.relNr e (fun ℓ => (pts ℓ).1.1))))
+              (Fin.last (dt.relNr e (fun ℓ => (pts ℓ).val.1))))
             (dt.back RF.cell PR.zero PR.one dt.dd0Le st v))), Sum.inl v',
         wideTape (PR.trackTapeAt RF.cell Slot.val
           (dt.back RF.cell PR.zero PR.one dt.dd0Le st) st.val)

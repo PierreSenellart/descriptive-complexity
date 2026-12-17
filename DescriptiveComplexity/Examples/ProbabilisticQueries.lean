@@ -315,7 +315,7 @@ theorem possibleWorlds_h0_eq (e : A ≃ B)
       simpa using And.intro hl (And.intro hr he)
   refine Nat.card_congr (Equiv.ofBijective
     (fun S : {S : A → Prop // Pp2dnfModel A S} =>
-      (⟨F S.1, hworld S.1, (hquery S.1).mpr S.2⟩ :
+      (⟨F S.val, hworld S.val, (hquery S.val).mpr S.property⟩ :
         {ρ : (worldBlock Language.rst).Assignment B //
           IsWorld ρ ∧ @Sentence.Realize Language.rst B (worldStructure ρ) h0})) ⟨?_, ?_⟩)
   · rintro ⟨S, _⟩ ⟨S', _⟩ h
@@ -502,12 +502,12 @@ def probDbEncoding : Encoding (weightedLang Language.rst) ProbDb where
     | _, .unc .r => fun x => (i.r (x 0)).isUnc
     | _, .unc .s => fun x => (i.s (x 0) (x 1)).isUnc
     | _, .unc .t => fun x => (i.t (x 0)).isUnc
-    | _, .pres .r => fun x => (i.r (x 0)).presW.testBit (x 1).1
-    | _, .pres .s => fun x => (i.s (x 0) (x 1)).presW.testBit (x 2).1
-    | _, .pres .t => fun x => (i.t (x 0)).presW.testBit (x 1).1
-    | _, .abs .r => fun x => (i.r (x 0)).absW.testBit (x 1).1
-    | _, .abs .s => fun x => (i.s (x 0) (x 1)).absW.testBit (x 2).1
-    | _, .abs .t => fun x => (i.t (x 0)).absW.testBit (x 1).1
+    | _, .pres .r => fun x => (i.r (x 0)).presW.testBit (x 1).val
+    | _, .pres .s => fun x => (i.s (x 0) (x 1)).presW.testBit (x 2).val
+    | _, .pres .t => fun x => (i.t (x 0)).presW.testBit (x 1).val
+    | _, .abs .r => fun x => (i.r (x 0)).absW.testBit (x 1).val
+    | _, .abs .s => fun x => (i.s (x 0) (x 1)).absW.testBit (x 2).val
+    | _, .abs .t => fun x => (i.t (x 0)).absW.testBit (x 1).val
     | _, .le => fun x => decide (x 0 ≤ x 1)
   card_le := Encoding.linear_bound (c := 1) fun i => by
     simp only [Nat.card_eq_fintype_card, Fintype.card_fin]
@@ -816,7 +816,7 @@ theorem ProbDb.Matches.count_eq (hm : i.Matches) : i.count = WeightedWorlds h0 (
       (Finset.univ.filter fun W : World i.n => i.Valid W ∧ HoldsH0 W) (by simp)]
   exact (Fintype.sum_equiv ((worldEquiv i.n).subtypeEquiv fun ρ =>
     and_congr (hm.isWeightedWorld_iff ρ) (realize_h0_iff_holdsH0 ρ)) _ _
-    fun ρ => hm.finprod_factWeight ρ.1).symm
+    fun ρ => hm.finprod_factWeight ρ.val).symm
 
 /-- On an instance matching a database, the abstract count of all the weighted
 worlds is the total weight computed from the database. -/
@@ -833,7 +833,7 @@ theorem ProbDb.Matches.total_eq (hm : i.Matches) :
       ⟨(hm.isWeightedWorld_iff ρ).mpr h, by
         let := worldStructure ρ
         exact Formula.realize_top.mpr trivial⟩⟩) _ _
-    fun ρ => hm.finprod_factWeight ρ.1).symm
+    fun ρ => hm.finprod_factWeight ρ.val).symm
 
 /-- On an instance matching a database, the probability of `h₀` is the ratio
 of the two numbers computed from the database. -/

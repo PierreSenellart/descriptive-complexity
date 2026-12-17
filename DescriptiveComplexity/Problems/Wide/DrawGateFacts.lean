@@ -252,7 +252,7 @@ private theorem testOf_of_encMap (hzo : zero ≠ one)
     change st.mir (Tag.arg (toLex b'), u.2)
     rwa [← h1, Prod.mk.eta]
   rcases hmem with h | ⟨i, w, -, h⟩
-  · exact Or.inl ⟨p.1.1, h⟩
+  · exact Or.inl ⟨p.val.1, h⟩
   · exact Or.inr ⟨i, w, h⟩
 
 variable {zero one} in
@@ -267,9 +267,9 @@ private theorem wit_of_encMap (hzo : zero ≠ one)
       encMap dt.ly zero one p)
     (t' : dt.X.Tag) :
     wmBlk m (Tag.arg (toLex b') : Tag R P dt.KIx)
-        (encTagTup dt.ly zero one t') ↔ t' = p.1.1 := by
+        (encTagTup dt.ly zero one t') ↔ t' = p.val.1 := by
   rw [hS]
-  exact (mem_encPt_tag dt.ly hzo p.1 t').trans eq_comm
+  exact (mem_encPt_tag dt.ly hzo p.val t').trans eq_comm
 
 variable {zero one} in
 omit [LinearOrder R] [LinearOrder P]
@@ -282,7 +282,7 @@ private theorem dspTagOf_encMap (hzo : zero ≠ one)
     (hS : wmBlk m (Tag.arg (toLex b') : Tag R P dt.KIx) =
       encMap dt.ly zero one p) :
     dt.dspTagOf zero one
-      (wmBlk m (Tag.arg (toLex b') : Tag R P dt.KIx)) = p.1.1 :=
+      (wmBlk m (Tag.arg (toLex b') : Tag R P dt.KIx)) = p.val.1 :=
   dspTagOf_eq_of_onehot (dt.wit_of_encMap hzo hS)
 
 variable {zero one} in
@@ -297,11 +297,11 @@ private theorem domHolds_of_encMap (hzo : zero ≠ one)
     (hS : wmBlk m (Tag.arg (toLex b') : Tag R P dt.KIx) =
       encMap dt.ly zero one p) :
     ExpExpansion.DomHolds (X := dt.X)
-      (p.1.1, decRho dt.ly zero one
+      (p.val.1, decRho dt.ly zero one
         (wmBlk m (Tag.arg (toLex b') : Tag R P dt.KIx))) := by
-  rw [hS, show decRho dt.ly zero one (encMap dt.ly zero one p) = p.1.2 from
-    decRho_encPt dt.ly hzo p.1]
-  exact p.2
+  rw [hS, show decRho dt.ly zero one (encMap dt.ly zero one p) = p.val.2 from
+    decRho_encPt dt.ly hzo p.val]
+  exact p.property
 
 /-! ### The trichotomy: the three legs are exhaustive -/
 
@@ -369,7 +369,7 @@ private theorem igTest_of_encMap (hzo : zero ≠ one)
     change stV.val (Tag.arg (toLex b'), u.2)
     rwa [← h1, Prod.mk.eta]
   rcases hmem with h | ⟨i, w, -, h⟩
-  · exact Or.inl ⟨p.1.1, h⟩
+  · exact Or.inl ⟨p.val.1, h⟩
   · exact Or.inr ⟨i, w, h⟩
 
 omit [L.IsRelational] [Finite R] [Finite P] in

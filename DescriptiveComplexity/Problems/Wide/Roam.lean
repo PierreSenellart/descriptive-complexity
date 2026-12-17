@@ -161,7 +161,7 @@ private theorem card_addr_supported (Q : A → Prop) :
   classical
   have := Fintype.ofFinite A
   have e : {s : A → Prop // ∀ x, s x → Q x} ≃ ({x : A // Q x} → Prop) :=
-    { toFun := fun s x => s.1 x.1
+    { toFun := fun s x => s.val x.val
       invFun := fun f => ⟨fun x => ∃ h : Q x, f ⟨x, h⟩, fun _ hx => hx.1⟩
       left_inv := by
         rintro ⟨t, ht⟩
@@ -170,10 +170,10 @@ private theorem card_addr_supported (Q : A → Prop) :
       right_inv := by
         intro f
         funext x
-        refine propext ⟨fun hx => ?_, fun hx => ⟨x.2, ?_⟩⟩
-        · have hxx : (⟨x.1, hx.1⟩ : {x : A // Q x}) = x := Subtype.ext rfl
+        refine propext ⟨fun hx => ?_, fun hx => ⟨x.property, ?_⟩⟩
+        · have hxx : (⟨x.val, hx.1⟩ : {x : A // Q x}) = x := Subtype.ext rfl
           exact hxx ▸ hx.2
-        · have hxx : (⟨x.1, x.2⟩ : {x : A // Q x}) = x := Subtype.ext rfl
+        · have hxx : (⟨x.val, x.property⟩ : {x : A // Q x}) = x := Subtype.ext rfl
           exact hxx ▸ hx }
   rw [Nat.card_congr e]
   simp [Nat.card_eq_fintype_card]
@@ -216,8 +216,8 @@ private theorem card_avoid_positions {T V : Type} [Finite T] [Finite V] (H : T �
     Nat.card {p : T × V // ¬H p.1} = Nat.card {τ : T // ¬H τ} * Nat.card V := by
   classical
   have e : {p : T × V // ¬H p.1} ≃ {τ : T // ¬H τ} × V :=
-    { toFun := fun p => (⟨p.1.1, p.2⟩, p.1.2)
-      invFun := fun q => ⟨(q.1.1, q.2), q.1.2⟩
+    { toFun := fun p => (⟨p.val.1, p.property⟩, p.val.2)
+      invFun := fun q => ⟨(q.1.val, q.2), q.1.property⟩
       left_inv := fun _ => rfl
       right_inv := fun _ => rfl }
   rw [Nat.card_congr e, Nat.card_prod]

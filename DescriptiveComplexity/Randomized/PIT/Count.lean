@@ -290,9 +290,9 @@ theorem two_mul_card_reject_le_assign (h : ¬ComputesZero A) (hn : 1 < Nat.card 
       {p : (A → Num A) × ((Fin 8 → A) → Num A) //
         eval (fun g => ((p.1 g : ℕ) : ℤ)) P = 0 ∨
           ∀ i, (((p.2 i : ℕ) + 1 : ℕ) : ℤ) ∣ eval (fun g => ((p.1 g : ℕ) : ℤ)) P} :=
-    fun ρ => ⟨enc ρ.1, Or.inr fun w => by
-      let := pitB.structure ρ.1
-      exact dvd_of_not_accepts hwf hn hout hP ρ.2 w⟩
+    fun ρ => ⟨enc ρ.val, Or.inr fun w => by
+      let := pitB.structure ρ.val
+      exact dvd_of_not_accepts hwf hn hout hP ρ.property w⟩
   have hf : Function.Injective f := fun ρ ρ' h =>
     Subtype.ext (enc_injective (congrArg Subtype.val h))
   have hle := Nat.card_le_card_of_injective f hf

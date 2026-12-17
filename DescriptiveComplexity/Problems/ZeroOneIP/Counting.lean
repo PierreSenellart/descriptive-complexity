@@ -101,11 +101,12 @@ noncomputable def zeroOneIPEquiv :
         @Sentence.Realize zoSOLang A
           (@sumStructure _ _ A _ (zeroOneIPGuessBlock.structure ρ)) sharpZeroOneIPKernel} ≃
       {x : A → Prop // ZeroOneSol A x} where
-  toFun ρ := ⟨fun j => ρ.1 .x ![j],
-    zeroOneSol_of_cert ((realize_sharpZeroOneIPKernel ρ.1).mp ρ.2)⟩
-  invFun x := ⟨certOfWalks x.1 (exists_zeroOneIPCert x.2).choose
-      (exists_zeroOneIPCert x.2).choose_spec.choose,
-    (realize_sharpZeroOneIPKernel _).mpr (exists_zeroOneIPCert x.2).choose_spec.choose_spec.2⟩
+  toFun ρ := ⟨fun j => ρ.val .x ![j],
+    zeroOneSol_of_cert ((realize_sharpZeroOneIPKernel ρ.val).mp ρ.property)⟩
+  invFun x := ⟨certOfWalks x.val (exists_zeroOneIPCert x.property).choose
+      (exists_zeroOneIPCert x.property).choose_spec.choose,
+    (realize_sharpZeroOneIPKernel _).mpr
+      (exists_zeroOneIPCert x.property).choose_spec.choose_spec.2⟩
   left_inv := by
     rintro ⟨ρ, hρ⟩
     have hcert := (realize_sharpZeroOneIPKernel ρ).mp hρ
@@ -156,8 +157,8 @@ noncomputable def SharpZeroOneIP : CountingProblem Language.zeroOneIP where
       rw [← Nat.card_congr (zeroOneIPEquiv A), ← Nat.card_congr (zeroOneIPEquiv B)]
       exact witnessCount_iso zeroOneIPGuessBlock sharpZeroOneIPKernel e
     · have hB : ¬Finite B := fun h => hfin (Finite.of_equiv B e.toEquiv.symm)
-      have hA0 : IsEmpty {x : A → Prop // ZeroOneSol A x} := ⟨fun x => hfin x.2.1⟩
-      have hB0 : IsEmpty {x : B → Prop // ZeroOneSol B x} := ⟨fun x => hB x.2.1⟩
+      have hA0 : IsEmpty {x : A → Prop // ZeroOneSol A x} := ⟨fun x => hfin x.property.1⟩
+      have hB0 : IsEmpty {x : B → Prop // ZeroOneSol B x} := ⟨fun x => hB x.property.1⟩
       rw [Nat.card_of_isEmpty, Nat.card_of_isEmpty]
 
 private theorem sharpZeroOneIP_apply (A : Type) [Language.zeroOneIP.Structure A] :

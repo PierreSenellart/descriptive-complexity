@@ -112,22 +112,22 @@ noncomputable def sumEquiv' (φ : (M.sum B.lang).Formula (α ⊕ Fin n)) (v : α
     FWit M (SOBlock.cons B (tupleBlock n)) (sumKernel B n φ) A v ≃
       Σ w : Fin n → A, FWit M B φ A (Sum.elim v w) where
   toFun ρ' :=
-    have h := (realize_sumKernel φ (fun i => ρ'.1 (Sum.inl i)) (fun j => ρ'.1 (Sum.inr j)) v).mp
-      (by rw [consAssign_split]; exact ρ'.2)
-    ⟨pickOf _ h.1, fun i => ρ'.1 (Sum.inl i), by
+    have h := (realize_sumKernel φ (fun i => ρ'.val (Sum.inl i)) (fun j => ρ'.val (Sum.inr j)) v).mp
+      (by rw [consAssign_split]; exact ρ'.property)
+    ⟨pickOf _ h.1, fun i => ρ'.val (Sum.inl i), by
       obtain ⟨w, hw, hφ⟩ := h.2
       have : w = pickOf _ h.1 := funext fun i =>
         (Classical.choose_spec (h.1 i)).2 _ (hw i)
       rw [← this]
       exact hφ⟩
-  invFun p := ⟨consAssign p.2.1 (tupleAssign p.1), (realize_sumKernel φ _ _ v).mpr
-    ⟨tupleAssign_spec p.1, p.1, fun _ => rfl, p.2.2⟩⟩
+  invFun p := ⟨consAssign p.2.val (tupleAssign p.1), (realize_sumKernel φ _ _ v).mpr
+    ⟨tupleAssign_spec p.1, p.1, fun _ => rfl, p.2.property⟩⟩
   left_inv ρ' := by
-    have h := (realize_sumKernel φ (fun i => ρ'.1 (Sum.inl i)) (fun j => ρ'.1 (Sum.inr j)) v).mp
-      (by rw [consAssign_split]; exact ρ'.2)
+    have h := (realize_sumKernel φ (fun i => ρ'.val (Sum.inl i)) (fun j => ρ'.val (Sum.inr j)) v).mp
+      (by rw [consAssign_split]; exact ρ'.property)
     refine Subtype.ext ?_
-    change consAssign (fun i => ρ'.1 (Sum.inl i)) (tupleAssign (pickOf _ h.1)) = ρ'.1
-    conv_rhs => rw [← consAssign_split ρ'.1]
+    change consAssign (fun i => ρ'.val (Sum.inl i)) (tupleAssign (pickOf _ h.1)) = ρ'.val
+    conv_rhs => rw [← consAssign_split ρ'.val]
     congr 1
     funext i x
     refine propext ⟨fun hx => ?_, fun hx => ?_⟩
@@ -200,7 +200,7 @@ def extendRel (w : Fin n → α) :
   | _, .equal t₁ t₂ => .equal (castTerm t₁) (castTerm t₂)
   | _, .rel (Sum.inl r) ts => .rel (Sum.inl r) fun i => castTerm (ts i)
   | _, .rel (Sum.inr r) ts =>
-      .rel (Sum.inr ⟨r.1, congrArg (n + ·) r.2⟩)
+      .rel (Sum.inr ⟨r.val, congrArg (n + ·) r.property⟩)
         (Fin.append (fun j => Term.var (Sum.inl (w j))) fun i => castTerm (ts i))
   | _, .imp φ ψ => .imp (extendRel w φ) (extendRel w ψ)
   | _, .all φ => .all (extendRel w φ)

@@ -133,13 +133,13 @@ variable {A : Type} [Language.sat.Structure A] (ρ : satAssignBlock.Assignment A
 private theorem realize_oiPPClause :
     (@Sentence.Realize satSOLang A
         (@sumStructure _ _ A _ (satAssignBlock.structure ρ)) oiPPClause) ↔
-      ∀ c x y : A, IsCl c → PosIn c x → (ρ satNuSym.1 fun _ => x) → PosIn c y →
-        (ρ satNuSym.1 fun _ => y) → x = y := by
+      ∀ c x y : A, IsCl c → PosIn c x → (ρ satNuSym.val fun _ => x) → PosIn c y →
+        (ρ satNuSym.val fun _ => y) → x = y := by
   let := satAssignBlock.structure ρ
   have hsub : ∀ (w : Fin 1 → A),
-      RelMap (L := satSOLang) (M := A) kNuSym w ↔ ρ satNuSym.1 fun _ => w 0 := by
+      RelMap (L := satSOLang) (M := A) kNuSym w ↔ ρ satNuSym.val fun _ => w 0 := by
     intro w
-    change ρ satNuSym.1 _ ↔ ρ satNuSym.1 _
+    change ρ satNuSym.val _ ↔ ρ satNuSym.val _
     exact iff_of_eq (congrArg _ (funext fun j => congrArg w (Subsingleton.elim _ _)))
   rw [oiPPClause]
   simp only [Sentence.Realize, Formula.realize_iAlls, Formula.realize_imp,
@@ -152,13 +152,13 @@ private theorem realize_oiPPClause :
 private theorem realize_oiNNClause :
     (@Sentence.Realize satSOLang A
         (@sumStructure _ _ A _ (satAssignBlock.structure ρ)) oiNNClause) ↔
-      ∀ c x y : A, IsCl c → NegIn c x → ¬(ρ satNuSym.1 fun _ => x) → NegIn c y →
-        ¬(ρ satNuSym.1 fun _ => y) → x = y := by
+      ∀ c x y : A, IsCl c → NegIn c x → ¬(ρ satNuSym.val fun _ => x) → NegIn c y →
+        ¬(ρ satNuSym.val fun _ => y) → x = y := by
   let := satAssignBlock.structure ρ
   have hsub : ∀ (w : Fin 1 → A),
-      RelMap (L := satSOLang) (M := A) kNuSym w ↔ ρ satNuSym.1 fun _ => w 0 := by
+      RelMap (L := satSOLang) (M := A) kNuSym w ↔ ρ satNuSym.val fun _ => w 0 := by
     intro w
-    change ρ satNuSym.1 _ ↔ ρ satNuSym.1 _
+    change ρ satNuSym.val _ ↔ ρ satNuSym.val _
     exact iff_of_eq (congrArg _ (funext fun j => congrArg w (Subsingleton.elim _ _)))
   rw [oiNNClause]
   simp only [Sentence.Realize, Formula.realize_iAlls, Formula.realize_imp,
@@ -171,13 +171,13 @@ private theorem realize_oiNNClause :
 private theorem realize_oiPNClause :
     (@Sentence.Realize satSOLang A
         (@sumStructure _ _ A _ (satAssignBlock.structure ρ)) oiPNClause) ↔
-      ∀ c x y : A, IsCl c → PosIn c x → (ρ satNuSym.1 fun _ => x) → NegIn c y →
-        (ρ satNuSym.1 fun _ => y) := by
+      ∀ c x y : A, IsCl c → PosIn c x → (ρ satNuSym.val fun _ => x) → NegIn c y →
+        (ρ satNuSym.val fun _ => y) := by
   let := satAssignBlock.structure ρ
   have hsub : ∀ (w : Fin 1 → A),
-      RelMap (L := satSOLang) (M := A) kNuSym w ↔ ρ satNuSym.1 fun _ => w 0 := by
+      RelMap (L := satSOLang) (M := A) kNuSym w ↔ ρ satNuSym.val fun _ => w 0 := by
     intro w
-    change ρ satNuSym.1 _ ↔ ρ satNuSym.1 _
+    change ρ satNuSym.val _ ↔ ρ satNuSym.val _
     exact iff_of_eq (congrArg _ (funext fun j => congrArg w (Subsingleton.elim _ _)))
   rw [oiPNClause]
   simp only [Sentence.Realize, Formula.realize_iAlls, Formula.realize_not,
@@ -194,14 +194,14 @@ private theorem realize_oneInKernel :
     (@Sentence.Realize satSOLang A
         (@sumStructure _ _ A _ (satAssignBlock.structure ρ)) oneInKernel) ↔
       (∀ c : A, RelMap satIsClause ![c] → ∃ x : A,
-          (RelMap satPosIn ![c, x] ∧ ρ satNuSym.1 fun _ => x) ∨
-            (RelMap satNegIn ![c, x] ∧ ¬ρ satNuSym.1 fun _ => x)) ∧
-        (∀ c x y : A, IsCl c → PosIn c x → (ρ satNuSym.1 fun _ => x) → PosIn c y →
-            (ρ satNuSym.1 fun _ => y) → x = y) ∧
-        (∀ c x y : A, IsCl c → NegIn c x → ¬(ρ satNuSym.1 fun _ => x) → NegIn c y →
-            ¬(ρ satNuSym.1 fun _ => y) → x = y) ∧
-        ∀ c x y : A, IsCl c → PosIn c x → (ρ satNuSym.1 fun _ => x) → NegIn c y →
-          (ρ satNuSym.1 fun _ => y) := by
+          (RelMap satPosIn ![c, x] ∧ ρ satNuSym.val fun _ => x) ∨
+            (RelMap satNegIn ![c, x] ∧ ¬ρ satNuSym.val fun _ => x)) ∧
+        (∀ c x y : A, IsCl c → PosIn c x → (ρ satNuSym.val fun _ => x) → PosIn c y →
+            (ρ satNuSym.val fun _ => y) → x = y) ∧
+        (∀ c x y : A, IsCl c → NegIn c x → ¬(ρ satNuSym.val fun _ => x) → NegIn c y →
+            ¬(ρ satNuSym.val fun _ => y) → x = y) ∧
+        ∀ c x y : A, IsCl c → PosIn c x → (ρ satNuSym.val fun _ => x) → NegIn c y →
+          (ρ satNuSym.val fun _ => y) := by
   rw [oneInKernel]
   simp only [Sentence.Realize, Formula.realize_inf]
   exact and_congr (realize_satKernel ρ)
@@ -216,7 +216,7 @@ private theorem realize_oneInKernel_iff_oneInProper {A : Type} [Language.sat.Str
     (ρ : satAssignBlock.Assignment A) :
     (@Sentence.Realize satSOLang A
         (@sumStructure _ _ A _ (satAssignBlock.structure ρ)) oneInKernel) ↔
-      OneInProper fun x => ρ satNuSym.1 fun _ => x := by
+      OneInProper fun x => ρ satNuSym.val fun _ => x := by
   rw [realize_oneInKernel]
   constructor
   · rintro ⟨hsat, hPP, hNN, hPN⟩ c hc
@@ -266,7 +266,7 @@ theorem oneInSat_sigmaSODefinable : SigmaSODefinable 1 OneInSAT := by
     exact ⟨fun _ x => ν (x ⟨0, Nat.one_pos⟩),
       (realize_oneInKernel_iff_oneInProper _).mpr hν⟩
   · rintro ⟨ρ, hρ⟩
-    exact ⟨fun x => ρ satNuSym.1 fun _ => x, (realize_oneInKernel_iff_oneInProper ρ).mp hρ⟩
+    exact ⟨fun x => ρ satNuSym.val fun _ => x, (realize_oneInKernel_iff_oneInProper ρ).mp hρ⟩
 
 end SigmaOne
 

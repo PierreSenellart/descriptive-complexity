@@ -127,15 +127,16 @@ def feedbackOfSizeEquiv (u : B ≃ A) {AdjB : B → B → Prop} {KB : B → Prop
     (hadj : ∀ b b', AdjB b b' ↔ AdjA (u b) (u b')) (hK : ∀ b, KB b ↔ KA (u b)) :
     {C : B → Prop // Finite B ∧ FeedbackOfSizeOn AdjB KB C} ≃
       {C : A → Prop // Finite A ∧ FeedbackOfSizeOn AdjA KA C} where
-  toFun C := ⟨fun a => C.1 (u.symm a), u.finite_iff.mp C.2.1,
+  toFun C := ⟨fun a => C.val (u.symm a), u.finite_iff.mp C.property.1,
     AcyclicRel.of_equiv u (fun a a' haa' =>
-      ⟨haa'.1, haa'.2.1, (hadj (u.symm a) (u.symm a')).mpr (by simpa using haa'.2.2)⟩) C.2.2.1,
-    (ncard_setOf_symm u C.1).symm.trans (C.2.2.2.trans (ncard_setOf_equiv u hK))⟩
-  invFun T := ⟨fun b => T.1 (u b), u.finite_iff.mpr T.2.1,
-    AcyclicRel.of_equiv u.symm (RB := SurvivingArc AdjA T.1) (fun b b' hbb' =>
-      ⟨hbb'.1, hbb'.2.1, (hadj b b').mp hbb'.2.2⟩) T.2.2.1,
-    ((ncard_setOf_equiv u (KB := fun b => T.1 (u b)) (KA := T.1) fun _ => Iff.rfl).trans
-      T.2.2.2).trans (ncard_setOf_equiv u hK).symm⟩
+      ⟨haa'.1, haa'.2.1, (hadj (u.symm a) (u.symm a')).mpr (by simpa using haa'.2.2)⟩)
+        C.property.2.1,
+    (ncard_setOf_symm u C.val).symm.trans (C.property.2.2.trans (ncard_setOf_equiv u hK))⟩
+  invFun T := ⟨fun b => T.val (u b), u.finite_iff.mpr T.property.1,
+    AcyclicRel.of_equiv u.symm (RB := SurvivingArc AdjA T.val) (fun b b' hbb' =>
+      ⟨hbb'.1, hbb'.2.1, (hadj b b').mp hbb'.2.2⟩) T.property.2.1,
+    ((ncard_setOf_equiv u (KB := fun b => T.val (u b)) (KA := T.val) fun _ => Iff.rfl).trans
+      T.property.2.2).trans (ncard_setOf_equiv u hK).symm⟩
   left_inv C := Subtype.ext (funext fun b => by simp)
   right_inv T := Subtype.ext (funext fun a => by simp)
 
@@ -285,10 +286,10 @@ private noncomputable def fvsEquiv :
           (@sumStructure _ _ A _ (fvsCountBlock.structure ρ)) fvsCountKernel) ∧
         {a | ρ .sel fun _ => a}.ncard = {a : A | RelMap mgMarked ![a]}.ncard} ≃
       {C : A → Prop // FvsOfSize A C} where
-  toFun ρ := ⟨fun a => ρ.1 .sel fun _ => a, ‹Finite A›,
-    ((realize_fvsCountKernel ρ.1).mp ρ.2.1).acyclic, ρ.2.2⟩
-  invFun C := ⟨fvsCertOf C.1,
-    (realize_fvsCountKernel _).mpr (isAcyclicClosure_transGen C.2.2.1), C.2.2.2⟩
+  toFun ρ := ⟨fun a => ρ.val .sel fun _ => a, ‹Finite A›,
+    ((realize_fvsCountKernel ρ.val).mp ρ.property.1).acyclic, ρ.property.2⟩
+  invFun C := ⟨fvsCertOf C.val,
+    (realize_fvsCountKernel _).mpr (isAcyclicClosure_transGen C.property.2.1), C.property.2.2⟩
   left_inv := by
     rintro ⟨ρ, hρ, hcard⟩
     have heq := ((realize_fvsCountKernel ρ).mp hρ).eq_transGen

@@ -182,7 +182,7 @@ private theorem startBack_initBackReg (hR : PR.table.Reads)
     have hcell : ((dt.regLaid hlin hord).cell ⟨x, (hinp x).mpr hx⟩) = wmRegSeg x := rfl
     have huniq : ∀ u : dt.RegIx (A := A) (R' := R')
         (P' := NexPh (Option dt.KIx) PE),
-        wmRegSeg x = (dt.regLaid hlin hord).cell u → u.1 = x := by
+        wmRegSeg x = (dt.regLaid hlin hord).cell u → u.val = x := by
       rintro ⟨y, hy⟩ hyx
       exact (wmRegSeg_injOn hlin ((hinp x).mpr hx) hy hyx).symm
     rw [startBack_frame (fun hcv => hv x hx hcv.symm),
@@ -198,9 +198,9 @@ private theorem startBack_initBackReg (hR : PR.table.Reads)
       constructor
       · intro hle
         refine ⟨⟨x, (hinp x).mpr hx⟩, hcell.symm, fun y => ?_⟩
-        exact (hord _ _).mp ((hord _ _).mpr (hle y.1 ((hinp y.1).mp y.2)))
+        exact (hord _ _).mp ((hord _ _).mpr (hle y.val ((hinp y.val).mp y.property)))
       · rintro ⟨u, hu, hmin⟩ y hy
-        have hux : u.1 = x := huniq u hu
+        have hux : u.val = x := huniq u hu
         exact hux ▸ hmin ⟨y, (hinp y).mpr hy⟩
     | .regLast =>
       refine bitVal_congr ?_
@@ -208,9 +208,9 @@ private theorem startBack_initBackReg (hR : PR.table.Reads)
       constructor
       · intro hle
         refine ⟨⟨x, (hinp x).mpr hx⟩, hcell.symm, fun y => ?_⟩
-        exact hle y.1 ((hinp y.1).mp y.2)
+        exact hle y.val ((hinp y.val).mp y.property)
       · rintro ⟨u, hu, hmax⟩ y hy
-        have hux : u.1 = x := huniq u hu
+        have hux : u.val = x := huniq u hu
         exact hux ▸ hmax ⟨y, (hinp y).mpr hy⟩
     | .blk b =>
       refine bitVal_congr ?_
@@ -229,14 +229,14 @@ private theorem startBack_initBackReg (hR : PR.table.Reads)
         dite_eq_left ⟨⟨x, (hinp x).mpr hx⟩, hcell.symm⟩]
       have hch : ((⟨⟨x, (hinp x).mpr hx⟩, hcell.symm⟩ :
           ∃ u : dt.RegIx (A := A) (R' := R') (P' := NexPh (Option dt.KIx) PE),
-            wmRegSeg x = (dt.regLaid hlin hord).cell u).choose).1 = x :=
+            wmRegSeg x = (dt.regLaid hlin hord).cell u).choose).val = x :=
         huniq _ (⟨⟨x, (hinp x).mpr hx⟩, hcell.symm⟩ :
           ∃ u : dt.RegIx (A := A) (R' := R') (P' := NexPh (Option dt.KIx) PE),
             wmRegSeg x = (dt.regLaid hlin hord).cell u).choose_spec
       change x.2 (Fin.castLE dt.dd0Le j) =
         (((⟨⟨x, (hinp x).mpr hx⟩, hcell.symm⟩ :
           ∃ u : dt.RegIx (A := A) (R' := R') (P' := NexPh (Option dt.KIx) PE),
-            wmRegSeg x = (dt.regLaid hlin hord).cell u).choose).1).2 (Fin.castLE dt.dd0Le j)
+            wmRegSeg x = (dt.regLaid hlin hord).cell u).choose).val).2 (Fin.castLE dt.dd0Le j)
       rw [hch]
     | .pdd =>
       refine bitVal_congr ?_

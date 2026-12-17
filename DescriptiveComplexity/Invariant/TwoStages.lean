@@ -75,7 +75,7 @@ private theorem equivK₂_structure₁_eq [Finite M] [Finite N] {B : SOBlock} {�
     intro l R hR g
     cases R with
     | inl r => exact hvw.initial.2 r hR g
-    | inr r => exact hρσ r.1 (fun p => g (Fin.cast r.2 p)) hvw
+    | inr r => exact hρσ r.val (fun p => g (Fin.cast r.property p)) hvw
 
 /-! ### The stages -/
 

@@ -68,8 +68,8 @@ theorem wit_witVar (r : Fin (witVoc B e).length) : wit B e (witVar B e r) = r :=
 def esoAtom {m n : ℕ} : (L.sum B.lang).Relations n → (Fin n → Fin m) →
     FirstOrder V.σ (witVoc B e) m
   | .inl R, a => .relation (V.toSym R) (a ∘ Fin.cast (V.arity_toSym R))
-  | .inr R, a => .variable (wit B e R.1)
-      (a ∘ Fin.cast ((witVoc_get_wit B e R.1).trans R.2))
+  | .inr R, a => .variable (wit B e R.val)
+      (a ∘ Fin.cast ((witVoc_get_wit B e R.val).trans R.property))
 
 /-- The forward translation of a matrix. -/
 def esoMatrix (φ : (L.sum B.lang).Sentence) : FirstOrder V.σ (witVoc B e) 0 :=
@@ -111,8 +111,8 @@ private theorem esoSem (ρ : B.Assignment (Fin S.size)) (R : Interpretation (wit
            neg := fun _ _ => Iff.rfl, conj := fun _ _ _ => Iff.rfl, ex := ?_, ext := ?_ }
   · rintro m k (Q | Q) a w
     · exact Iff.rfl
-    · refine (hR Q.1 _ Q.2 (w ∘ a)).trans ?_
-      change _ ↔ ρ Q.1 fun j => (w ∘ a) (Fin.cast Q.2 j)
+    · refine (hR Q.val _ Q.property (w ∘ a)).trans ?_
+      change _ ↔ ρ Q.val fun j => (w ∘ a) (Fin.cast Q.property j)
       exact Iff.rfl
   · intro m φ w
     constructor

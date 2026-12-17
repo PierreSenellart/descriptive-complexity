@@ -227,13 +227,13 @@ private theorem Agree.card_haltWalk (h : Agree u N M) :
     Nat.card {conf : B → Config B // N.IsHaltWalk conf} =
       Nat.card {conf : A → Config A // M.IsHaltWalk conf} :=
   Nat.card_congr
-    { toFun := fun c => ⟨fun a => (c.1 (u.symm a)).map u, h.isHaltWalk_map c.2⟩
-      invFun := fun c => ⟨fun b => (c.1 (u b)).map u.symm, h.symm.isHaltWalk_map c.2⟩
+    { toFun := fun c => ⟨fun a => (c.val (u.symm a)).map u, h.isHaltWalk_map c.property⟩
+      invFun := fun c => ⟨fun b => (c.val (u b)).map u.symm, h.symm.isHaltWalk_map c.property⟩
       left_inv := fun c => Subtype.ext (funext fun b => by
-        change ((c.1 (u.symm (u b))).map u).map u.symm = c.1 b
+        change ((c.val (u.symm (u b))).map u).map u.symm = c.val b
         rw [Equiv.symm_apply_apply, Config.map_symm_map])
       right_inv := fun c => Subtype.ext (funext fun a => by
-        change ((c.1 (u (u.symm a))).map u.symm).map u = c.1 a
+        change ((c.val (u (u.symm a))).map u.symm).map u = c.val a
         rw [Equiv.apply_symm_apply]
         exact Config.map_symm_map u.symm _) }
 
@@ -414,10 +414,11 @@ private noncomputable def haltWalkEquiv :
           sharpTqKernel} ≃
       {conf : A → Config A // (tmData A).WellFormed ∧ (tmData A).IsHaltWalk conf} where
   toFun ρ :=
-    ⟨((realize_sharpTqKernel ρ.1).mp ρ.2).2.walk.conf,
-      ((realize_sharpTqKernel ρ.1).mp ρ.2).1, ((realize_sharpTqKernel ρ.1).mp ρ.2).2.isHaltWalk⟩
+    ⟨((realize_sharpTqKernel ρ.val).mp ρ.property).2.walk.conf,
+      ((realize_sharpTqKernel ρ.val).mp ρ.property).1,
+        ((realize_sharpTqKernel ρ.val).mp ρ.property).2.isHaltWalk⟩
   invFun c :=
-    ⟨confAssign c.1, (realize_sharpTqKernel _).mpr ⟨c.2.1, c.2.2.relHaltWalk⟩⟩
+    ⟨confAssign c.val, (realize_sharpTqKernel _).mpr ⟨c.property.1, c.property.2.relHaltWalk⟩⟩
   left_inv := by
     rintro ⟨ρ, hρ⟩
     refine Subtype.ext (funext fun i => ?_)

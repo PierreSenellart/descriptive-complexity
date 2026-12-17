@@ -127,14 +127,14 @@ theorem dioph_finite_dummies {α : Type} {S : Set (α → ℕ)} (h : Dioph S) :
     | Sum.inl a => Sum.inl a
     | Sum.inr b => if hb : Sum.inr b ∈ s then Sum.inr (some ⟨b, hb⟩) else Sum.inr none
   have hfin : Finite {b : β // (Sum.inr b : α ⊕ β) ∈ s} :=
-    Finite.of_injective (fun b => (⟨Sum.inr b.1, b.2⟩ : s)) fun b b' hbb => by
+    Finite.of_injective (fun b => (⟨Sum.inr b.val, b.property⟩ : s)) fun b b' hbb => by
       have := congrArg Subtype.val hbb
       exact Subtype.ext (Sum.inr_injective this)
   refine ⟨Option {b : β // Sum.inr b ∈ s}, Fintype.ofFinite _, p.map f, fun v => ?_⟩
   rw [hp v]
   constructor
   · rintro ⟨t, ht⟩
-    refine ⟨fun o => o.elim 0 fun b => t b.1, ?_⟩
+    refine ⟨fun o => o.elim 0 fun b => t b.val, ?_⟩
     rw [Poly.map_apply, ← ht]
     refine hs _ _ fun c hc => ?_
     rcases c with a | b
@@ -291,7 +291,7 @@ theorem forall_lt_iff_exists_code {β : Type} (P : ℕ → (β → ℕ) → ℤ)
         (fun k _ => by omega) (coprime_moduli hy) : ℕ)
     have hz : ∀ i, ∀ k < y, z i ≡ X k i [MOD 1 + (k + 1) * Q !] := fun i k hk =>
       (Nat.chineseRemainderOfFinset (fun k => X k i) (fun k => 1 + (k + 1) * Q !) (range y)
-        (fun k _ => by omega) (coprime_moduli hy)).2 k (Finset.mem_range.mpr hk)
+        (fun k _ => by omega) (coprime_moduli hy)).property k (Finset.mem_range.mpr hk)
     obtain ⟨c', hc'⟩ := prodSeq_eq_one_add y Q !
     have hcd : prodSeq y Q ! ∣ 1 + (c' - 1 + 1) * Q ! := by
       rcases Nat.eq_zero_or_pos c' with h0 | h0

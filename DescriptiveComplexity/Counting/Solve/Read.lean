@@ -218,8 +218,8 @@ theorem goodP_iff (hjM : e.Computes jM (rowM S)) {P : Fin ℓ → A} (hP : PrS A
         rw [e2, e1] at hI
         exact hI
     · intro h K
-      obtain ⟨i, hi, hne⟩ := h (ixOf A s (toLex K)) (ixOf A s (toLex K)).2
-        (ixOf A s (toLex K)).2
+      obtain ⟨i, hi, hne⟩ := h (ixOf A s (toLex K)) (ixOf A s (toLex K)).isLt
+        (ixOf A s (toLex K)).isLt
       refine ⟨ofLex ((ixOf A s).symm i), ?_, ?_⟩
       · exact (ixOf A s).le_symm_apply.mpr hi
       · rw [show toLex (ofLex ((ixOf A s).symm i)) = (ixOf A s).symm i from rfl,

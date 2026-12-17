@@ -71,7 +71,7 @@ noncomputable def widthTwoS : Language.sat.Sentence :=
   Formula.iAlls (Fin 4) (Formula.iInf fun s : Fin 3 → Bool =>
     (Formula.iInf fun i : Fin 3 => occS (s i) (Sum.inr 0) (Sum.inr i.succ)) ⟹
       Formula.iSup fun p : {p : Fin 3 × Fin 3 // p.1 ≠ p.2 ∧ s p.1 = s p.2} =>
-        (Term.var (Sum.inr p.1.1.succ)).equal (Term.var (Sum.inr p.1.2.succ)))
+        (Term.var (Sum.inr p.val.1.succ)).equal (Term.var (Sum.inr p.val.2.succ)))
 
 /-- **At most one positive literal per clause.** -/
 noncomputable def hornS : Language.sat.Sentence :=
@@ -200,11 +200,12 @@ theorem card_vertexCover_eq (A : Type) [Language.graph.Structure A] :
     Nat.card {C : A → Prop // GVertexCover A C} =
       Nat.card {S : A → Prop // IndepSet (fun x y : A => RelMap Language.adj ![x, y]) S} :=
   Nat.card_congr
-    { toFun := fun C => ⟨fun x => ¬C.1 x, fun x y hx hy hne hadj => (C.2 x y hne hadj).elim hx hy⟩
-      invFun := fun S => ⟨fun x => ¬S.1 x, fun x y hne hadj => by
+    { toFun := fun C =>
+      ⟨fun x => ¬C.val x, fun x y hx hy hne hadj => (C.property x y hne hadj).elim hx hy⟩
+      invFun := fun S => ⟨fun x => ¬S.val x, fun x y hne hadj => by
         by_contra h
         rw [not_or, not_not, not_not] at h
-        exact S.2 x y h.1 h.2 hne hadj⟩
+        exact S.property x y h.1 h.2 hne hadj⟩
       left_inv := fun C => Subtype.ext (funext fun x => propext not_not)
       right_inv := fun S => Subtype.ext (funext fun x => propext not_not) }
 
@@ -243,31 +244,31 @@ private theorem card_edgeCond_split [Finite A] (s : Bool) :
     ⟨⟨y, Or.inl h⟩, ⟨x, Or.inr h⟩⟩
   rw [← card_subsets_eq_two_pow, ← Nat.card_prod]
   refine Nat.card_congr
-    { toFun := fun S => (⟨fun x => S.1 x ∧ NonIso x, fun x h => h.2, fun x y hxy => ?_⟩,
-        ⟨fun x => S.1 x ∧ ¬NonIso x, fun x h => h.2⟩)
-      invFun := fun p => ⟨fun x => p.1.1 x ∨ p.2.1 x, fun x y hxy => ?_⟩
+    { toFun := fun S => (⟨fun x => S.val x ∧ NonIso x, fun x h => h.2, fun x y hxy => ?_⟩,
+        ⟨fun x => S.val x ∧ ¬NonIso x, fun x h => h.2⟩)
+      invFun := fun p => ⟨fun x => p.1.val x ∨ p.2.val x, fun x y hxy => ?_⟩
       left_inv := fun S => Subtype.ext (funext fun x => propext (by
         by_cases h : NonIso x <;> simp [h]))
       right_inv := fun p => Prod.ext (Subtype.ext (funext fun x => propext ?_))
         (Subtype.ext (funext fun x => propext ?_)) }
-  · have h := S.2 x y hxy
+  · have h := S.property x y hxy
     have hn := hN x y hxy
     cases s <;> simp only [Bool.false_eq_true, ↓reduceIte] at h ⊢ <;> tauto
-  · have h := p.1.2.2 x y hxy
+  · have h := p.1.property.2 x y hxy
     have hn := hN x y hxy
-    have h1 : ¬p.2.1 x := fun h' => p.2.2 x h' hn.1
-    have h2 : ¬p.2.1 y := fun h' => p.2.2 y h' hn.2
+    have h1 : ¬p.2.val x := fun h' => p.2.property x h' hn.1
+    have h2 : ¬p.2.val y := fun h' => p.2.property y h' hn.2
     cases s <;> simp only [Bool.false_eq_true, ↓reduceIte] at h ⊢ <;> tauto
-  · have h := p.1.2.1 x
-    have h' := p.2.2 x
+  · have h := p.1.property.1 x
+    have h' := p.2.property x
     constructor
     · rintro ⟨h1 | h1, h2⟩
       · exact h1
       · exact absurd h2 (h' h1)
     · intro h1
       exact ⟨Or.inl h1, h h1⟩
-  · have h := p.1.2.1 x
-    have h' := p.2.2 x
+  · have h := p.1.property.1 x
+    have h' := p.2.property x
     constructor
     · rintro ⟨h1 | h1, h2⟩
       · exact absurd (h h1) h2
@@ -283,17 +284,17 @@ private theorem card_edgeCond_true_eq :
   have hN : ∀ x y : A, GEdge x y → NonIso x ∧ NonIso y := fun x y h =>
     ⟨⟨y, Or.inl h⟩, ⟨x, Or.inr h⟩⟩
   refine Nat.card_congr
-    { toFun := fun C => ⟨fun x => NonIso x ∧ ¬C.1 x, fun x h => h.1, fun x y hxy => ?_⟩
-      invFun := fun S => ⟨fun x => NonIso x ∧ ¬S.1 x, fun x h => h.1, fun x y hxy => ?_⟩
+    { toFun := fun C => ⟨fun x => NonIso x ∧ ¬C.val x, fun x h => h.1, fun x y hxy => ?_⟩
+      invFun := fun S => ⟨fun x => NonIso x ∧ ¬S.val x, fun x h => h.1, fun x y hxy => ?_⟩
       left_inv := fun C => Subtype.ext (funext fun x => propext ⟨fun h => not_not.mp (h.2 ∘
-        fun h' => ⟨h.1, h'⟩), fun h => ⟨C.2.1 x h, fun h' => h'.2 h⟩⟩)
+        fun h' => ⟨h.1, h'⟩), fun h => ⟨C.property.1 x h, fun h' => h'.2 h⟩⟩)
       right_inv := fun S => Subtype.ext (funext fun x => propext ⟨fun h => not_not.mp (h.2 ∘
-        fun h' => ⟨h.1, h'⟩), fun h => ⟨S.2.1 x h, fun h' => h'.2 h⟩⟩) }
-  · have h := C.2.2 x y hxy
+        fun h' => ⟨h.1, h'⟩), fun h => ⟨S.property.1 x h, fun h' => h'.2 h⟩⟩) }
+  · have h := C.property.2 x y hxy
     have hn := hN x y hxy
     simp only [Bool.false_eq_true, ↓reduceIte] at h ⊢
     tauto
-  · have h := S.2.2 x y hxy
+  · have h := S.property.2 x y hxy
     have hn := hN x y hxy
     simp only [Bool.false_eq_true, ↓reduceIte] at h ⊢
     tauto
@@ -349,7 +350,7 @@ private def clPt (s : Bool) (x y : A) (h : GEdge x y) : (edgeInterp s).MapRel A 
   ⟨(true, ![x, y]), (edge_dom_true _).mpr h⟩
 
 private theorem eq_varPt
-    (p : (edgeInterp s).MapRel A) (h : p.1.1 = false) : p = varPt s (p.1.2 0) := by
+    (p : (edgeInterp s).MapRel A) (h : p.val.1 = false) : p = varPt s (p.val.2 0) := by
   obtain ⟨⟨t, w⟩, hw⟩ := p
   change t = false at h
   subst h
@@ -360,41 +361,41 @@ private theorem eq_varPt
   · exact h1.symm
 
 private theorem edge_isCl
-    (p : (edgeInterp s).MapRel A) : RelMap satIsClause ![p] ↔ p.1.1 = true := by
+    (p : (edgeInterp s).MapRel A) : RelMap satIsClause ![p] ↔ p.val.1 = true := by
   rw [RelFOInterpretation.relMap_mapRel]
   obtain ⟨⟨t, w⟩, hw⟩ := p
   cases t <;> simp [edgeInterp]
 
 private theorem edge_posIn (p q : (edgeInterp s).MapRel A) :
-    RelMap satPosIn ![p, q] ↔ s = true ∧ p.1.1 = true ∧ q.1.1 = false ∧
-      (q.1.2 0 = p.1.2 0 ∨ q.1.2 0 = p.1.2 1) := by
+    RelMap satPosIn ![p, q] ↔ s = true ∧ p.val.1 = true ∧ q.val.1 = false ∧
+      (q.val.2 0 = p.val.2 0 ∨ q.val.2 0 = p.val.2 1) := by
   rw [RelFOInterpretation.relMap_mapRel]
   obtain ⟨⟨t, w⟩, hw⟩ := p
   obtain ⟨⟨t', w'⟩, hw'⟩ := q
   cases s <;> cases t <;> cases t' <;> simp [edgeInterp, endF]
 
 private theorem edge_negIn (p q : (edgeInterp s).MapRel A) :
-    RelMap satNegIn ![p, q] ↔ s = false ∧ p.1.1 = true ∧ q.1.1 = false ∧
-      (q.1.2 0 = p.1.2 0 ∨ q.1.2 0 = p.1.2 1) := by
+    RelMap satNegIn ![p, q] ↔ s = false ∧ p.val.1 = true ∧ q.val.1 = false ∧
+      (q.val.2 0 = p.val.2 0 ∨ q.val.2 0 = p.val.2 1) := by
   rw [RelFOInterpretation.relMap_mapRel]
   obtain ⟨⟨t, w⟩, hw⟩ := p
   obtain ⟨⟨t', w'⟩, hw'⟩ := q
   cases s <;> cases t <;> cases t' <;> simp [edgeInterp, endF]
 
 private theorem edge_satOccurs (p : (edgeInterp s).MapRel A) :
-    SatOccurs ((edgeInterp s).MapRel A) p ↔ p.1.1 = false ∧ NonIso (p.1.2 0) := by
+    SatOccurs ((edgeInterp s).MapRel A) p ↔ p.val.1 = false ∧ NonIso (p.val.2 0) := by
   constructor
   · rintro ⟨c, hc, h⟩
     have hc' := (edge_isCl c).mp hc
-    have hedge : GEdge (c.1.2 0) (c.1.2 1) := (edge_dom_true _).mp (hc' ▸ c.2)
-    have key : p.1.1 = false ∧ (p.1.2 0 = c.1.2 0 ∨ p.1.2 0 = c.1.2 1) := by
+    have hedge : GEdge (c.val.2 0) (c.val.2 1) := (edge_dom_true _).mp (hc' ▸ c.property)
+    have key : p.val.1 = false ∧ (p.val.2 0 = c.val.2 0 ∨ p.val.2 0 = c.val.2 1) := by
       rcases h with h | h
       · exact ⟨((edge_posIn c p).mp h).2.2.1, ((edge_posIn c p).mp h).2.2.2⟩
       · exact ⟨((edge_negIn c p).mp h).2.2.1, ((edge_negIn c p).mp h).2.2.2⟩
     refine ⟨key.1, ?_⟩
     rcases key.2 with h' | h'
-    · exact ⟨c.1.2 1, Or.inl (h' ▸ hedge)⟩
-    · exact ⟨c.1.2 0, Or.inr (h' ▸ hedge)⟩
+    · exact ⟨c.val.2 1, Or.inl (h' ▸ hedge)⟩
+    · exact ⟨c.val.2 0, Or.inr (h' ▸ hedge)⟩
   · rintro ⟨hf, y, hy | hy⟩
     · refine ⟨clPt s _ _ hy, (edge_isCl _).mpr rfl, ?_⟩
       cases s
@@ -410,19 +411,19 @@ vertices meeting the condition of the sign.** -/
 private noncomputable def edgeModelEquiv :
     {ν : (edgeInterp s).MapRel A → Prop // SatModel _ ν} ≃
       {S : A → Prop // (∀ x, S x → NonIso x) ∧ EdgeCond s S} where
-  toFun ν := ⟨fun x => ν.1 (varPt s x), fun x hx => ((edge_satOccurs _).mp (ν.2.2 _ hx)).2,
+  toFun ν := ⟨fun x => ν.val (varPt s x), fun x hx => ((edge_satOccurs _).mp (ν.property.2 _ hx)).2,
     fun x y hxy => by
-      obtain ⟨q, hq⟩ := ν.2.1 (clPt s x y hxy) ((edge_isCl _).mpr rfl)
+      obtain ⟨q, hq⟩ := ν.property.1 (clPt s x y hxy) ((edge_isCl _).mpr rfl)
       rcases hq with ⟨hp, hν⟩ | ⟨hn, hν⟩
       · obtain ⟨hs, -, hqf, hq0⟩ := (edge_posIn _ _).mp hp
         rw [eq_varPt q hqf] at hν
         subst hs
         simp only [↓reduceIte]
         rcases hq0 with h | h
-        · have h' : q.1.2 0 = x := h
+        · have h' : q.val.2 0 = x := h
           rw [h'] at hν
           exact Or.inl hν
-        · have h' : q.1.2 0 = y := h
+        · have h' : q.val.2 0 = y := h
           rw [h'] at hν
           exact Or.inr hν
       · obtain ⟨hs, -, hqf, hq0⟩ := (edge_negIn _ _).mp hn
@@ -430,37 +431,37 @@ private noncomputable def edgeModelEquiv :
         subst hs
         simp only [Bool.false_eq_true, ↓reduceIte]
         rcases hq0 with h | h
-        · have h' : q.1.2 0 = x := h
+        · have h' : q.val.2 0 = x := h
           rw [h'] at hν
           exact Or.inl hν
-        · have h' : q.1.2 0 = y := h
+        · have h' : q.val.2 0 = y := h
           rw [h'] at hν
           exact Or.inr hν⟩
-  invFun S := ⟨fun p => p.1.1 = false ∧ S.1 (p.1.2 0), fun c hc => by
+  invFun S := ⟨fun p => p.val.1 = false ∧ S.val (p.val.2 0), fun c hc => by
       have hc' := (edge_isCl c).mp hc
-      have hedge : GEdge (c.1.2 0) (c.1.2 1) := (edge_dom_true _).mp (hc' ▸ c.2)
-      have h := S.2.2 _ _ hedge
+      have hedge : GEdge (c.val.2 0) (c.val.2 1) := (edge_dom_true _).mp (hc' ▸ c.property)
+      have h := S.property.2 _ _ hedge
       cases s
       · simp only [Bool.false_eq_true, ↓reduceIte] at h
         rcases h with h | h
-        · exact ⟨varPt false (c.1.2 0), Or.inr ⟨(edge_negIn _ _).mpr ⟨rfl, hc', rfl, Or.inl rfl⟩,
+        · exact ⟨varPt false (c.val.2 0), Or.inr ⟨(edge_negIn _ _).mpr ⟨rfl, hc', rfl, Or.inl rfl⟩,
             fun h' => h h'.2⟩⟩
-        · exact ⟨varPt false (c.1.2 1), Or.inr ⟨(edge_negIn _ _).mpr ⟨rfl, hc', rfl, Or.inr rfl⟩,
+        · exact ⟨varPt false (c.val.2 1), Or.inr ⟨(edge_negIn _ _).mpr ⟨rfl, hc', rfl, Or.inr rfl⟩,
             fun h' => h h'.2⟩⟩
       · simp only [↓reduceIte] at h
         rcases h with h | h
-        · exact ⟨varPt true (c.1.2 0), Or.inl ⟨(edge_posIn _ _).mpr ⟨rfl, hc', rfl, Or.inl rfl⟩,
+        · exact ⟨varPt true (c.val.2 0), Or.inl ⟨(edge_posIn _ _).mpr ⟨rfl, hc', rfl, Or.inl rfl⟩,
             rfl, h⟩⟩
-        · exact ⟨varPt true (c.1.2 1), Or.inl ⟨(edge_posIn _ _).mpr ⟨rfl, hc', rfl, Or.inr rfl⟩,
+        · exact ⟨varPt true (c.val.2 1), Or.inl ⟨(edge_posIn _ _).mpr ⟨rfl, hc', rfl, Or.inr rfl⟩,
             rfl, h⟩⟩,
-    fun p hp => (edge_satOccurs p).mpr ⟨hp.1, S.2.1 _ hp.2⟩⟩
+    fun p hp => (edge_satOccurs p).mpr ⟨hp.1, S.property.1 _ hp.2⟩⟩
   left_inv ν := Subtype.ext (funext fun p => propext (by
     constructor
     · rintro ⟨hf, h⟩
-      change ν.1 (varPt s (p.1.2 0)) at h
+      change ν.val (varPt s (p.val.2 0)) at h
       rwa [← eq_varPt p hf] at h
     · intro h
-      have hf := ((edge_satOccurs p).mp (ν.2.2 p h)).1
+      have hf := ((edge_satOccurs p).mp (ν.property.2 p h)).1
       exact ⟨hf, (eq_varPt p hf) ▸ h⟩))
   right_inv S := Subtype.ext (funext fun x => propext ⟨fun h => h.2, fun h => ⟨rfl, h⟩⟩)
 
@@ -515,7 +516,7 @@ noncomputable def sharpAllIndependentSets_oneCall_sharpSat (s : Bool) :
 /-- Every occurrence of the formula of the edges has the sign `s`, and is an
 end of its clause. -/
 private theorem edge_occIn {c p : (edgeInterp s).MapRel A} {t : Bool} (h : OccIn c p t) :
-    t = s ∧ p = varPt s (p.1.2 0) ∧ (p.1.2 0 = c.1.2 0 ∨ p.1.2 0 = c.1.2 1) := by
+    t = s ∧ p = varPt s (p.val.2 0) ∧ (p.val.2 0 = c.val.2 0 ∨ p.val.2 0 = c.val.2 1) := by
   obtain ⟨-, h⟩ := h
   cases t
   · obtain ⟨hs, -, hf, h0⟩ := (edge_negIn c p).mp h
@@ -526,9 +527,9 @@ private theorem edge_occIn {c p : (edgeInterp s).MapRel A} {t : Bool} (h : OccIn
 theorem edge_widthAtMostTwo : WidthAtMostTwo ((edgeInterp s).MapRel A) := by
   intro c x t hocc
   have h := fun i => edge_occIn (hocc i)
-  have hx : ∀ i, x i = varPt s ((x i).1.2 0) := fun i => (h i).2.1
+  have hx : ∀ i, x i = varPt s ((x i).val.2 0) := fun i => (h i).2.1
   have hst : ∀ i j, t i = t j := fun i j => (h i).1.trans (h j).1.symm
-  have hv : ∀ i j, (x i).1.2 0 = (x j).1.2 0 → x i = x j := fun i j he => by
+  have hv : ∀ i j, (x i).val.2 0 = (x j).val.2 0 → x i = x j := fun i j he => by
     rw [hx i, hx j, he]
   rcases (h 0).2.2 with h0 | h0 <;> rcases (h 1).2.2 with h1 | h1 <;>
     rcases (h 2).2.2 with h2 | h2

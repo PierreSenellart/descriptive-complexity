@@ -159,20 +159,20 @@ private def TCHostAdj (x y : B) : Prop := RelMap (tcHost Language.adj) ![x, y]
 
 /-- The pattern side's adjacency, read on the ambient structure. -/
 private theorem patSide_relMap (a b : {x : B // TCPatMark (L₁ := Language.graph) x}) :
-    RelMap (L := Language.graph) Language.adj ![a, b] ↔ TCPatAdj a.1 b.1 := by
+    RelMap (L := Language.graph) Language.adj ![a, b] ↔ TCPatAdj a.val b.val := by
   change RelMap (tcPat Language.adj)
-    (fun i => ((![a, b] : Fin 2 → {x : B // TCPatMark (L₁ := Language.graph) x}) i).1) ↔ _
-  rw [show (fun i => ((![a, b] : Fin 2 → {x : B // TCPatMark (L₁ := Language.graph) x}) i).1)
-      = ![a.1, b.1] by funext i; fin_cases i <;> rfl]
+    (fun i => ((![a, b] : Fin 2 → {x : B // TCPatMark (L₁ := Language.graph) x}) i).val) ↔ _
+  rw [show (fun i => ((![a, b] : Fin 2 → {x : B // TCPatMark (L₁ := Language.graph) x}) i).val)
+      = ![a.val, b.val] by funext i; fin_cases i <;> rfl]
   exact Iff.rfl
 
 /-- The host side's adjacency, read on the ambient structure. -/
 private theorem hostSide_relMap (a b : {x : B // TCHostMark (L₁ := Language.graph) x}) :
-    RelMap (L := Language.graph) Language.adj ![a, b] ↔ TCHostAdj a.1 b.1 := by
+    RelMap (L := Language.graph) Language.adj ![a, b] ↔ TCHostAdj a.val b.val := by
   change RelMap (tcHost Language.adj)
-    (fun i => ((![a, b] : Fin 2 → {x : B // TCHostMark (L₁ := Language.graph) x}) i).1) ↔ _
-  rw [show (fun i => ((![a, b] : Fin 2 → {x : B // TCHostMark (L₁ := Language.graph) x}) i).1)
-      = ![a.1, b.1] by funext i; fin_cases i <;> rfl]
+    (fun i => ((![a, b] : Fin 2 → {x : B // TCHostMark (L₁ := Language.graph) x}) i).val) ↔ _
+  rw [show (fun i => ((![a, b] : Fin 2 → {x : B // TCHostMark (L₁ := Language.graph) x}) i).val)
+      = ![a.val, b.val] by funext i; fin_cases i <;> rfl]
   exact Iff.rfl
 
 /-- **The generic isomorphism condition is the concrete one**: an isomorphism

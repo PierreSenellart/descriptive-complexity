@@ -1148,6 +1148,7 @@ private theorem holds_timesCommitMoves (hh : TimesHeads i j k acc cnt cand tmk a
     rw [timesCommitMoves, ite_eq_right h1, ite_eq_right h2] at this
     exact this
 
+set_option linter.longDeclaration false in
 /-- **The invariant holds all along the control walk of a multiplication.** -/
 private theorem timesInv_of_walk
     (hh : TimesHeads i j k acc cnt cand tmk a b mk p m) (x : Fin K → A) :
@@ -1624,6 +1625,7 @@ private theorem exists_walk_outer
 
 /-! ### What a multiplication decides -/
 
+set_option linter.longDeclaration false in
 /-- **The multiplication fragment decides the multiplication**, with no side
 condition: the scan's marker is parked by the fragment itself, as the addition's
 is, so a product that leaves the universe is detected in the round where it does

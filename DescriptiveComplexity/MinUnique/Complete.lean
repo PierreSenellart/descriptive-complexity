@@ -377,7 +377,7 @@ theorem run_stage : ∀ (d : ℕ) (m : MS V), m.k + d = Nat.card V → m.phase =
       have hempty : sphere E m₁.s (m₁.k + 1) = ∅ := by
         by_contra hne
         have h4 := succ_le_ncard_ball (E := E) (s := m₁.s) (k := m₁.k + 1)
-          (Set.nonempty_iff_ne_empty.mpr hne)
+          (Set.ne_empty_iff_nonempty.mp hne)
         have h3 := Set.ncard_le_card (ball E m₁.s (m₁.k + 1))
         omega
       have hcc : m₁.c2 = m₁.c := by rw [hvc, hempty, Set.ncard_empty, Nat.add_zero]
